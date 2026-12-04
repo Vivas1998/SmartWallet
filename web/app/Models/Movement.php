@@ -17,7 +17,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'project_id', 'type', 'amount_cents', 'occurred_on', 'concept', 'category_id', 'subcategory_id',
     'financial_account_id', 'destination_account_id', 'paid_by_user_id', 'original_movement_id', 'notes',
     'recurrence_template_id', 'recurrence_occurrence_id', 'generated_automatically_at',
-    'show_in_calendar',
+    'show_in_calendar', 'loan_id', 'loan_kind', 'loan_due_on', 'principal_cents',
+    'interest_cents', 'fee_cents', 'budget_amount_cents', 'loan_context',
     'trashed_at', 'purge_at', 'created_by_user_id', 'updated_by_user_id', 'deleted_by_user_id', 'restored_by_user_id',
 ])]
 class Movement extends Model
@@ -31,6 +32,8 @@ class Movement extends Model
             'purge_at' => 'datetime',
             'generated_automatically_at' => 'datetime',
             'show_in_calendar' => 'boolean',
+            'loan_due_on' => 'immutable_date',
+            'loan_context' => 'array',
         ];
     }
 
@@ -124,6 +127,11 @@ class Movement extends Model
         return $this->hasMany(CustomFieldValue::class);
     }
 
+    public function typeLabel(): string
+    {
+        return $this->loan_id ? Loan::PAYMENT_TYPES[$this->loan_kind].' de crédito' : $this->type->label();
+    }
+
     public function formattedAmount(): string
     {
         return number_format($this->amount_cents / 100, 2, ',', '.').' €';
@@ -134,6 +142,7 @@ class Movement extends Model
     {
         return [
             'type' => $this->type->value,
+            ...($this->loan_id ? $this->only(['loan_id', 'loan_kind', 'loan_due_on', 'principal_cents', 'interest_cents', 'fee_cents', 'budget_amount_cents']) : []),
             'amount_cents' => $this->amount_cents,
             'occurred_on' => $this->occurred_on->toDateString(),
             'concept' => $this->concept,

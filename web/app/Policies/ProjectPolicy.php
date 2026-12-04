@@ -47,6 +47,11 @@ class ProjectPolicy
         return $this->isOwner($user, $project) && ! $project->isArchived();
     }
 
+    public function manageLoans(User $user, Project $project): bool
+    {
+        return $this->isOwner($user, $project) && ! $project->isArchived();
+    }
+
     public function manageAccounts(User $user, Project $project): bool
     {
         return $this->isOwner($user, $project) && ! $project->isArchived();

@@ -97,6 +97,7 @@ class MovementExportController extends Controller
             foreach ($customFieldDefinitions as $definition) {
                 $headers[] = 'Campo: '.$definition->name;
             }
+            array_push($headers, 'Capital devuelto', 'Intereses', 'Comisiones', 'Impacto presupuestario del crédito');
             if ($trash) {
                 array_push($headers, 'Estado', 'Eliminación definitiva');
             }
@@ -107,7 +108,7 @@ class MovementExportController extends Controller
                     $customValues = $movement->customFieldValues->keyBy('custom_field_definition_id');
                     $row = [
                         $project->name,
-                        $movement->type->label(),
+                        $movement->typeLabel(),
                         $movement->account?->name ?? '',
                         $movement->destinationAccount?->name ?? '',
                         $movement->paidBy?->name ?? '',
@@ -121,6 +122,9 @@ class MovementExportController extends Controller
                     ];
                     foreach ($customFieldDefinitions as $definition) {
                         $row[] = $customValues->get($definition->id)?->displayValue() ?? '';
+                    }
+                    foreach (['principal_cents', 'interest_cents', 'fee_cents', 'budget_amount_cents'] as $field) {
+                        $row[] = $movement->$field === null ? '' : number_format($movement->$field / 100, 2, ',', '');
                     }
                     if ($trash) {
                         array_push($row, 'Papelera', $movement->purge_at?->timezone('Europe/Madrid')->format('d/m/Y H:i') ?? '');

@@ -45,10 +45,13 @@ forman parte de las funciones pendientes.
 - [1.2.2](CHANGELOG.md#122--2026-12-04) oculta las cuentas archivadas por
   defecto. En `Cuentas` se pueden desplegar y los propietarios pueden reactivarlas.
 
-## Versión 1.3.0 prevista — Transferencias, patrimonio y créditos
+## Versión 1.3.0 prevista — Créditos, transferencias y patrimonio
 
-Las **transferencias entre proyectos** tienen la máxima prioridad y encabezan
-las listas de próximas funciones. Se prevén operaciones puntuales y recurrentes,
+El primer bloque de [créditos, intereses y amortizaciones](CREDITOS_1_3.md)
+está implementado y comprobado en desarrollo local. Incluye el simulador
+de aportaciones periódicas y la vinculación de recibos anteriores.
+
+Para las **transferencias entre proyectos** se prevén operaciones puntuales y recurrentes,
 con origen y destino vinculados, consulta por periodo y respeto a los permisos
 de cada proyecto.
 
@@ -57,8 +60,11 @@ común debe restar 800 € en origen y sumar 800 € en destino. El efecto en
 ingresos, gastos y presupuestos debe ser de 0 € en ambos proyectos. Las compras
 de la casa consumirán presupuesto familiar cuando se registren.
 
-También se prevén la calculadora de patrimonio por proyecto y la gestión de
-créditos, intereses y amortizaciones.
+También se prevé la calculadora de patrimonio por proyecto.
+
+Tras completar esas tres funciones y antes de cerrar 1.3.0, revisar los roles.
+Se propone poder promover a un miembro para que tenga todos los permisos de
+propietario y siga siendo expulsable, y añadir un rango de solo consulta.
 
 El detalle figura en el
 [inventario de funciones pendientes](FUNCIONES.md#pendientes).
@@ -80,7 +86,7 @@ El detalle figura en el
 - Notificaciones por correo, navegador o móvil.
 - Aplicación instalable y funcionamiento sin conexión.
 - API, webhooks e integraciones externas.
-- Rol de solo lectura y permisos personalizados.
+- Otros permisos personalizados más allá de la revisión de roles de 1.3.0.
 - Aprobación de gastos.
 - Funciones fiscales y gestión de suscripciones.
 
@@ -121,3 +127,5 @@ la siguiente versión local.
 | 23-09-2026 | Reservada la versión 1.2.0 para interfaz y presupuestos, y la versión 2.0.0 para despliegue y seguridad. | Concentrar la siguiente iteración en mejoras locales y separar el salto operativo del homelab. |
 | 24-09-2026 | Publicada la versión 1.2.0 con tema oscuro, tarjetas presupuestarias, límites por subcategoría y campos personalizados. | Cerrar el alcance local validado antes de definir el despliegue 2.0.0. |
 | 04-12-2026 | Asignada la primera prioridad de 1.3.0 a las transferencias entre proyectos, por delante de patrimonio y créditos. | Registrar aportaciones al fondo común manteniendo el presupuesto de cada proyecto independiente. |
+| 04-12-2026 | Se decide empezar 1.3.0 por los créditos y las amortizaciones. | Acordar el tratamiento de la deuda y las cuotas antes de implementar el primer bloque. |
+| 04-12-2026 | Completado el bloque de créditos en desarrollo. Se reserva la revisión de roles para el cierre de 1.3.0. | Continuar con transferencias y patrimonio antes de decidir permisos. |

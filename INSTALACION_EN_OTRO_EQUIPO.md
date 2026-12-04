@@ -246,7 +246,7 @@ ahora, antes del primer `start.ps1`:
 ```
 
 El comando solo acepta una base `smartwallet` sin tablas, importa el esquema
-completo del desarrollo actual y comprueba que estén registradas sus 19
+completo del desarrollo actual y comprueba que estén registradas sus 20
 migraciones. No crea usuarios, proyectos ni movimientos. Si la base contiene
 alguna tabla, se detiene sin modificarla.
 

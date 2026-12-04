@@ -3,6 +3,14 @@
 Este documento sigue el formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto utiliza [versionado semántico](https://semver.org/lang/es/).
 
+## En desarrollo para 1.3.0
+
+- [Créditos por proyecto](CREDITOS_1_3.md), cuadro de amortización, cuotas en
+  calendario, vinculación de gastos existentes y pagos anticipados. El simulador
+  compara plazo y cuota con aportaciones únicas o periódicas y comisiones.
+- Desglose del capital, los intereses, las comisiones y el impacto presupuestario
+  en informes y CSV. DDL y asistente de instalación actualizados a 20 migraciones.
+
 ## [1.2.2] — 2026-12-04
 
 - El panel del proyecto y la lista de cuentas muestran las activas por defecto.

@@ -21,9 +21,9 @@ final class BuildProjectMonthSummary
             ->whereNull('trashed_at')
             ->whereBetween('occurred_on', [$month->toDateString(), $month->copy()->endOfMonth()->toDateString()])
             ->toBase()
-            ->selectRaw("COALESCE(SUM(CASE WHEN type = '{$expense}' THEN amount_cents ELSE 0 END), 0) as expense_gross_cents,
+            ->selectRaw("COALESCE(SUM(CASE WHEN type = '{$expense}' THEN COALESCE(budget_amount_cents, amount_cents) ELSE 0 END), 0) as expense_gross_cents,
                 COALESCE(SUM(CASE WHEN type = '{$refund}' THEN amount_cents ELSE 0 END), 0) as refund_cents,
-                COALESCE(SUM(CASE WHEN type = '{$income}' THEN amount_cents ELSE 0 END), 0) as income_cents")
+                COALESCE(SUM(CASE WHEN type = '{$income}' THEN COALESCE(budget_amount_cents, amount_cents) ELSE 0 END), 0) as income_cents")
             ->first();
         $expenseGrossCents = (int) ($row?->expense_gross_cents ?? 0);
         $refundCents = (int) ($row?->refund_cents ?? 0);

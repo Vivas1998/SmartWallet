@@ -139,7 +139,7 @@ final class BuildProjectCardBudgetSummaries
             ->whereBetween('occurred_on', [$monthStart, $monthEnd])
             ->select('project_id')
             ->selectRaw(
-                'COALESCE(SUM(CASE WHEN type = ? THEN amount_cents ELSE 0 END), 0) as expense_gross_cents,
+                'COALESCE(SUM(CASE WHEN type = ? THEN COALESCE(budget_amount_cents, amount_cents) ELSE 0 END), 0) as expense_gross_cents,
                 COALESCE(SUM(CASE WHEN type = ? THEN amount_cents ELSE 0 END), 0) as refund_cents',
                 [MovementType::Expense->value, MovementType::Refund->value],
             )

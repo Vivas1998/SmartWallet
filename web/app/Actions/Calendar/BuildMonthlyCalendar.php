@@ -12,6 +12,7 @@ use App\Models\PlannedMovement;
 use App\Models\Project;
 use App\Models\RecurrenceOccurrence;
 use App\Models\RecurrenceTemplate;
+use App\Services\Loans\Amortization;
 use App\Services\Recurrences\RecurrenceSchedule;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -41,12 +42,13 @@ final class BuildMonthlyCalendar
             : CarbonImmutable::parse($today->toDateString(), $timezone)->startOfDay();
 
         $events = [
+            ...$this->loanEvents($project, $startsOn, $endsOn, $today),
             ...$this->manualMovementEvents($project, $startsOn, $endsOn),
             ...$this->plannedMovementEvents($project, $startsOn, $endsOn, $today),
             ...$this->recurrenceEvents($project, $startsOn, $endsOn, $today),
         ];
 
-        $sourceOrder = ['planned_movement' => 0, 'recurrence' => 1, 'movement' => 2];
+        $sourceOrder = ['planned_movement' => 0, 'recurrence' => 1, 'movement' => 2, 'loan' => 3];
         usort($events, fn (array $left, array $right): int => [
             $left['scheduled_on'],
             $sourceOrder[$left['source']],
@@ -68,6 +70,47 @@ final class BuildMonthlyCalendar
     }
 
     /** @return list<array<string, mixed>> */
+    private function loanEvents(Project $project, CarbonImmutable $start, CarbonImmutable $end, CarbonImmutable $today): array
+    {
+        $events = [];
+        $range = [$start->toDateString(), $end->toDateString()];
+        $payments = $project->movements()->with('tags')->whereNotNull('loan_id')->whereNull('trashed_at')
+            ->where('loan_kind', '!=', 'funding')
+            ->whereRaw('COALESCE(loan_due_on, occurred_on) BETWEEN ? AND ?', $range)->get();
+        foreach ($payments as $payment) {
+            $date = ($payment->loan_due_on ?? $payment->occurred_on)->toDateString();
+            $actual = $payment->occurred_on->toDateString();
+            $events[] = $this->event(
+                id: 'loan-payment:'.$payment->id, source: 'loan', sourceId: $payment->loan_id,
+                scheduledOn: $date, effectiveOn: $actual, status: CalendarEventStatus::Completed,
+                type: 'expense', concept: $payment->concept, amountCents: $payment->amount_cents,
+                plannedAmountCents: $payment->loan_context['planned'] ?? null, actualAmountCents: $payment->amount_cents,
+                categoryId: $payment->category_id, subcategoryId: $payment->subcategory_id,
+                accountId: $payment->financial_account_id, destinationAccountId: null, paidByUserId: $payment->paid_by_user_id,
+                movementId: $payment->id, punctuality: $this->punctuality($date, $actual), tagIds: $payment->tags->modelKeys(),
+            ) + ['budget_cents' => $payment->budget_amount_cents];
+        }
+        foreach ($project->loans()->where('next_on', '<=', $range[1])->get() as $loan) {
+            foreach (app(Amortization::class)->plan($loan)['rows'] as $row) {
+                $date = $row['date']->toDateString();
+                if ($date < $range[0] || $date > $range[1]) {
+                    continue;
+                }
+                $events[] = $this->event(
+                    id: 'loan:'.$loan->id.':'.$date, source: 'loan', sourceId: $loan->id,
+                    scheduledOn: $date, effectiveOn: null, status: $this->pendingStatus($row['date'], $today),
+                    type: 'expense', concept: 'Cuota · '.$loan->name, amountCents: $row['amount'],
+                    plannedAmountCents: $row['amount'], actualAmountCents: null,
+                    categoryId: $loan->category_id, subcategoryId: $loan->subcategory_id,
+                    accountId: $loan->financial_account_id, destinationAccountId: null, paidByUserId: null,
+                ) + ['budget_cents' => $loan->budgetAmount($row['capital'], $row['interest'])];
+            }
+        }
+
+        return $events;
+    }
+
+    /** @return list<array<string, mixed>> */
     private function manualMovementEvents(
         Project $project,
         CarbonImmutable $startsOn,
@@ -76,6 +119,7 @@ final class BuildMonthlyCalendar
         return $project->movements()
             ->with('tags')
             ->whereNull('trashed_at')
+            ->whereNull('loan_id')
             ->where('show_in_calendar', true)
             ->whereNull('recurrence_template_id')
             ->whereDoesntHave('plannedMovement')
@@ -113,6 +157,7 @@ final class BuildMonthlyCalendar
     ): array {
         return $project->plannedMovements()
             ->with(['movement', 'tags'])
+            ->whereDoesntHave('movement', fn ($q) => $q->whereNotNull('loan_id'))
             ->whereBetween('due_on', [$startsOn->toDateString(), $endsOn->toDateString()])
             ->get()
             ->map(function (PlannedMovement $planned) use ($today): array {
@@ -171,6 +216,9 @@ final class BuildMonthlyCalendar
             $recordedDates = [];
             foreach ($template->occurrences as $occurrence) {
                 $recordedDates[$occurrence->scheduled_on->toDateString()] = true;
+                if ($occurrence->movement?->loan_id) {
+                    continue;
+                }
                 $events[] = $this->recurrenceOccurrenceEvent($template, $occurrence);
             }
 

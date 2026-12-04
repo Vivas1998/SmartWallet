@@ -175,6 +175,7 @@ class CalendarController extends Controller
             'destination_account_name' => $destination?->name,
             'member_name' => $member?->name,
             'source_label' => match ($event['source']) {
+                'loan' => 'Crédito',
                 'planned_movement' => 'Planificación puntual',
                 'recurrence' => 'Serie recurrente',
                 default => 'Movimiento seleccionado',
@@ -203,6 +204,10 @@ class CalendarController extends Controller
         bool $canManagePlans,
         bool $canManageRecurrences,
     ): string {
+        if ($event['source'] === 'loan') {
+            return route('loans.show', [$project, $event['source_id']]);
+        }
+
         if ($event['source'] === 'planned_movement') {
             if ($event['movement_id'] !== null && $canRecordMovements) {
                 return route('movements.edit', [$project, $event['movement_id']]);

@@ -37,6 +37,10 @@ class AuditLog extends Model
     public function actionLabel(): string
     {
         return match ($this->action) {
+            'instalment' => 'Pago de cuota',
+            'extra' => 'Amortización anticipada',
+            'history' => 'Vinculación histórica',
+            'undo' => 'Anulación de pago',
             'created' => 'Creación',
             'generated' => 'Generación automática',
             'updated' => 'Modificación',
@@ -64,6 +68,7 @@ class AuditLog extends Model
             'project' => 'Proyecto',
             'movement' => 'Movimiento',
             'account' => 'Cuenta',
+            'loan' => 'Crédito',
             'budget' => 'Presupuesto',
             'goal' => 'Objetivo',
             'recurrence' => 'Serie recurrente',
@@ -81,6 +86,7 @@ class AuditLog extends Model
             'project' => 'el proyecto',
             'movement' => 'un movimiento',
             'account' => 'una cuenta',
+            'loan' => 'un crédito',
             'budget' => 'el presupuesto',
             'goal' => 'un objetivo',
             'recurrence' => 'una serie recurrente',

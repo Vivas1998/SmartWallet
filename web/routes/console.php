@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Audit\RecordProjectAudit;
+use App\Actions\Loans\GenerateDueLoans;
 use App\Actions\Recurrences\GenerateDueRecurrences;
 use App\Models\Movement;
 use Illuminate\Foundation\Inspiring;
@@ -48,5 +49,10 @@ Artisan::command('smartwallet:generate-recurrences {--recovery}', function (Gene
     $this->info($result['generated'].' aparición(es) recurrente(s) generada(s).');
 })->purpose('Crea una sola vez cada aparición recurrente que ya ha llegado');
 
+Artisan::command('smartwallet:generate-loans {--recovery}', function (GenerateDueLoans $generate) {
+    $this->info($generate->handle((bool) $this->option('recovery')).' cuota(s) registrada(s).');
+})->purpose('Registra las cuotas automáticas vencidas de los créditos activos');
+
+Schedule::command('smartwallet:generate-loans')->everyMinute()->withoutOverlapping();
 Schedule::command('smartwallet:purge-trash')->hourly()->withoutOverlapping();
 Schedule::command('smartwallet:generate-recurrences')->everyMinute()->withoutOverlapping();

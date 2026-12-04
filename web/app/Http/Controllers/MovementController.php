@@ -201,6 +201,7 @@ class MovementController extends Controller
         $customValues = $customFields->validate($request, $project, MovementType::Refund);
 
         DB::transaction(function () use ($request, $project, $movement, $validated, $amountCents, $occurredOn, $tagIds, $customValues, $entries, $audit, $customFields): void {
+            $this->ensureMovement($project, Movement::query()->lockForUpdate()->findOrFail($movement->id));
             $refund = Movement::create([
                 'project_id' => $project->id,
                 'type' => MovementType::Refund,
@@ -298,6 +299,7 @@ class MovementController extends Controller
         }
 
         DB::transaction(function () use ($request, $project, $movement, $validated, $type, $amountCents, $occurredOn, $category, $subcategory, $account, $paidBy, $tagIds, $customValues, $entries, $audit, $customFields): void {
+            $this->ensureMovement($project, Movement::query()->lockForUpdate()->findOrFail($movement->id));
             $before = $movement->auditSnapshot();
             $movement->update([
                 'type' => $type,
@@ -343,6 +345,7 @@ class MovementController extends Controller
         }
 
         DB::transaction(function () use ($request, $project, $movement, $entries, $audit): void {
+            $this->ensureMovement($project, Movement::query()->lockForUpdate()->findOrFail($movement->id));
             $before = $movement->auditSnapshot();
             $movement->update([
                 'trashed_at' => now(),
@@ -383,6 +386,7 @@ class MovementController extends Controller
         }
 
         DB::transaction(function () use ($request, $project, $movement, $entries, $audit): void {
+            $this->ensureMovement($project, Movement::query()->lockForUpdate()->findOrFail($movement->id));
             $before = $movement->auditSnapshot();
             $movement->update([
                 'trashed_at' => null,
@@ -404,6 +408,7 @@ class MovementController extends Controller
         $tagIds = $this->validatedTagIds($request, $project, $movement);
         $customValues = $customFields->validate($request, $project, $type);
         DB::transaction(function () use ($request, $project, $movement, $validated, $amountCents, $occurredOn, $source, $destination, $type, $goal, $goalDirection, $tagIds, $customValues, $entries, $goalAllocation, $audit, $customFields): void {
+            $this->ensureMovement($project, Movement::query()->lockForUpdate()->findOrFail($movement->id));
             $before = $movement->auditSnapshot();
             $movement->update([
                 'type' => $type,
@@ -440,6 +445,7 @@ class MovementController extends Controller
         $customValues = $customFields->validate($request, $project, MovementType::Refund);
 
         DB::transaction(function () use ($request, $project, $movement, $validated, $amountCents, $occurredOn, $tagIds, $customValues, $entries, $audit, $customFields): void {
+            $this->ensureMovement($project, Movement::query()->lockForUpdate()->findOrFail($movement->id));
             $before = $movement->auditSnapshot();
             $movement->update([
                 'amount_cents' => $amountCents,
@@ -737,6 +743,9 @@ class MovementController extends Controller
     private function ensureMovement(Project $project, Movement $movement): void
     {
         abort_unless($movement->project_id === $project->id, 404);
+        if ($movement->loan_id !== null) {
+            throw ValidationException::withMessages(['movement' => 'Gestiona este pago desde Créditos para mantener el saldo de la deuda.']);
+        }
     }
 
     private function ensureActiveMovement(Project $project, Movement $movement): void

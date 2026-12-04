@@ -48,7 +48,7 @@ del primer arranque y nunca sobre una base que ya contenga tablas:
 
 El inicializador arranca únicamente MySQL, se niega a continuar si encuentra una
 base utilizada, importa `web/database/ddl/smartwallet.mysql.sql` y verifica las
-19 migraciones. El DDL contiene toda la estructura, índices, claves foráneas e
+20 migraciones. El DDL contiene toda la estructura, índices, claves foráneas e
 historial técnico de migraciones, pero no usuarios ni datos financieros.
 
 Después abre [http://localhost:8010/registro](http://localhost:8010/registro) y

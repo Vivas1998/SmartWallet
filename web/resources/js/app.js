@@ -1,3 +1,5 @@
+import './loans.js';
+
 document.documentElement.classList.add('js');
 
 document.querySelectorAll('[data-theme-form]').forEach((form) => {

@@ -35,9 +35,16 @@
 
     @include('projects._navigation', ['project' => $project])
 
+    @foreach($loansNeedingAttention as $loan)
+        <p class="alert alert--warning" role="status">
+            <a class="text-link" href="{{ route('loans.show', [$project, $loan]) }}">{{ $loan->name }}</a>
+            · Registro automático pausado. {{ $loan->attention }}
+        </p>
+    @endforeach
+
     @foreach($recoveryNotices as $notice)
         <section class="alert alert--warning recovery-notice" role="status">
-            <div><p class="alert__title">SmartWallet recuperó {{ $notice->generated_count }} movimiento(s) vencido(s) al arrancar.</p><ul class="alert__list">@foreach(array_slice($notice->details, 0, 5) as $detail)<li>{{ date('d/m/Y', strtotime($detail['date'])) }} · {{ $detail['concept'] }} · {{ $formatMoney((int) $detail['amount_cents']) }}</li>@endforeach</ul>@if($notice->generated_count > 5)<p>Y {{ $notice->generated_count - 5 }} más.</p>@endif</div>
+            <div><p class="alert__title">SmartWallet recuperó {{ $notice->generated_count }} movimiento(s) vencido(s).</p><ul class="alert__list">@foreach(array_slice($notice->details, 0, 5) as $detail)<li>{{ date('d/m/Y', strtotime($detail['date'])) }} · {{ $detail['concept'] }} · {{ $formatMoney((int) $detail['amount_cents']) }}</li>@endforeach</ul>@if($notice->generated_count > 5)<p>Y {{ $notice->generated_count - 5 }} más.</p>@endif</div>
             @can('recordMovements', $project)<form action="{{ route('recurrence-notices.dismiss', [$project, $notice]) }}" method="post">@csrf<button class="button button--secondary button--small" type="submit">Marcar como revisado</button></form>@endcan
         </section>
     @endforeach
@@ -115,7 +122,7 @@
                     @php($symbol = match($movement->type) { \App\Enums\MovementType::Expense => '↓', \App\Enums\MovementType::Income => '↑', \App\Enums\MovementType::Refund => '↩', default => '↔' })
                     @php($prefix = match($movement->type) { \App\Enums\MovementType::Expense => '−', \App\Enums\MovementType::Income, \App\Enums\MovementType::Refund => '+', default => '' })
                     <span class="recent-movement__icon recent-movement__icon--{{ $movement->type->value }}" aria-hidden="true">{{ $symbol }}</span>
-                    <div class="recent-movement__copy"><strong>{{ $movement->concept }}</strong><span>{{ $movement->category?->name ?? $movement->type->label() }}@if ($movement->subcategory) · {{ $movement->subcategory->name }}@endif · {{ $movement->occurred_on->format('d/m/Y') }}</span></div>
+                    <div class="recent-movement__copy"><strong>{{ $movement->concept }}</strong><span>{{ $movement->loan_id ? $movement->typeLabel() : ($movement->category?->name ?? $movement->type->label()) }}@if ($movement->subcategory) · {{ $movement->subcategory->name }}@endif · {{ $movement->occurred_on->format('d/m/Y') }}</span></div>
                     <strong class="recent-movement__amount recent-movement__amount--{{ $movement->type->value }}">{{ $prefix }}{{ $movement->formattedAmount() }}</strong>
                 </article>
             @endforeach

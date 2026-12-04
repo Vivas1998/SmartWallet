@@ -50,7 +50,7 @@ class BudgetController extends Controller
             ->whereNull('trashed_at')
             ->whereIn('type', [$expense, $refund])
             ->whereBetween('occurred_on', [$month->startOfMonth()->toDateString(), $month->endOfMonth()->toDateString()])
-            ->selectRaw("category_id, subcategory_id, SUM(CASE WHEN type = '{$expense}' THEN amount_cents ELSE -amount_cents END) as total_cents")
+            ->selectRaw("category_id, subcategory_id, SUM(CASE WHEN type = '{$expense}' THEN COALESCE(budget_amount_cents, amount_cents) ELSE -amount_cents END) as total_cents")
             ->groupBy('category_id', 'subcategory_id')
             ->get();
 

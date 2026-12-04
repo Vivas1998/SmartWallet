@@ -3,7 +3,7 @@
 **Nombre:** SmartWallet, definitivo
 **Año objetivo:** 2026; adelantado respecto a la planificación inicial de 2027
 **Versión:** 1.2.2
-**Estado:** versión 1.2.2 para uso local
+**Estado:** desarrollo de 1.3.0 sobre la base local 1.2.2
 **Fecha de cierre de 1.1:** 23 de septiembre de 2026
 **Fecha de cierre de 1.2:** 24 de septiembre de 2026
 **Inicio de la preparación:** 13 de septiembre de 2026
@@ -109,9 +109,10 @@ modificar datos.
 
 ## Próximo hito
 
-La prioridad de 1.3.0 son las transferencias entre proyectos. El
-[inventario de funciones](FUNCIONES.md) recoge también el patrimonio, los
-créditos y las mejoras de seguridad previstas para 2.0.0.
+La [gestión de créditos y amortizaciones](CREDITOS_1_3.md) ya está disponible
+en desarrollo. Siguen las transferencias entre proyectos y el patrimonio.
+Antes de cerrar 1.3.0 se revisarán los roles del proyecto. Consulta el
+[inventario de funciones](FUNCIONES.md) para ver el estado de cada bloque.
 
 ## Implementado hasta ahora
 
@@ -269,7 +270,7 @@ créditos y las mejoras de seguridad previstas para 2.0.0.
   Laravel, Vite y MySQL y conservación explícita del volumen de desarrollo.
 - Instalación limpia documentada, sin usuarios ficticios, con alta inicial desde
   la aplicación y explicación de puertos, correo local y diagnóstico.
-- Recorrido limpio verificado desde una copia sin configuración ni dependencias:
+- Recorrido limpio de la serie 1.2 verificado desde una copia sin configuración ni dependencias, con
   clave propia, 19 migraciones, cero usuarios iniciales y persistencia correcta
   después de detener y volver a iniciar todos los servicios.
 - Separación documentada y verificable entre la base persistente `smartwallet` y la
@@ -291,7 +292,7 @@ créditos y las mejoras de seguridad previstas para 2.0.0.
 - Generador de datos de desarrollo compatible con el correo normalizado y con una
   contraseña de demostración que respeta la longitud mínima.
 - Migraciones aplicadas en la base persistente de desarrollo.
-- 126 pruebas automáticas, con 1032 comprobaciones, ejecutadas exclusivamente contra
+- 135 pruebas automáticas, con 1182 comprobaciones, ejecutadas exclusivamente contra
   `smartwallet_test`.
 
 ## Documentación

@@ -35,13 +35,13 @@ final class BuildCalendarSummary
 
         $calendarExpenseCents = (int) $completed
             ->where('type', MovementType::Expense->value)
-            ->sum('amount_cents')
+            ->sum(fn (array $event) => $event['budget_cents'] ?? $event['amount_cents'])
             - (int) $completed
                 ->where('type', MovementType::Refund->value)
                 ->sum('amount_cents');
         $pendingExpenseCents = (int) $pending
             ->where('type', MovementType::Expense->value)
-            ->sum('amount_cents');
+            ->sum(fn (array $event) => $event['budget_cents'] ?? $event['amount_cents']);
         $pendingIncomeCents = (int) $pending
             ->where('type', MovementType::Income->value)
             ->sum('amount_cents');

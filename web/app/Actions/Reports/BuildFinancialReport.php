@@ -128,9 +128,14 @@ final class BuildFinancialReport
         $withdrawal = GoalAllocationDirection::Withdrawal->value;
 
         return "COUNT(movements.id) as movement_count,
-            COALESCE(SUM(CASE WHEN movements.type = '{$expense}' THEN movements.amount_cents ELSE 0 END), 0) as expense_gross_cents,
+            COALESCE(SUM(movements.principal_cents), 0) as principal_cents,
+            COALESCE(SUM(movements.interest_cents), 0) as interest_cents,
+            COALESCE(SUM(movements.fee_cents), 0) as fee_cents,
+            COALESCE(SUM(CASE WHEN movements.loan_kind = 'funding' THEN movements.amount_cents ELSE 0 END), 0) as funding_cents,
+            COALESCE(SUM(CASE WHEN movements.loan_kind != 'funding' THEN movements.budget_amount_cents ELSE 0 END), 0) as loan_budget_cents,
+            COALESCE(SUM(CASE WHEN movements.type = '{$expense}' THEN COALESCE(movements.budget_amount_cents, movements.amount_cents) ELSE 0 END), 0) as expense_gross_cents,
             COALESCE(SUM(CASE WHEN movements.type = '{$refund}' THEN movements.amount_cents ELSE 0 END), 0) as refund_cents,
-            COALESCE(SUM(CASE WHEN movements.type = '{$income}' THEN movements.amount_cents ELSE 0 END), 0) as income_cents,
+            COALESCE(SUM(CASE WHEN movements.type = '{$income}' THEN COALESCE(movements.budget_amount_cents, movements.amount_cents) ELSE 0 END), 0) as income_cents,
             COALESCE(SUM(CASE WHEN movements.type = '{$transfer}' THEN movements.amount_cents ELSE 0 END), 0) as transfer_cents,
             COALESCE(SUM(CASE WHEN movements.type = '{$investment}' AND report_destination.type = '{$external}' THEN movements.amount_cents ELSE 0 END), 0) as investment_contribution_cents,
             COALESCE(SUM(CASE WHEN movements.type = '{$investment}' AND report_source.type = '{$external}' THEN movements.amount_cents ELSE 0 END), 0) as investment_withdrawal_cents,
@@ -147,6 +152,11 @@ final class BuildFinancialReport
         $income = (int) ($row?->income_cents ?? 0);
 
         return [
+            'principal_cents' => (int) ($row?->principal_cents ?? 0),
+            'interest_cents' => (int) ($row?->interest_cents ?? 0),
+            'fee_cents' => (int) ($row?->fee_cents ?? 0),
+            'funding_cents' => (int) ($row?->funding_cents ?? 0),
+            'loan_budget_cents' => (int) ($row?->loan_budget_cents ?? 0),
             'movement_count' => (int) ($row?->movement_count ?? 0),
             'expense_gross_cents' => $gross,
             'refund_cents' => $refunds,
@@ -170,9 +180,9 @@ final class BuildFinancialReport
         return (clone $query)->whereIn('movements.type', [$expense, $refund])
             ->leftJoin('categories as report_category', 'movements.category_id', '=', 'report_category.id')
             ->toBase()->selectRaw("movements.category_id, COALESCE(report_category.name, 'Sin categoría') as name, COALESCE(report_category.color, '#718096') as color,
-                SUM(CASE WHEN movements.type = '{$expense}' THEN movements.amount_cents ELSE 0 END) as gross_cents,
+                SUM(CASE WHEN movements.type = '{$expense}' THEN COALESCE(movements.budget_amount_cents, movements.amount_cents) ELSE 0 END) as gross_cents,
                 SUM(CASE WHEN movements.type = '{$refund}' THEN movements.amount_cents ELSE 0 END) as refund_cents,
-                SUM(CASE WHEN movements.type = '{$expense}' THEN movements.amount_cents WHEN movements.type = '{$refund}' THEN -movements.amount_cents ELSE 0 END) as expense_cents")
+                SUM(CASE WHEN movements.type = '{$expense}' THEN COALESCE(movements.budget_amount_cents, movements.amount_cents) WHEN movements.type = '{$refund}' THEN -movements.amount_cents ELSE 0 END) as expense_cents")
             ->groupBy('movements.category_id', 'report_category.name', 'report_category.color')
             ->orderByDesc('expense_cents')->get()->map(fn (object $row): array => [
                 'category_id' => $row->category_id === null ? null : (int) $row->category_id,

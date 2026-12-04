@@ -1,3 +1,5 @@
+@import './loans.css';
+
 :root {
     --color-background: light-dark(#f3f8f6, #0d1815);
     --color-surface: light-dark(#ffffff, #152420);

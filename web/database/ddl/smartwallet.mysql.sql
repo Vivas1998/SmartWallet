@@ -1,7 +1,7 @@
 -- SmartWallet: estructura limpia de base de datos
 -- Motor objetivo: MySQL 8.4 LTS
--- Generado el 24 de septiembre de 2026 desde 19 migraciones Laravel.
--- Compatible con el desarrollo actual de SmartWallet 1.2.0.
+-- Generado el 4 de diciembre de 2026 desde 20 migraciones Laravel.
+-- Incluye el bloque de créditos en desarrollo para SmartWallet 1.3.0.
 -- No contiene seeders, usuarios de ejemplo ni datos de negocio.
 -- Los únicos INSERT registran el historial técnico de migraciones aplicado.
 -- Es deliberadamente no destructivo: no contiene DROP TABLE.
@@ -253,6 +253,51 @@ CREATE TABLE `jobs` (
   PRIMARY KEY (`id`),
   KEY `jobs_queue_index` (`queue`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `loans` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `project_id` bigint unsigned NOT NULL,
+  `created_by_user_id` bigint unsigned NOT NULL,
+  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `kind` varchar(24) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `lender` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `notes` text COLLATE utf8mb4_unicode_ci,
+  `icon` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `color` varchar(7) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `financial_account_id` bigint unsigned NOT NULL,
+  `category_id` bigint unsigned NOT NULL,
+  `subcategory_id` bigint unsigned DEFAULT NULL,
+  `started_on` date NOT NULL,
+  `original_cents` bigint unsigned NOT NULL,
+  `opening_cents` bigint unsigned NOT NULL,
+  `remaining_cents` bigint unsigned NOT NULL,
+  `months` smallint unsigned NOT NULL,
+  `instalment_cents` bigint unsigned NOT NULL,
+  `next_on` date DEFAULT NULL,
+  `anchor_day` tinyint unsigned NOT NULL,
+  `rate_type` varchar(12) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `rate_milli` int unsigned NOT NULL,
+  `fee_milli` int unsigned NOT NULL DEFAULT '0',
+  `fixed_fee_cents` bigint unsigned NOT NULL DEFAULT '0',
+  `budget_mode` varchar(12) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `automatic` tinyint(1) NOT NULL DEFAULT '0',
+  `attention` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `revision` int unsigned NOT NULL DEFAULT '1',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `loans_project_id_foreign` (`project_id`),
+  KEY `loans_created_by_user_id_foreign` (`created_by_user_id`),
+  KEY `loans_financial_account_id_foreign` (`financial_account_id`),
+  KEY `loans_category_id_foreign` (`category_id`),
+  KEY `loans_subcategory_id_foreign` (`subcategory_id`),
+  KEY `loans_automatic_next_on_index` (`automatic`,`next_on`),
+  CONSTRAINT `loans_category_id_foreign` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`),
+  CONSTRAINT `loans_created_by_user_id_foreign` FOREIGN KEY (`created_by_user_id`) REFERENCES `users` (`id`),
+  CONSTRAINT `loans_financial_account_id_foreign` FOREIGN KEY (`financial_account_id`) REFERENCES `financial_accounts` (`id`),
+  CONSTRAINT `loans_project_id_foreign` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `loans_subcategory_id_foreign` FOREIGN KEY (`subcategory_id`) REFERENCES `categories` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE `migrations` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
   `migration` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -341,8 +386,17 @@ CREATE TABLE `movements` (
   `restored_by_user_id` bigint unsigned DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
+  `loan_id` bigint unsigned DEFAULT NULL,
+  `loan_kind` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `loan_due_on` date DEFAULT NULL,
+  `principal_cents` bigint unsigned DEFAULT NULL,
+  `interest_cents` bigint unsigned DEFAULT NULL,
+  `fee_cents` bigint unsigned DEFAULT NULL,
+  `budget_amount_cents` bigint unsigned DEFAULT NULL,
+  `loan_context` json DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `movements_recurrence_occurrence_id_unique` (`recurrence_occurrence_id`),
+  UNIQUE KEY `movements_loan_id_loan_due_on_unique` (`loan_id`,`loan_due_on`),
   KEY `movements_category_id_foreign` (`category_id`),
   KEY `movements_subcategory_id_foreign` (`subcategory_id`),
   KEY `movements_financial_account_id_foreign` (`financial_account_id`),
@@ -370,6 +424,7 @@ CREATE TABLE `movements` (
   CONSTRAINT `movements_deleted_by_user_id_foreign` FOREIGN KEY (`deleted_by_user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `movements_destination_account_id_foreign` FOREIGN KEY (`destination_account_id`) REFERENCES `financial_accounts` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `movements_financial_account_id_foreign` FOREIGN KEY (`financial_account_id`) REFERENCES `financial_accounts` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `movements_loan_id_foreign` FOREIGN KEY (`loan_id`) REFERENCES `loans` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `movements_original_movement_id_foreign` FOREIGN KEY (`original_movement_id`) REFERENCES `movements` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `movements_paid_by_user_id_foreign` FOREIGN KEY (`paid_by_user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `movements_project_id_foreign` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`) ON DELETE CASCADE,
@@ -654,6 +709,7 @@ INSERT INTO `migrations` (`migration`, `batch`) VALUES
   ('2026_09_16_000200_improve_accessible_category_color', 1),
   ('2026_09_23_000100_create_calendar_foundations', 1),
   ('2026_09_23_000200_add_theme_preference_to_users_table', 1),
-  ('2026_09_24_000100_create_custom_fields_tables', 1);
+  ('2026_09_24_000100_create_custom_fields_tables', 1),
+  ('2026_12_04_000100_create_loans', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

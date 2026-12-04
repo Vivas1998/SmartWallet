@@ -12,6 +12,9 @@
     <strong class="calendar-event__amount calendar-event__amount--{{ $event['type'] }}">{{ $event['amount_formatted'] }}</strong>
     <dl class="calendar-event__details">
         <div><dt>Origen</dt><dd>{{ $event['source_label'] }}</dd></div>
+        @if(isset($event['budget_cents']))
+            <div><dt>Presupuesto</dt><dd>{{ number_format($event['budget_cents']/100, 2, ',', '.') }} €</dd></div>
+        @endif
         @if($event['category_name'])
             <div><dt>Categoría</dt><dd>{{ $event['category_name'] }}@if($event['subcategory_name']) · {{ $event['subcategory_name'] }}@endif</dd></div>
         @endif

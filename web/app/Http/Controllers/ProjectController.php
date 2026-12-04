@@ -126,6 +126,7 @@ class ProjectController extends Controller
             'incomeCents' => $summary['income_cents'],
             'remainingCents' => (int) $budget->total_limit_cents - $summary['expense_cents'],
             'recentMovements' => $recentMovements,
+            'loansNeedingAttention' => $project->loans()->whereNotNull('attention')->get(['id', 'name', 'attention']),
             'recoveryNotices' => $project->recoveryNotices()->whereNull('dismissed_at')->latest('created_at')->get(),
         ]);
     }

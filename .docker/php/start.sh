@@ -13,4 +13,5 @@ fi
 
 php artisan migrate --force
 php artisan smartwallet:generate-recurrences --recovery
+php artisan smartwallet:generate-loans --recovery
 php artisan serve --host=0.0.0.0 --port=8000

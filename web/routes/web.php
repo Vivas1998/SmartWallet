@@ -12,6 +12,7 @@ use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CustomFieldController;
 use App\Http\Controllers\FinancialAccountController;
+use App\Http\Controllers\LoanController;
 use App\Http\Controllers\MonthlyClosureController;
 use App\Http\Controllers\MovementController;
 use App\Http\Controllers\MovementExportController;
@@ -97,6 +98,19 @@ Route::middleware('auth')->group(function (): void {
         ->name('reports.annual');
     Route::get('/proyectos/{project}/informes/comparar', [ReportController::class, 'compare'])
         ->name('reports.compare');
+    Route::prefix('/proyectos/{project}/creditos')->name('loans.')->controller(LoanController::class)->group(function (): void {
+        Route::get('/', 'index')->name('index');
+        Route::get('/nuevo', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{loan}', 'show')->name('show');
+        Route::get('/{loan}/editar', 'edit')->name('edit');
+        Route::patch('/{loan}', 'update')->name('update');
+        Route::get('/{loan}/simular', 'simulate')->name('simulate');
+        Route::get('/{loan}/pagar', 'payment')->name('payment');
+        Route::post('/{loan}/pagar', 'pay')->name('pay');
+        Route::post('/{loan}/deshacer', 'undo')->name('undo');
+    });
+
     Route::get('/proyectos/{project}/cuentas', [FinancialAccountController::class, 'index'])
         ->name('financial-accounts.index');
     Route::post('/proyectos/{project}/cuentas', [FinancialAccountController::class, 'store'])

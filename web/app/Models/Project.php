@@ -65,6 +65,11 @@ class Project extends Model
             ->withTimestamps();
     }
 
+    public function loans(): HasMany
+    {
+        return $this->hasMany(Loan::class);
+    }
+
     public function financialAccounts(): HasMany
     {
         return $this->hasMany(FinancialAccount::class);

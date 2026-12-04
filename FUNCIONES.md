@@ -9,6 +9,7 @@
 - [1.2.2](CHANGELOG.md#122--2026-12-04) oculta las cuentas archivadas en el panel y permite mostrarlas u ocultarlas desde `Cuentas`. Los propietarios pueden reactivarlas con su historial.
 - El 04/12/2026 Pablo confirmó que `1.2.0` funciona en la VM 100 del MSI. Se comprobó el [acceso desde el sobremesa y el móvil y la persistencia en MySQL tras reiniciar](../../infraestructura/2026-servidor-pruebas/tutoriales/proxmox/01-SMARTWALLET.md#6-probar-la-web-y-la-persistencia).
 - La [VM que aloja SmartWallet y MySQL](../../infraestructura/2026-servidor-pruebas/tutoriales/proxmox/01-SMARTWALLET.md#7-guardar-un-respaldo) tiene un primer respaldo correcto y copias programadas para los domingos. Pablo lo confirmó el 04/12/2026.
+- En desarrollo para `1.3.0`, [créditos y amortizaciones](CREDITOS_1_3.md) comprobados en Docker local. Incluye cuotas manuales y automáticas, vinculación de gastos, integración con el calendario y el presupuesto, liquidaciones y simulación de aportaciones únicas y periódicas. La entrega estable y el despliegue en la VM siguen pendientes.
 
 ## Pendientes
 
@@ -17,9 +18,12 @@
 
 ### Versión 1.3.0
 
-- **Transferencias entre proyectos (prioridad 1).** Presentar esta función en primer lugar al listar mejoras pendientes. Permitir registrar una transferencia puntual o recurrente entre dos proyectos con acceso autorizado. Vincular la salida y la entrada, actualizar ambos saldos y permitir consultar el total transferido por periodo. La operación tiene efecto cero en ingresos, gastos y consumo presupuestario de ambos proyectos.
+- **Transferencias entre proyectos.** Permitir registrar una transferencia puntual o recurrente entre dos proyectos con acceso autorizado. Vincular la salida y la entrada, actualizar ambos saldos y permitir consultar el total transferido por periodo. La operación tiene efecto cero en ingresos, gastos y consumo presupuestario de ambos proyectos.
 - **Calculadora de patrimonio por proyecto.** Sumar los saldos de cuentas corrientes, efectivo y ahorro, añadir el importe registrado de las inversiones y restar la deuda de tarjetas y el capital pendiente de los créditos. Cada saldo se cuenta una sola vez. La parte ya amortizada se refleja en la menor deuda pendiente.
-- **Gestión de créditos.** Dar de alta un crédito, consultar cuánto capital queda por pagar y calcular los intereses según el tipo pactado. Registrar cuotas y amortizaciones parciales o totales, distinguiendo los intereses del capital amortizado. Solo este último reduce la deuda que utiliza la calculadora de patrimonio.
+
+### Revisión de roles antes de publicar 1.3.0
+
+Después de créditos, transferencias entre proyectos y patrimonio, revisar los permisos. Se propone un rango con las facultades del propietario que pueda ser expulsado y otro inferior a miembro con acceso de consulta. Quedan por decidir los nombres, quién podrá cambiar cada rol y el alcance de la consulta. Se mantiene la protección del creador.
 
 ## Para una versión futura
 

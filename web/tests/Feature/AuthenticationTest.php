@@ -22,6 +22,31 @@ class AuthenticationTest extends TestCase
         $this->get('/')->assertRedirect(route('login'));
     }
 
+    public function test_public_and_signed_in_pages_share_the_web_and_shortcut_icons(): void
+    {
+        $pages = [
+            $this->get(route('login')),
+            $this->get('/registro'),
+            $this->actingAs(User::factory()->create())->get(route('dashboard')),
+        ];
+
+        foreach ($pages as $page) {
+            $page->assertOk()
+                ->assertSee('rel="shortcut icon" href="'.asset('favicon.ico'), false)
+                ->assertSee('href="'.asset('favicon.svg').'"', false)
+                ->assertSee('src="'.asset('favicon.svg').'"', false)
+                ->assertSee('rel="apple-touch-icon" sizes="180x180" href="'.asset('apple-touch-icon.png').'"', false)
+                ->assertSee('rel="manifest" href="'.asset('site.webmanifest').'"', false);
+        }
+
+        $this->assertGreaterThan(0, filesize(public_path('favicon.ico')));
+        $manifest = json_decode(file_get_contents(public_path('site.webmanifest')), true, flags: JSON_THROW_ON_ERROR);
+        foreach ($manifest['icons'] as $icon) {
+            [$width, $height] = getimagesize(public_path($icon['src']));
+            $this->assertSame($icon['sizes'], $width.'x'.$height);
+        }
+    }
+
     public function test_guest_layout_offers_a_keyboard_skip_link(): void
     {
         $this->get(route('login'))

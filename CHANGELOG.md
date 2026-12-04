@@ -3,6 +3,12 @@
 Este documento sigue el formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto utiliza [versionado semántico](https://semver.org/lang/es/).
 
+## [1.2.1] — 2026-12-04
+
+- La S de SmartWallet identifica las pestañas, los favoritos y los accesos
+  directos desde el inicio de sesión, el registro y todas las páginas privadas.
+  Se incluye el icono en SVG, ICO con cinco tamaños y PNG para móviles.
+
 ## [1.2.0] — 2026-09-24
 
 Segunda evolución funcional de SmartWallet, centrada en la lectura rápida del

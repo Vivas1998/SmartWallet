@@ -473,8 +473,10 @@ Antes de reemplazar código:
 2. conserva `.env` y `web/.env`;
 3. detén SmartWallet con `.\scripts\stop.ps1`;
 4. sustituye los archivos de código sin sobrescribir esos dos archivos;
-5. ejecuta `.\scripts\start.ps1` para construir y aplicar migraciones;
-6. ejecuta `.\scripts\test.ps1` y revisa la aplicación.
+5. actualiza `APP_VERSION` en `web/.env` con el número del archivo `VERSION`
+   para que el pie de página muestre la entrega instalada.
+6. ejecuta `.\scripts\start.ps1` para construir y aplicar migraciones.
+7. ejecuta `.\scripts\test.ps1` y revisa la aplicación.
 
 No copies el volumen Docker manualmente mientras MySQL esté en ejecución.
 

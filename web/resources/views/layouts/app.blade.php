@@ -5,6 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <title>@yield('title') · {{ config('app.name') }}</title>
+        @include('layouts._icons')
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body>
@@ -12,7 +13,7 @@
         <div class="app-shell">
             <header class="topbar">
                 <a class="brand" href="{{ route('dashboard') }}" aria-label="{{ config('app.name') }}, mis proyectos">
-                    <span class="brand__mark" aria-hidden="true">S</span>
+                    <img class="brand__mark" src="{{ asset('favicon.svg') }}" width="38" height="38" alt="">
                     <span class="brand__name">{{ config('app.name') }}</span>
                 </a>
 

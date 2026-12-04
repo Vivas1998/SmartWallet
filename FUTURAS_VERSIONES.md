@@ -38,6 +38,33 @@ tras superar la validación funcional, visual y de accesibilidad definida en
 [REQUISITOS_1_2.md](REQUISITOS_1_2.md). Se mantienen aquí como historial y ya no
 forman parte de las funciones pendientes.
 
+## Ajustes de la versión 1.2
+
+- [1.2.1](CHANGELOG.md#121--2026-12-04) incorpora el icono de SmartWallet para
+  pestañas, favoritos y accesos directos en toda la aplicación.
+
+## Versión 1.3.0 prevista — Transferencias, patrimonio, créditos y cuentas
+
+Las **transferencias entre proyectos** tienen la máxima prioridad y encabezan
+las listas de próximas funciones. Se prevén operaciones puntuales y recurrentes,
+con origen y destino vinculados, consulta por periodo y respeto a los permisos
+de cada proyecto.
+
+Como ejemplo, una aportación mensual de 800 € desde la cuenta personal a la
+común debe restar 800 € en origen y sumar 800 € en destino. El efecto en
+ingresos, gastos y presupuestos debe ser de 0 € en ambos proyectos. Las compras
+de la casa consumirán presupuesto familiar cuando se registren.
+
+También se prevén la calculadora de patrimonio por proyecto y la gestión de
+créditos, intereses y amortizaciones.
+
+En `Cuentas` se mostrarán por defecto solo las cuentas activas. Cuando haya
+cuentas archivadas, un botón permitirá mostrarlas y volver a ocultarlas. Desde
+ese listado, los propietarios podrán reactivarlas con todo su historial.
+
+El detalle figura en el
+[inventario de funciones pendientes](FUNCIONES.md#pendientes).
+
 ## Mejoras candidatas sin versión asignada
 
 - Avisos de facturas y vencimientos.
@@ -95,3 +122,4 @@ la siguiente versión local.
 | 23-09-2026 | Publicada la versión 1.1.0 con calendario selectivo, planificaciones puntuales y resumen real frente a estimado. | Cerrar el alcance aprobado y comenzar su validación mediante uso real. |
 | 23-09-2026 | Reservada la versión 1.2.0 para interfaz y presupuestos, y la versión 2.0.0 para despliegue y seguridad. | Concentrar la siguiente iteración en mejoras locales y separar el salto operativo del homelab. |
 | 24-09-2026 | Publicada la versión 1.2.0 con tema oscuro, tarjetas presupuestarias, límites por subcategoría y campos personalizados. | Cerrar el alcance local validado antes de definir el despliegue 2.0.0. |
+| 04-12-2026 | Asignada la primera prioridad de 1.3.0 a las transferencias entre proyectos, por delante de patrimonio y créditos. | Registrar aportaciones al fondo común manteniendo el presupuesto de cada proyecto independiente. |

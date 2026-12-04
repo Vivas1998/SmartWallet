@@ -2,8 +2,8 @@
 
 **Nombre:** SmartWallet, definitivo
 **Año objetivo:** 2026; adelantado respecto a la planificación inicial de 2027
-**Versión:** 1.2.0
-**Estado:** versión 1.2.0 publicada para uso local
+**Versión:** 1.2.1
+**Estado:** versión 1.2.1 para uso local
 **Fecha de cierre de 1.1:** 23 de septiembre de 2026
 **Fecha de cierre de 1.2:** 24 de septiembre de 2026
 **Inicio de la preparación:** 13 de septiembre de 2026
@@ -109,10 +109,9 @@ modificar datos.
 
 ## Próximo hito
 
-Utilizar y estabilizar la versión 1.2.0 antes de cerrar los requisitos de 2.0.0.
-Ese hito abordará el despliegue en homelab, HTTPS, secretos, doble factor,
-copias, restauración y monitorización. SmartWallet es el nombre definitivo del
-producto.
+La prioridad de 1.3.0 son las transferencias entre proyectos. El
+[inventario de funciones](FUNCIONES.md) recoge también el patrimonio, los
+créditos y las mejoras de seguridad previstas para 2.0.0.
 
 ## Implementado hasta ahora
 
@@ -290,7 +289,7 @@ producto.
 - Generador de datos de desarrollo compatible con el correo normalizado y con una
   contraseña de demostración que respeta la longitud mínima.
 - Migraciones aplicadas en la base persistente de desarrollo.
-- 124 pruebas automáticas, con 985 comprobaciones, ejecutadas exclusivamente contra
+- 125 pruebas automáticas, con 1006 comprobaciones, ejecutadas exclusivamente contra
   `smartwallet_test`.
 
 ## Documentación

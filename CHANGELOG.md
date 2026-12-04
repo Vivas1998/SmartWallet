@@ -3,6 +3,13 @@
 Este documento sigue el formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto utiliza [versionado semántico](https://semver.org/lang/es/).
 
+## [1.2.2] — 2026-12-04
+
+- El panel del proyecto y la lista de cuentas muestran las activas por defecto.
+  Si hay cuentas archivadas, en `Cuentas` aparece un botón con su número para
+  mostrarlas u ocultarlas. Los propietarios pueden reactivarlas con su historial.
+- Ambos ajustes de la serie 1.2 mantienen el esquema de base de datos.
+
 ## [1.2.1] — 2026-12-04
 
 - La S de SmartWallet identifica las pestañas, los favoritos y los accesos

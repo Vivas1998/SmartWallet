@@ -34,29 +34,34 @@
         </section>
     @endif
 
-    <section class="section-heading"><div><p class="eyebrow">{{ $accounts->whereNull('archived_at')->count() }} activas</p><h2 class="section-heading__title">Tus cuentas</h2></div></section>
+    <section class="section-heading">
+        <div>
+            <p class="eyebrow">Activas ({{ $activeAccounts->count() }})</p>
+            <h2 class="section-heading__title">Tus cuentas</h2>
+        </div>
+    </section>
     <div class="account-management-list">
-        @foreach ($accounts as $account)
-            <article class="account-management-card {{ $account->archived_at ? 'account-management-card--archived' : '' }}">
-                <span class="account-management-card__mark" style="--account-color: {{ $account->color ?? '#147d68' }}" aria-hidden="true">{{ $account->type === \App\Enums\FinancialAccountType::CreditCard ? '▭' : ($account->type === \App\Enums\FinancialAccountType::ExternalInvestment ? '◆' : '◫') }}</span>
-                <div class="account-management-card__copy">
-                    <div class="account-management-card__title"><h3>{{ $account->name }}</h3>@if ($account->archived_at)<span class="badge badge--muted">Archivada</span>@endif</div>
-                    <p>{{ $account->type->label() }} · inicial a {{ $account->initial_balance_date->format('d/m/Y') }}</p>
-                </div>
-                <div class="account-management-card__balance"><small>{{ $account->type === \App\Enums\FinancialAccountType::CreditCard ? 'Deuda' : 'Saldo' }}</small><strong class="{{ $account->currentBalanceCents() < 0 ? 'text-danger' : '' }}">{{ $account->formattedCurrentBalance() }}</strong></div>
-                @if ($canManage)
-                    <div class="account-management-card__actions">
-                        <a class="button button--secondary button--small" href="{{ route('financial-accounts.edit', [$project, $account]) }}">Editar</a>
-                        @if ($account->archived_at)
-                            <form action="{{ route('financial-accounts.restore', [$project, $account]) }}" method="post">@csrf<button class="button button--secondary button--small" type="submit">Reactivar</button></form>
-                        @else
-                            <form action="{{ route('financial-accounts.archive', [$project, $account]) }}" method="post" onsubmit="return confirm('¿Archivar esta cuenta? Su historial se conservará.')">@csrf<button class="button button--danger-quiet button--small" type="submit">Archivar</button></form>
-                        @endif
-                    </div>
-                @endif
-            </article>
-        @endforeach
+        @forelse ($activeAccounts as $account)
+            @include('financial-accounts._card')
+        @empty
+            <p>No hay cuentas activas en este proyecto.</p>
+        @endforelse
     </div>
+
+    @if ($archivedAccounts->isNotEmpty())
+        <details class="account-archive content-section">
+            <summary class="button button--secondary account-archive__toggle">
+                <span class="account-archive__show">Mostrar cuentas archivadas</span>
+                <span class="account-archive__hide">Ocultar cuentas archivadas</span>
+                ({{ $archivedAccounts->count() }})
+            </summary>
+            <div class="account-management-list">
+                @foreach ($archivedAccounts as $account)
+                    @include('financial-accounts._card')
+                @endforeach
+            </div>
+        </details>
+    @endif
 
     <div class="alert alert--info content-section" role="note"><p class="alert__title">Las transferencias no duplican ingresos ni gastos.</p><p>Un pago de tarjeta reduce el banco y la deuda. Una aportación a inversión muestra capital aportado, no rentabilidad ni valor actual.</p></div>
 @endsection

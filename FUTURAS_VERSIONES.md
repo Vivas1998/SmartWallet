@@ -42,8 +42,10 @@ forman parte de las funciones pendientes.
 
 - [1.2.1](CHANGELOG.md#121--2026-12-04) incorpora el icono de SmartWallet para
   pestañas, favoritos y accesos directos en toda la aplicación.
+- [1.2.2](CHANGELOG.md#122--2026-12-04) oculta las cuentas archivadas por
+  defecto. En `Cuentas` se pueden desplegar y los propietarios pueden reactivarlas.
 
-## Versión 1.3.0 prevista — Transferencias, patrimonio, créditos y cuentas
+## Versión 1.3.0 prevista — Transferencias, patrimonio y créditos
 
 Las **transferencias entre proyectos** tienen la máxima prioridad y encabezan
 las listas de próximas funciones. Se prevén operaciones puntuales y recurrentes,
@@ -57,10 +59,6 @@ de la casa consumirán presupuesto familiar cuando se registren.
 
 También se prevén la calculadora de patrimonio por proyecto y la gestión de
 créditos, intereses y amortizaciones.
-
-En `Cuentas` se mostrarán por defecto solo las cuentas activas. Cuando haya
-cuentas archivadas, un botón permitirá mostrarlas y volver a ocultarlas. Desde
-ese listado, los propietarios podrán reactivarlas con todo su historial.
 
 El detalle figura en el
 [inventario de funciones pendientes](FUNCIONES.md#pendientes).

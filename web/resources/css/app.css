@@ -2313,6 +2313,23 @@ select {
 .account-summary strong { margin: 5px 0 1px; font-size: 1.45rem; letter-spacing: -0.035em; }
 .account-summary span { font-size: 0.75rem; }
 
+.account-archive__toggle {
+    cursor: pointer;
+}
+
+.account-archive[open] .account-archive__toggle {
+    margin-bottom: 12px;
+}
+
+.account-archive__hide,
+.account-archive[open] .account-archive__show {
+    display: none;
+}
+
+.account-archive[open] .account-archive__hide {
+    display: inline;
+}
+
 .account-management-list {
     display: grid;
     gap: 11px;

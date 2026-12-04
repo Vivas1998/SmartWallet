@@ -22,12 +22,12 @@ class FinancialAccountController extends Controller
     {
         $this->authorize('view', $project);
 
-        $accounts = $project->financialAccounts()
+        [$activeAccounts, $archivedAccounts] = $project->financialAccounts()
             ->withSum('entries as entries_total', 'signed_amount_cents')
-            ->orderByRaw('archived_at is not null')
             ->orderBy('position')
             ->orderBy('name')
-            ->get();
+            ->get()
+            ->partition(fn (FinancialAccount $account) => $account->archived_at === null);
 
         $summaries = [
             'liquidity' => 0,
@@ -35,7 +35,7 @@ class FinancialAccountController extends Controller
             'investment' => 0,
             'credit' => 0,
         ];
-        foreach ($accounts->whereNull('archived_at') as $account) {
+        foreach ($activeAccounts as $account) {
             $key = match ($account->type) {
                 FinancialAccountType::Checking, FinancialAccountType::Cash => 'liquidity',
                 FinancialAccountType::Savings => 'savings',
@@ -47,7 +47,8 @@ class FinancialAccountController extends Controller
 
         return view('financial-accounts.index', [
             'project' => $project,
-            'accounts' => $accounts,
+            'activeAccounts' => $activeAccounts,
+            'archivedAccounts' => $archivedAccounts,
             'accountTypes' => FinancialAccountType::cases(),
             'summaries' => $summaries,
             'today' => now('Europe/Madrid')->toDateString(),

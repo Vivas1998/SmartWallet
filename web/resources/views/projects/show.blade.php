@@ -78,10 +78,11 @@
             <p class="eyebrow">Punto de partida</p>
             <h2 class="section-heading__title">Cuentas</h2>
         </div>
+        <a class="text-link" href="{{ route('financial-accounts.index', $project) }}">Ver cuentas</a>
     </section>
 
     <div class="account-grid">
-        @foreach ($project->financialAccounts as $account)
+        @forelse ($project->financialAccounts as $account)
             <article class="account-card">
                 <div class="account-card__heading">
                     <span class="account-card__icon" aria-hidden="true">◫</span>
@@ -95,7 +96,9 @@
                     Saldo actual · inicial a {{ $account->initial_balance_date->format('d/m/Y') }}
                 </p>
             </article>
-        @endforeach
+        @empty
+            <p>No hay cuentas activas en este proyecto.</p>
+        @endforelse
     </div>
 
     <section class="section-heading">

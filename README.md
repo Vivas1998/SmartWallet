@@ -2,8 +2,8 @@
 
 **Nombre:** SmartWallet, definitivo
 **Año objetivo:** 2026; adelantado respecto a la planificación inicial de 2027
-**Versión:** 1.2.1
-**Estado:** versión 1.2.1 para uso local
+**Versión:** 1.2.2
+**Estado:** versión 1.2.2 para uso local
 **Fecha de cierre de 1.1:** 23 de septiembre de 2026
 **Fecha de cierre de 1.2:** 24 de septiembre de 2026
 **Inicio de la preparación:** 13 de septiembre de 2026
@@ -195,8 +195,10 @@ créditos y las mejoras de seguridad previstas para 2.0.0.
   cuenta externa de inversión sin alterar ingresos, gastos ni presupuesto.
 - Devoluciones parciales vinculadas al gasto original, con control para que su
   suma nunca lo supere y cálculo de gasto neto.
-- Pantalla de cuentas para crear, editar, archivar y reactivar cuentas; resumen
-  separado de liquidez, ahorro, capital aportado y deuda de tarjetas.
+- El panel muestra las cuentas activas. En `Cuentas`, el botón
+  `Mostrar cuentas archivadas` aparece cuando hay alguna. Los propietarios
+  pueden reactivarlas con su historial. El resumen separa liquidez, ahorro,
+  capital aportado y deuda de tarjetas.
 - Papelera recuperable durante 30 días; los movimientos retirados dejan de afectar
   los cálculos y el programador los elimina definitivamente al vencer el plazo.
 - Auditoría inalterable desde la interfaz para proyectos, movimientos,
@@ -289,7 +291,7 @@ créditos y las mejoras de seguridad previstas para 2.0.0.
 - Generador de datos de desarrollo compatible con el correo normalizado y con una
   contraseña de demostración que respeta la longitud mínima.
 - Migraciones aplicadas en la base persistente de desarrollo.
-- 125 pruebas automáticas, con 1006 comprobaciones, ejecutadas exclusivamente contra
+- 126 pruebas automáticas, con 1032 comprobaciones, ejecutadas exclusivamente contra
   `smartwallet_test`.
 
 ## Documentación

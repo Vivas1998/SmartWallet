@@ -34,6 +34,40 @@ class FinancialAccountManagementTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['project_id' => $project->id, 'subject_id' => $account->id, 'subject_type' => 'account', 'action' => 'archived']);
     }
 
+    public function test_archived_accounts_are_collapsed_until_requested_and_can_be_reactivated_by_the_owner(): void
+    {
+        [$project, $owner, $member] = $this->projectWithMember();
+        $index = route('financial-accounts.index', $project);
+        $panel = route('projects.show', $project);
+        $store = route('financial-accounts.store', $project);
+        $this->actingAs($owner)->post($store, $this->accountData(['name' => 'Banco anterior']))->assertRedirect();
+        $account = $project->financialAccounts()->sole();
+        $restore = route('financial-accounts.restore', [$project, $account]);
+
+        $this->get($index)->assertOk()->assertDontSee('Mostrar cuentas archivadas');
+        $this->post(route('financial-accounts.archive', [$project, $account]))->assertRedirect();
+        $this->get($index)->assertOk()->assertSee('No hay cuentas activas')->assertSee('Reactivar');
+        $this->post($store, $this->accountData(['name' => 'Banco actual', 'initial_balance' => '120,00']))->assertRedirect();
+
+        $this->get($panel)->assertOk()->assertSee('Banco actual')->assertDontSee('Banco anterior');
+        $this->get($index)->assertOk()
+            ->assertViewHas('summaries', fn ($totals) => $totals['savings'] === 12000)
+            ->assertSeeInOrder([
+                'Banco actual', '<details class="account-archive content-section">',
+                'Mostrar cuentas archivadas', 'Ocultar cuentas archivadas', '</summary>',
+                'Banco anterior', 'Reactivar', '</details>',
+            ], false);
+
+        $this->actingAs($member)->get($index)->assertOk()
+            ->assertSee('Mostrar cuentas archivadas')->assertSee('Banco anterior')->assertDontSee('Reactivar');
+        $this->post($restore)->assertForbidden();
+
+        $this->actingAs($owner)->post($restore)->assertRedirect();
+        $this->get($index)->assertOk()->assertSee('Banco anterior')->assertDontSee('Mostrar cuentas archivadas')
+            ->assertViewHas('summaries', fn ($totals) => $totals['savings'] === 62000);
+        $this->get($panel)->assertOk()->assertSee('Banco anterior');
+    }
+
     public function test_an_account_from_another_project_cannot_be_changed(): void
     {
         [$project, $owner] = $this->projectWithMember();

@@ -103,8 +103,8 @@ class ProjectController extends Controller
         $project->load([
             'activeMembers',
             'financialAccounts' => fn ($query) => $query
+                ->whereNull('archived_at')
                 ->withSum(['entries as entries_total' => fn ($entryQuery) => $entryQuery->whereDate('occurred_on', '<=', $today)], 'signed_amount_cents')
-                ->orderByRaw('archived_at is not null')
                 ->orderBy('position')
                 ->orderBy('name'),
         ]);

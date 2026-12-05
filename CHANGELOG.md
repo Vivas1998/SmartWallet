@@ -3,6 +3,13 @@
 Este documento sigue el formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto utiliza [versionado semántico](https://semver.org/lang/es/).
 
+## [1.3.2] — 2026-12-05
+
+- [Transferencias entre proyectos](TRANSFERENCIAS_ENTRE_PROYECTOS.md) puntuales
+  o recurrentes, con registro conjunto, permisos, calendario, papelera e informes
+  por periodo. Los presupuestos de los dos proyectos permanecen independientes.
+- Migración, DDL e inicializador actualizados a 35 tablas y 21 migraciones.
+
 ## [1.3.1] — 2026-12-05
 
 - [Patrimonio financiero por proyecto](PATRIMONIO_1_3_1.md) en el resumen y en

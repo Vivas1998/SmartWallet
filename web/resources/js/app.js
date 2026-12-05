@@ -1,5 +1,36 @@
 import './loans.js';
 
+document.querySelectorAll('[data-project-transfer]').forEach((form) => {
+    const frequency = form.elements.frequency;
+    const start = form.elements.start_on;
+    let saving = false;
+    window.addEventListener('pageshow', () => { saving = false; });
+    form.addEventListener('submit', (event) => {
+        if (saving || (frequency?.value && start.value < start.dataset.today
+            && !window.confirm('Se registrarán en ambos proyectos todas las fechas vencidas desde el inicio de la serie. ¿Continuar?'))) {
+            event.preventDefault();
+            return;
+        }
+        saving = true;
+    });
+    if (!frequency) {
+        start.max = start.dataset.today;
+        return;
+    }
+
+    const refresh = () => {
+        const repeating = Boolean(frequency.value);
+        start.max = repeating ? '' : start.dataset.today;
+        for (const [selector, visible] of [['[data-transfer-repeating]', repeating], ['[data-transfer-once]', !repeating]]) {
+            const section = form.querySelector(selector);
+            section.hidden = !visible;
+            section.querySelector('input').disabled = !visible;
+        }
+    };
+    frequency.addEventListener('change', refresh);
+    refresh();
+});
+
 document.documentElement.classList.add('js');
 
 document.querySelectorAll('[data-theme-form]').forEach((form) => {

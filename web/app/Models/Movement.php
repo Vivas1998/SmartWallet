@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'project_id', 'type', 'amount_cents', 'occurred_on', 'concept', 'category_id', 'subcategory_id',
     'financial_account_id', 'destination_account_id', 'paid_by_user_id', 'original_movement_id', 'notes',
     'recurrence_template_id', 'recurrence_occurrence_id', 'generated_automatically_at',
+    'transfer_pair', 'transfer_side', 'transfer_series_id',
     'show_in_calendar', 'loan_id', 'loan_kind', 'loan_due_on', 'principal_cents',
     'interest_cents', 'fee_cents', 'budget_amount_cents', 'loan_context',
     'trashed_at', 'purge_at', 'created_by_user_id', 'updated_by_user_id', 'deleted_by_user_id', 'restored_by_user_id',
@@ -129,6 +130,10 @@ class Movement extends Model
 
     public function typeLabel(): string
     {
+        if ($this->transfer_pair) {
+            return $this->transfer_side === 'sent' ? 'Transferencia enviada a otro proyecto' : 'Transferencia recibida de otro proyecto';
+        }
+
         return $this->loan_id ? Loan::PAYMENT_TYPES[$this->loan_kind].' de crédito' : $this->type->label();
     }
 
@@ -142,6 +147,7 @@ class Movement extends Model
     {
         return [
             'type' => $this->type->value,
+            ...($this->transfer_pair ? $this->only(['transfer_side', 'transfer_series_id']) : []),
             ...($this->loan_id ? $this->only(['loan_id', 'loan_kind', 'loan_due_on', 'principal_cents', 'interest_cents', 'fee_cents', 'budget_amount_cents']) : []),
             'amount_cents' => $this->amount_cents,
             'occurred_on' => $this->occurred_on->toDateString(),

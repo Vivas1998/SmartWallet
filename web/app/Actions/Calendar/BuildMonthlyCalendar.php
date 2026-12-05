@@ -10,6 +10,7 @@ use App\Enums\RecurrenceOccurrenceStatus;
 use App\Models\Movement;
 use App\Models\PlannedMovement;
 use App\Models\Project;
+use App\Models\ProjectTransferSeries;
 use App\Models\RecurrenceOccurrence;
 use App\Models\RecurrenceTemplate;
 use App\Services\Loans\Amortization;
@@ -42,13 +43,14 @@ final class BuildMonthlyCalendar
             : CarbonImmutable::parse($today->toDateString(), $timezone)->startOfDay();
 
         $events = [
+            ...$this->transferEvents($project, $startsOn, $endsOn, $today),
             ...$this->loanEvents($project, $startsOn, $endsOn, $today),
             ...$this->manualMovementEvents($project, $startsOn, $endsOn),
             ...$this->plannedMovementEvents($project, $startsOn, $endsOn, $today),
             ...$this->recurrenceEvents($project, $startsOn, $endsOn, $today),
         ];
 
-        $sourceOrder = ['planned_movement' => 0, 'recurrence' => 1, 'movement' => 2, 'loan' => 3];
+        $sourceOrder = ['planned_movement' => 0, 'recurrence' => 1, 'movement' => 2, 'loan' => 3, 'project_transfer' => 4];
         usort($events, fn (array $left, array $right): int => [
             $left['scheduled_on'],
             $sourceOrder[$left['source']],
@@ -67,6 +69,28 @@ final class BuildMonthlyCalendar
             'ends_on' => $endsOn->toDateString(),
             'events' => $events,
         ];
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function transferEvents(Project $project, CarbonImmutable $start, CarbonImmutable $end, CarbonImmutable $today): array
+    {
+        $events = [];
+        $series = ProjectTransferSeries::forProject($project)->whereNull('paused_at')
+            ->where('next_occurrence_on', '<=', $end->toDateString())->with(['source', 'target'])->get();
+        foreach ($series as $item) {
+            $account = $item->localAccount($project);
+            foreach ($this->schedule->datesBetween($item, $start, $end) as $date) {
+                $events[] = $this->event(
+                    id: 'transfer:'.$item->id.':'.$date->toDateString(), source: 'project_transfer', sourceId: $item->id,
+                    scheduledOn: $date->toDateString(), effectiveOn: null, status: $this->pendingStatus($date, $today),
+                    type: 'transfer', concept: ($account->id === $item->source_id ? 'Envío · ' : 'Recepción · ').$item->concept,
+                    amountCents: $item->amount_cents, plannedAmountCents: $item->amount_cents, actualAmountCents: null,
+                    categoryId: null, subcategoryId: null, accountId: $account->id, destinationAccountId: null, paidByUserId: null,
+                );
+            }
+        }
+
+        return $events;
     }
 
     /** @return list<array<string, mixed>> */
@@ -127,13 +151,13 @@ final class BuildMonthlyCalendar
             ->get()
             ->map(fn (Movement $movement): array => $this->event(
                 id: 'movement:'.$movement->id,
-                source: 'movement',
+                source: $movement->transfer_pair ? 'project_transfer' : 'movement',
                 sourceId: $movement->id,
                 scheduledOn: $movement->occurred_on->toDateString(),
                 effectiveOn: $movement->occurred_on->toDateString(),
                 status: CalendarEventStatus::Completed,
                 type: $movement->type->value,
-                concept: $movement->concept,
+                concept: ($movement->transfer_pair ? ($movement->transfer_side === 'sent' ? 'Envío · ' : 'Recepción · ') : '').$movement->concept,
                 amountCents: $movement->amount_cents,
                 plannedAmountCents: null,
                 actualAmountCents: $movement->amount_cents,

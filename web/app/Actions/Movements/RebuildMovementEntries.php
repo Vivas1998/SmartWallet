@@ -35,6 +35,13 @@ final class RebuildMovementEntries
 
     private function transfer(Movement $movement, FinancialAccount $source): void
     {
+        if ($movement->transfer_pair !== null) {
+            $sign = $movement->transfer_side === 'sent' || $source->type === FinancialAccountType::CreditCard ? -1 : 1;
+            $this->entry($movement, $source, $sign * $movement->amount_cents);
+
+            return;
+        }
+
         $destination = $movement->destinationAccount;
         if ($destination === null || $destination->is($source)) {
             throw new LogicException('La transferencia necesita dos cuentas distintas.');

@@ -130,8 +130,8 @@
                     @php($symbol = match($movement->type) { \App\Enums\MovementType::Expense => '↓', \App\Enums\MovementType::Income => '↑', \App\Enums\MovementType::Refund => '↩', default => '↔' })
                     @php($prefix = match($movement->type) { \App\Enums\MovementType::Expense => '−', \App\Enums\MovementType::Income, \App\Enums\MovementType::Refund => '+', default => '' })
                     <span class="recent-movement__icon recent-movement__icon--{{ $movement->type->value }}" aria-hidden="true">{{ $symbol }}</span>
-                    <div class="recent-movement__copy"><strong>{{ $movement->concept }}</strong><span>{{ $movement->loan_id ? $movement->typeLabel() : ($movement->category?->name ?? $movement->type->label()) }}@if ($movement->subcategory) · {{ $movement->subcategory->name }}@endif · {{ $movement->occurred_on->format('d/m/Y') }}</span></div>
-                    <strong class="recent-movement__amount recent-movement__amount--{{ $movement->type->value }}">{{ $prefix }}{{ $movement->formattedAmount() }}</strong>
+                    <div class="recent-movement__copy"><strong>{{ $movement->concept }}</strong><span>{{ $movement->loan_id || $movement->transfer_pair ? $movement->typeLabel() : ($movement->category?->name ?? $movement->type->label()) }}@if ($movement->subcategory) · {{ $movement->subcategory->name }}@endif · {{ $movement->occurred_on->format('d/m/Y') }}</span></div>
+                    <strong class="recent-movement__amount recent-movement__amount--{{ $movement->type->value }}">{{ $movement->transfer_pair ? ($movement->transfer_side === 'sent' ? '−' : '+') : $prefix }}{{ $movement->formattedAmount() }}</strong>
                 </article>
             @endforeach
         </div>

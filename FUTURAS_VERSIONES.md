@@ -52,23 +52,26 @@ está implementado y comprobado en desarrollo local. Incluye el simulador
 de aportaciones periódicas y la vinculación de recibos anteriores.
 
 La [calculadora de patrimonio por proyecto](PATRIMONIO_1_3_1.md) se ha integrado
-en desarrollo como 1.3.1. El siguiente bloque serán las transferencias.
+en desarrollo como 1.3.1.
 
-Para las **transferencias entre proyectos** se prevén operaciones puntuales y recurrentes,
-con origen y destino vinculados, consulta por periodo y respeto a los permisos
-de cada proyecto.
+Las [transferencias entre proyectos](TRANSFERENCIAS_ENTRE_PROYECTOS.md) ya están
+disponibles en la versión local 1.3.2. Admiten operaciones puntuales y recurrentes,
+vinculan origen y destino y permiten consultar los totales por periodo.
 
 Como ejemplo, una aportación mensual de 800 € desde la cuenta personal a la
 común debe restar 800 € en origen y sumar 800 € en destino. El efecto en
 ingresos, gastos y presupuestos debe ser de 0 € en ambos proyectos. Las compras
 de la casa consumirán presupuesto familiar cuando se registren.
 
-Tras completar esas tres funciones y antes de cerrar la entrega, revisar los roles.
-Se propone poder promover a un miembro para que tenga todos los permisos de
-propietario y siga siendo expulsable, y añadir un rango de solo consulta.
+## Próximas revisiones
 
-El detalle figura en el
-[inventario de funciones pendientes](FUNCIONES.md#pendientes).
+1. [Roles y permisos](ROLES_Y_PERMISOS.md). Acordar la administración delegada,
+   la protección del creador y el alcance del acceso de solo lectura.
+2. [Revisión de seguridad](FUNCIONES.md#revisión-de-seguridad). Comprobar
+   autenticación, aislamiento, permisos, automatizaciones, datos sensibles y
+   configuración. Registrar y verificar las correcciones.
+
+Ambas revisiones están pendientes y aún no tienen versión asignada.
 
 ## Mejoras candidatas sin versión asignada
 

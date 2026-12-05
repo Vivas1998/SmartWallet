@@ -364,10 +364,16 @@ class MovementController extends Controller
     {
         $this->authorize('view', $project);
 
+        $movements = $project->movements()->with(['account', 'destinationAccount', 'category', 'deletedBy', 'tags'])
+            ->whereNotNull('trashed_at')->orderBy('purge_at')->paginate(30);
+        $otherProjects = auth()->user()->projects()->get()->filter(fn ($p) => ! $p->is($project) && auth()->user()->can('recordMovements', $p));
+        $restorablePairs = Movement::whereIn('project_id', $otherProjects->modelKeys())
+            ->whereIn('transfer_pair', $movements->getCollection()->pluck('transfer_pair')->filter())->pluck('transfer_pair');
+
         return view('movements.trash', [
             'project' => $project,
-            'movements' => $project->movements()->with(['account', 'destinationAccount', 'category', 'deletedBy', 'tags'])
-                ->whereNotNull('trashed_at')->orderBy('purge_at')->paginate(30),
+            'movements' => $movements,
+            'restorablePairs' => $restorablePairs,
         ]);
     }
 
@@ -743,6 +749,9 @@ class MovementController extends Controller
     private function ensureMovement(Project $project, Movement $movement): void
     {
         abort_unless($movement->project_id === $project->id, 404);
+        if ($movement->transfer_pair !== null) {
+            throw ValidationException::withMessages(['movement' => 'Gestiona las dos partes desde Transferencias entre proyectos.']);
+        }
         if ($movement->loan_id !== null) {
             throw ValidationException::withMessages(['movement' => 'Gestiona este pago desde Créditos para mantener el saldo de la deuda.']);
         }

@@ -2,6 +2,7 @@
 
 use App\Actions\Audit\RecordProjectAudit;
 use App\Actions\Loans\GenerateDueLoans;
+use App\Actions\Movements\ProjectTransfers;
 use App\Actions\Recurrences\GenerateDueRecurrences;
 use App\Models\Movement;
 use Illuminate\Foundation\Inspiring;
@@ -27,7 +28,12 @@ Artisan::command('smartwallet:environment', function () {
 
 Artisan::command('smartwallet:purge-trash', function (RecordProjectAudit $audit) {
     $purged = 0;
+    Movement::where('transfer_side', 'sent')->where('purge_at', '<=', now())
+        ->eachById(function (Movement $movement) use (&$purged): void {
+            $purged += app(ProjectTransfers::class)->change($movement, null, 'purged');
+        });
     Movement::query()
+        ->whereNull('transfer_pair')
         ->with('project')
         ->whereNotNull('trashed_at')
         ->where('purge_at', '<=', now())

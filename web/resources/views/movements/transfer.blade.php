@@ -11,6 +11,9 @@
 @section('content')
     <header class="page-heading page-heading--compact">
         <div class="page-heading__copy"><a class="back-link" href="{{ $leftoverMonth ? route('budgets.closure', ['project' => $project, 'month' => $leftoverMonth->format('Y-m')]) : ($goal ? route('savings-goals.index', $project) : route('movements.index', $project)) }}">← {{ $leftoverMonth ? 'Cierre mensual' : ($goal ? 'Objetivos' : 'Movimientos') }}</a><p class="eyebrow">{{ $project->name }}</p><h1 class="page-heading__title">{{ $pageTitle }}</h1><p class="page-heading__intro">@if($leftoverMonth)Esta transferencia está vinculada al sobrante de {{ $leftoverMonth->locale('es')->translatedFormat('F Y') }}. Sus cambios recalcularán cuánto se ha destinado, pero no cuánto sobró. @elseif($goal){{ $isGoalWithdrawal ? 'Retira dinero de' : 'Envía dinero a' }} «{{ $goal->name }}» mediante una transferencia real. @else Mueve dinero entre cuentas sin contarlo de nuevo como ingreso o gasto. @endif</p></div>
+        @if(! $editing && ! $goal)
+            <a class="button button--secondary" href="{{ route('project-transfers.index', $project) }}">Transferir a otro proyecto</a>
+        @endif
     </header>
 
     <form class="form movement-form" action="{{ $editing ? route('movements.update', [$project, $movement]) : route('movements.transfer.store', $project) }}" method="post" data-custom-field-kind="transfer">

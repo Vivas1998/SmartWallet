@@ -21,6 +21,7 @@ use App\Http\Controllers\PlannedMovementController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectMemberController;
+use App\Http\Controllers\ProjectTransferController;
 use App\Http\Controllers\RecurrenceController;
 use App\Http\Controllers\RecurrenceRecoveryNoticeController;
 use App\Http\Controllers\ReportController;
@@ -133,6 +134,13 @@ Route::middleware('auth')->group(function (): void {
         ->name('movements.create');
     Route::post('/proyectos/{project}/movimientos', [MovementController::class, 'store'])
         ->name('movements.store');
+    Route::prefix('/proyectos/{project}/transferencias-entre-proyectos')->name('project-transfers.')->controller(ProjectTransferController::class)->group(function (): void {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::patch('/movimientos/{movement}', 'change')->name('change');
+        Route::patch('/series/{series}', 'series')->whereNumber('series')->name('series');
+    });
+
     Route::get('/proyectos/{project}/movimientos/transferencia', [MovementController::class, 'createTransfer'])
         ->name('movements.transfer.create');
     Route::post('/proyectos/{project}/movimientos/transferencia', [MovementController::class, 'storeTransfer'])

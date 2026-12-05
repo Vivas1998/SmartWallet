@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Recurrences;
 
 use App\Enums\RecurrenceFrequency;
+use App\Models\ProjectTransferSeries;
 use App\Models\RecurrenceTemplate;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -12,7 +13,7 @@ use InvalidArgumentException;
 
 final class RecurrenceSchedule
 {
-    public function nextDate(RecurrenceTemplate $template, CarbonInterface $current): CarbonImmutable
+    public function nextDate(RecurrenceTemplate|ProjectTransferSeries $template, CarbonInterface $current): CarbonImmutable
     {
         $current = $this->date($current);
 
@@ -40,7 +41,7 @@ final class RecurrenceSchedule
 
     /** @return list<CarbonImmutable> */
     public function datesBetween(
-        RecurrenceTemplate $template,
+        RecurrenceTemplate|ProjectTransferSeries $template,
         CarbonInterface $from,
         CarbonInterface $through,
     ): array {

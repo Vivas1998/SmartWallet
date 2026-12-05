@@ -1,5 +1,6 @@
 @import './loans.css';
 @import './net-worth.css';
+@import './project-transfers.css';
 
 :root {
     --color-background: light-dark(#f3f8f6, #0d1815);

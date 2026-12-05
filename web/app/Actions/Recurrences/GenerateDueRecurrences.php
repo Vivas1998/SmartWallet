@@ -10,6 +10,7 @@ use App\Actions\SavingsGoals\SyncGoalAllocation;
 use App\Enums\GoalAllocationDirection;
 use App\Enums\RecurrenceOccurrenceStatus;
 use App\Models\Movement;
+use App\Models\ProjectTransferSeries;
 use App\Models\RecurrenceOccurrence;
 use App\Models\RecurrenceRecoveryNotice;
 use App\Models\RecurrenceTemplate;
@@ -88,6 +89,17 @@ final class GenerateDueRecurrences
                     $template->refresh();
                 }
             }, 3);
+        }
+
+        $series = ProjectTransferSeries::whereNull('paused_at')->where('next_occurrence_on', '<=', $through->toDateString())->pluck('id');
+        foreach ($series as $id) {
+            $projects = app(ScheduleProjectTransfers::class)->generate($id, $through);
+            if ($projects) {
+                $result['generated'] += count(reset($projects));
+            }
+            foreach ($projects as $projectId => $details) {
+                $result['projects'][$projectId] = array_merge($result['projects'][$projectId] ?? [], $details);
+            }
         }
 
         if ($createRecoveryNotice) {

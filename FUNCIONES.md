@@ -11,19 +11,26 @@
 - La [VM que aloja SmartWallet y MySQL](../../infraestructura/2026-servidor-pruebas/tutoriales/proxmox/01-SMARTWALLET.md#7-guardar-un-respaldo) tiene un primer respaldo correcto y copias programadas para los domingos. Pablo lo confirmó el 04/12/2026.
 - El [bloque de créditos de 1.3.0](CREDITOS_1_3.md) incluye cuotas manuales y automáticas, vinculación de gastos, calendario, presupuesto, liquidaciones y simulaciones. Se comprobó en Docker local y se subió a GitHub como [avance de desarrollo](https://github.com/Vivas1998/SmartWallet/commit/0299ede726fe9d02e1cc5493f8a174e651146e80).
 - [1.3.1](PATRIMONIO_1_3_1.md) añade la calculadora de patrimonio por proyecto, comprobada en desarrollo local. El resumen enlaza al desglose de cuentas, inversiones, tarjetas y capital pendiente. Las cuentas archivadas con saldo pueden incluirse en la consulta.
+- [1.3.2](TRANSFERENCIAS_ENTRE_PROYECTOS.md) incorpora transferencias entre proyectos, comprobadas en desarrollo local. Incluyen operaciones puntuales y recurrentes, consulta por periodo, calendario, auditoría y corrección conjunta de ambos apuntes. Mantienen separados los presupuestos.
 
 ## Pendientes
 
 - [Verificar la primera copia automática y comprobar los datos al restaurar la VM](../../infraestructura/2026-servidor-pruebas/tutoriales/proxmox/01-SMARTWALLET.md#7-guardar-un-respaldo).
 - Probar la [guía de actualización en Proxmox](../../infraestructura/2026-servidor-pruebas/tutoriales/proxmox/ACTUALIZAR-SMARTWALLET.md) con la siguiente entrega.
 
-### Siguiente bloque
+### Roles y permisos
 
-- **Transferencias entre proyectos.** Permitir registrar una transferencia puntual o recurrente entre dos proyectos con acceso autorizado. Vincular la salida y la entrada, actualizar ambos saldos y permitir consultar el total transferido por periodo. La operación tiene efecto cero en ingresos, gastos y consumo presupuestario de ambos proyectos.
+Revisar la [tabla de permisos actuales y propuesta](ROLES_Y_PERMISOS.md). Queda por decidir cómo identificar al propietario delegado, quién puede gestionar a otros administradores y qué datos podrá consultar el lector. La protección del creador ya está implementada.
 
-### Revisión de roles después de las transferencias
+### Revisión de seguridad
 
-Al terminar las tres funciones, revisar los permisos antes de cerrar la entrega. Se propone un rango con las facultades del propietario que pueda ser expulsado y otro inferior a miembro con acceso de consulta. Quedan por decidir los nombres, quién podrá cambiar cada rol y el alcance de la consulta. Se mantiene la protección del creador.
+Pendiente de realizar. Se propone hacerla tras acordar e implementar los roles.
+
+- Comprobar autenticación, recuperación de contraseña, sesiones y revocación de acceso.
+- Probar permisos en el servidor, incluidos enlaces directos, cambios de rol, proyectos archivados e intentos de acceso a otro proyecto.
+- Revisar la privacidad de transferencias, automatizaciones, exportaciones CSV, historial, papelera y datos personales.
+- Revisar validaciones, protección de formularios, dependencias, secretos, registros y configuración de Docker.
+- Documentar hallazgos, prioridad, correcciones y pruebas de regresión. Mantener separadas las tareas de despliegue previstas para 2.0.0.
 
 ## Para una versión futura
 

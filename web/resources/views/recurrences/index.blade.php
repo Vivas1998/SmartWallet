@@ -10,6 +10,7 @@
             <h1 class="page-heading__title">Movimientos recurrentes</h1>
             <p class="page-heading__intro">SmartWallet crea cada aparición en su fecha y recupera las vencidas al volver a encenderse.</p>
         </div>
+        <a class="button button--secondary" href="{{ route('project-transfers.index', $project) }}">Series entre proyectos</a>
         @if ($canManage)<a class="button button--primary" href="{{ route('recurrences.create', $project) }}">+ Nueva serie</a>@endif
     </header>
 

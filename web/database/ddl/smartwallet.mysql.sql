@@ -1,7 +1,7 @@
 -- SmartWallet: estructura limpia de base de datos
 -- Motor objetivo: MySQL 8.4 LTS
--- Generado el 4 de diciembre de 2026 desde 20 migraciones Laravel.
--- SmartWallet 1.3.1 calcula el patrimonio con el mismo esquema que el bloque de créditos.
+-- Generado el 5 de diciembre de 2026 desde 21 migraciones Laravel.
+-- SmartWallet 1.3.2 incluye las transferencias entre proyectos.
 -- No contiene seeders, usuarios de ejemplo ni datos de negocio.
 -- Los únicos INSERT registran el historial técnico de migraciones aplicado.
 -- Es deliberadamente no destructivo: no contiene DROP TABLE.
@@ -394,9 +394,14 @@ CREATE TABLE `movements` (
   `fee_cents` bigint unsigned DEFAULT NULL,
   `budget_amount_cents` bigint unsigned DEFAULT NULL,
   `loan_context` json DEFAULT NULL,
+  `transfer_pair` char(36) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `transfer_side` enum('sent','received') COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `transfer_series_id` bigint unsigned DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `movements_recurrence_occurrence_id_unique` (`recurrence_occurrence_id`),
   UNIQUE KEY `movements_loan_id_loan_due_on_unique` (`loan_id`,`loan_due_on`),
+  UNIQUE KEY `movements_transfer_pair_transfer_side_unique` (`transfer_pair`,`transfer_side`),
+  UNIQUE KEY `transfer_occurrence_unique` (`transfer_series_id`,`occurred_on`,`transfer_side`),
   KEY `movements_category_id_foreign` (`category_id`),
   KEY `movements_subcategory_id_foreign` (`subcategory_id`),
   KEY `movements_financial_account_id_foreign` (`financial_account_id`),
@@ -419,6 +424,7 @@ CREATE TABLE `movements` (
   KEY `movements_project_trash_purge` (`project_id`,`purge_at`,`trashed_at`,`id`),
   KEY `movements_purge_due` (`purge_at`,`trashed_at`,`id`),
   KEY `movements_calendar_lookup` (`project_id`,`show_in_calendar`,`occurred_on`,`trashed_at`),
+  KEY `movements_project_id_transfer_side_occurred_on_index` (`project_id`,`transfer_side`,`occurred_on`),
   CONSTRAINT `movements_category_id_foreign` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `movements_created_by_user_id_foreign` FOREIGN KEY (`created_by_user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `movements_deleted_by_user_id_foreign` FOREIGN KEY (`deleted_by_user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
@@ -432,6 +438,7 @@ CREATE TABLE `movements` (
   CONSTRAINT `movements_recurrence_template_id_foreign` FOREIGN KEY (`recurrence_template_id`) REFERENCES `recurrence_templates` (`id`) ON DELETE SET NULL,
   CONSTRAINT `movements_restored_by_user_id_foreign` FOREIGN KEY (`restored_by_user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `movements_subcategory_id_foreign` FOREIGN KEY (`subcategory_id`) REFERENCES `categories` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `movements_transfer_series_id_foreign` FOREIGN KEY (`transfer_series_id`) REFERENCES `project_transfer_series` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `movements_updated_by_user_id_foreign` FOREIGN KEY (`updated_by_user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE TABLE `password_reset_tokens` (
@@ -498,6 +505,31 @@ CREATE TABLE `planned_movement_tag` (
   CONSTRAINT `planned_movement_tag_planned_movement_id_foreign` FOREIGN KEY (`planned_movement_id`) REFERENCES `planned_movements` (`id`) ON DELETE CASCADE,
   CONSTRAINT `planned_movement_tag_tag_id_foreign` FOREIGN KEY (`tag_id`) REFERENCES `tags` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `project_transfer_series` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `source_id` bigint unsigned NOT NULL,
+  `target_id` bigint unsigned NOT NULL,
+  `authorized_by` bigint unsigned NOT NULL,
+  `concept` varchar(180) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `amount_cents` bigint unsigned NOT NULL,
+  `frequency` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `start_on` date NOT NULL,
+  `anchor_day` tinyint unsigned NOT NULL,
+  `ends_on` date DEFAULT NULL,
+  `next_occurrence_on` date DEFAULT NULL,
+  `paused_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `project_transfer_series_source_id_foreign` (`source_id`),
+  KEY `project_transfer_series_target_id_foreign` (`target_id`),
+  KEY `project_transfer_series_authorized_by_foreign` (`authorized_by`),
+  KEY `project_transfer_series_paused_at_next_occurrence_on_index` (`paused_at`,`next_occurrence_on`),
+  CONSTRAINT `project_transfer_series_authorized_by_foreign` FOREIGN KEY (`authorized_by`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `project_transfer_series_source_id_foreign` FOREIGN KEY (`source_id`) REFERENCES `financial_accounts` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `project_transfer_series_target_id_foreign` FOREIGN KEY (`target_id`) REFERENCES `financial_accounts` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE `project_members` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `project_id` bigint unsigned NOT NULL,
@@ -710,6 +742,7 @@ INSERT INTO `migrations` (`migration`, `batch`) VALUES
   ('2026_09_23_000100_create_calendar_foundations', 1),
   ('2026_09_23_000200_add_theme_preference_to_users_table', 1),
   ('2026_09_24_000100_create_custom_fields_tables', 1),
-  ('2026_12_04_000100_create_loans', 1);
+  ('2026_12_04_000100_create_loans', 1),
+  ('2026_12_05_000100_create_project_transfers', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

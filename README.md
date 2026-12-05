@@ -2,8 +2,8 @@
 
 **Nombre:** SmartWallet, definitivo
 **Año objetivo:** 2026; adelantado respecto a la planificación inicial de 2027
-**Versión:** 1.3.1
-**Estado:** calculadora de patrimonio integrada en desarrollo local
+**Versión:** 1.3.2
+**Estado:** transferencias entre proyectos integradas y comprobadas en desarrollo local
 **Fecha de cierre de 1.1:** 23 de septiembre de 2026
 **Fecha de cierre de 1.2:** 24 de septiembre de 2026
 **Inicio de la preparación:** 13 de septiembre de 2026
@@ -110,8 +110,10 @@ modificar datos.
 ## Próximo hito
 
 Están disponibles la [gestión de créditos y amortizaciones](CREDITOS_1_3.md)
-y la [calculadora de patrimonio](PATRIMONIO_1_3_1.md). El siguiente bloque
-será el de transferencias entre proyectos. Después se revisarán los roles. Consulta el
+y la [calculadora de patrimonio](PATRIMONIO_1_3_1.md). En desarrollo local se han
+añadido las [transferencias entre proyectos](TRANSFERENCIAS_ENTRE_PROYECTOS.md).
+El siguiente bloque será la [revisión de roles y permisos](ROLES_Y_PERMISOS.md).
+También queda pendiente la revisión de seguridad. Consulta el
 [inventario de funciones](FUNCIONES.md) para ver el estado de cada bloque.
 
 ## Implementado hasta ahora
@@ -292,7 +294,7 @@ será el de transferencias entre proyectos. Después se revisarán los roles. Co
 - Generador de datos de desarrollo compatible con el correo normalizado y con una
   contraseña de demostración que respeta la longitud mínima.
 - Migraciones aplicadas en la base persistente de desarrollo.
-- 141 pruebas automáticas, con 1238 comprobaciones, ejecutadas exclusivamente contra
+- 150 pruebas automáticas, con 1368 comprobaciones, ejecutadas exclusivamente contra
   `smartwallet_test`.
 
 ## Documentación

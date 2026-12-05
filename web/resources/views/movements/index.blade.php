@@ -11,7 +11,7 @@
             <h1 class="page-heading__title">Movimientos</h1>
             <p class="page-heading__intro">Consulta gastos, ingresos, transferencias y devoluciones sin mezclar proyectos.</p>
         </div>
-        <div class="button-group"><a class="button button--quiet" href="{{ route('planned-movements.index', $project) }}">Planificaciones</a><a class="button button--secondary" href="{{ route('project-transfers.index', $project) }}">Entre proyectos</a>@can('recordMovements', $project)<a class="button button--secondary" href="{{ route('movements.transfer.create', $project) }}">↔ Transferir</a><a class="button button--primary" href="{{ route('movements.create', $project) }}">+ Añadir gasto o ingreso</a>@endcan<a class="button button--quiet" href="{{ route('movements.trash', $project) }}">Papelera</a></div>
+        <div class="button-group"><a class="button button--quiet" href="{{ route('planned-movements.index', $project) }}">Planificaciones</a><a class="button button--secondary" href="{{ route('project-transfers.index', $project) }}">Entre proyectos</a>@can('recordMovements', $project)<a class="button button--secondary" href="{{ route('movements.transfer.create', $project) }}">↔ Transferir</a><a class="button button--primary" href="{{ route('movements.create', $project) }}">+ Añadir gasto o ingreso</a>@endcan @can('viewPrivateDetails', $project)<a class="button button--quiet" href="{{ route('movements.trash', $project) }}">Papelera</a>@endcan</div>
     </header>
 
     @include('projects._navigation', ['project' => $project])
@@ -62,7 +62,9 @@
         @endif
         <div class="filter-panel__footer">
             <p>La vista exportada respeta el mes y todos los filtros aplicados.</p>
+            @can('viewPrivateDetails', $project)
             <div class="button-group"><a class="button button--secondary button--small" href="{{ route('movements.export', array_merge(request()->query(), ['project' => $project, 'scope' => 'filtered', 'month' => $month->format('Y-m')])) }}">Exportar esta vista CSV</a><a class="button button--quiet button--small" href="{{ route('movements.export', ['project' => $project, 'scope' => 'all']) }}">Exportar todo el proyecto</a></div>
+            @endcan
         </div>
     </form>
 
@@ -81,7 +83,7 @@
                     @foreach ($movements as $movement)
                         <tr id="movement-{{ $movement->id }}">
                             <td data-label="Fecha">{{ $movement->occurred_on->format('d/m/Y') }}</td>
-                            <td data-label="Concepto"><strong>{{ $movement->concept }}</strong><span class="movement-type movement-type--{{ $movement->type->value }}">{{ $movement->typeLabel() }}</span>@if($movement->tags->isNotEmpty())<span class="movement-tags">@foreach($movement->tags as $tag)<span class="tag-chip tag-chip--small"># {{ $tag->name }}</span>@endforeach</span>@endif @if($movement->generated_automatically_at)<small>Generado automáticamente · visible en el calendario</small>@elseif($movement->plannedMovement)<small>Realizado desde una planificación · visible en el calendario</small>@elseif($movement->show_in_calendar)<small>Seleccionado para el calendario</small>@endif @if($movement->customFieldValues->isNotEmpty())<details class="movement-custom-fields"><summary>Información adicional</summary><dl>@foreach($movement->customFieldValues->sortBy(fn($value) => $value->definition->position) as $customValue)<div><dt>{{ $customValue->definition->name }}</dt><dd>{{ $customValue->displayValue() }}</dd></div>@endforeach</dl></details>@endif</td>
+                            <td data-label="Concepto"><strong>{{ $movement->concept }}</strong><span class="movement-type movement-type--{{ $movement->type->value }}">{{ $movement->typeLabel() }}</span>@if($movement->tags->isNotEmpty())<span class="movement-tags">@foreach($movement->tags as $tag)<span class="tag-chip tag-chip--small"># {{ $tag->name }}</span>@endforeach</span>@endif @if($movement->generated_automatically_at)<small>Generado automáticamente · visible en el calendario</small>@elseif($movement->plannedMovement)<small>Realizado desde una planificación · visible en el calendario</small>@elseif($movement->show_in_calendar)<small>Seleccionado para el calendario</small>@endif @if(filled($movement->notes))<details class="movement-notes"><summary>Notas</summary><p>{{ $movement->notes }}</p></details>@endif @if($movement->customFieldValues->isNotEmpty())<details class="movement-custom-fields"><summary>Información adicional</summary><dl>@foreach($movement->customFieldValues->sortBy(fn($value) => $value->definition->position) as $customValue)<div><dt>{{ $customValue->definition->name }}</dt><dd>{{ $customValue->displayValue() }}</dd></div>@endforeach</dl></details>@endif</td>
                             <td data-label="Categoría">{{ $movement->category?->name ?? '—' }}@if ($movement->subcategory)<small>{{ $movement->subcategory->name }}</small>@elseif ($movement->originalMovement)<small>Vinculada a {{ $movement->originalMovement->concept }}</small>@endif</td>
                             <td data-label="Cuenta">{{ $movement->account?->name }}@if ($movement->destinationAccount)<small>→ {{ $movement->destinationAccount->name }}</small>@endif</td>
                             <td data-label="Miembro">{{ $movement->paidBy?->name ?? '—' }}</td>

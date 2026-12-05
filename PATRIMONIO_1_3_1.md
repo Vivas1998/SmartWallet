@@ -1,7 +1,7 @@
 # Patrimonio financiero · SmartWallet 1.3.1
 
 Abre **Patrimonio** dentro de un proyecto o pulsa **Ver desglose** junto al
-importe del resumen. Los propietarios y miembros pueden consultar el cálculo,
+importe del resumen. Todos los roles pueden consultar el cálculo,
 incluso en proyectos archivados. Cada proyecto tiene un total independiente.
 
 ## Qué suma y qué resta
@@ -47,7 +47,7 @@ en la papelera quedan fuera del cálculo.
 
 Esta función usa el mismo esquema que el bloque de créditos. Se conservan las
 34 tablas y 20 migraciones de la DDL. En una instalación existente actualiza
-`APP_VERSION=1.3.1` en `web/.env` y sigue la [guía de actualización](INSTALACION_EN_OTRO_EQUIPO.md).
+`APP_VERSION` en `web/.env` al número de `VERSION` y sigue la [guía de actualización](INSTALACION_EN_OTRO_EQUIPO.md).
 
 Las [pruebas de patrimonio](web/tests/Feature/NetWorthTest.php) comprueban
 saldos, transferencias, archivos, fechas y permisos. Las [pruebas de créditos](web/tests/Feature/LoanManagementTest.php)

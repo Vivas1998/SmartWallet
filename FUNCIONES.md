@@ -12,19 +12,16 @@
 - El [bloque de créditos de 1.3.0](CREDITOS_1_3.md) incluye cuotas manuales y automáticas, vinculación de gastos, calendario, presupuesto, liquidaciones y simulaciones. Se comprobó en Docker local y se subió a GitHub como [avance de desarrollo](https://github.com/Vivas1998/SmartWallet/commit/0299ede726fe9d02e1cc5493f8a174e651146e80).
 - [1.3.1](PATRIMONIO_1_3_1.md) añade la calculadora de patrimonio por proyecto, comprobada en desarrollo local. El resumen enlaza al desglose de cuentas, inversiones, tarjetas y capital pendiente. Las cuentas archivadas con saldo pueden incluirse en la consulta.
 - [1.3.2](TRANSFERENCIAS_ENTRE_PROYECTOS.md) incorpora transferencias entre proyectos, comprobadas en desarrollo local. Incluyen operaciones puntuales y recurrentes, consulta por periodo, calendario, auditoría y corrección conjunta de ambos apuntes. Mantienen separados los presupuestos.
+- [1.3.3](ROLES_Y_PERMISOS.md) incorpora Propietario, Administrador, Miembro y Lector. Se comprobaron la conversión de propietarios secundarios, los permisos por proyecto, los cambios con sesión abierta y la salida voluntaria.
 
 ## Pendientes
 
 - [Verificar la primera copia automática y comprobar los datos al restaurar la VM](../../infraestructura/2026-servidor-pruebas/tutoriales/proxmox/01-SMARTWALLET.md#7-guardar-un-respaldo).
 - Probar la [guía de actualización en Proxmox](../../infraestructura/2026-servidor-pruebas/tutoriales/proxmox/ACTUALIZAR-SMARTWALLET.md) con la siguiente entrega.
 
-### Roles y permisos
-
-Revisar la [tabla de permisos actuales y propuesta](ROLES_Y_PERMISOS.md). Queda por decidir cómo identificar al propietario delegado, quién puede gestionar a otros administradores y qué datos podrá consultar el lector. La protección del creador ya está implementada.
-
 ### Revisión de seguridad
 
-Pendiente de realizar. Se propone hacerla tras acordar e implementar los roles.
+Pendiente de realizar tras la incorporación de los cuatro roles.
 
 - Comprobar autenticación, recuperación de contraseña, sesiones y revocación de acceso.
 - Probar permisos en el servidor, incluidos enlaces directos, cambios de rol, proyectos archivados e intentos de acceso a otro proyecto.
@@ -34,6 +31,7 @@ Pendiente de realizar. Se propone hacerla tras acordar e implementar los roles.
 
 ## Para una versión futura
 
+- **Replantear el menú del proyecto.** Valorar cómo organizar el acceso a Resumen, Cuentas, Movimientos, Presupuestos y las demás secciones en móvil y escritorio. Propuesta pendiente de diseño y sin versión asignada.
 - `2.0.0` está planificada para el despliegue seguro, con HTTPS, gestión de secretos, copias, monitorización y doble factor antes del acceso por Internet.
 - Entre las candidatas sin versión asignada figuran importar CSV, avisar de vencimientos, dividir gastos, gestionar inversiones, sincronizar con el banco y reconocer recibos. La lista completa se conserva en [Mejoras y futuras versiones](FUTURAS_VERSIONES.md).
 

@@ -181,7 +181,7 @@ final class BuildMonthlyCalendar
     ): array {
         return $project->plannedMovements()
             ->with(['movement', 'tags'])
-            ->whereDoesntHave('movement', fn ($q) => $q->whereNotNull('loan_id'))
+            ->whereDoesntHave('movement', fn ($q) => $q->where(fn ($m) => $m->whereNotNull('loan_id')->orWhereNotNull('trashed_at')))
             ->whereBetween('due_on', [$startsOn->toDateString(), $endsOn->toDateString()])
             ->get()
             ->map(function (PlannedMovement $planned) use ($today): array {
@@ -240,7 +240,7 @@ final class BuildMonthlyCalendar
             $recordedDates = [];
             foreach ($template->occurrences as $occurrence) {
                 $recordedDates[$occurrence->scheduled_on->toDateString()] = true;
-                if ($occurrence->movement?->loan_id) {
+                if ($occurrence->movement?->loan_id || $occurrence->movement?->trashed_at) {
                     continue;
                 }
                 $events[] = $this->recurrenceOccurrenceEvent($template, $occurrence);

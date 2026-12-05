@@ -9,7 +9,7 @@
             <p class="eyebrow">Personas con acceso</p>
             <h1 class="page-heading__title">Miembros</h1>
             <p class="page-heading__intro">
-                Todos pueden consultar y modificar la información financiera del proyecto.
+                El rol de cada persona determina qué puede consultar y modificar en este proyecto.
             </p>
         </div>
     </header>
@@ -48,10 +48,28 @@
                         required
                     >
                 </div>
+                <div class="field inline-form__field">
+                    <label class="field__label" for="new-role">Rol inicial</label>
+                    <select class="field__control" id="new-role" name="role" required>
+                        @foreach ($roles as $role)
+                            <option value="{{ $role->value }}" @selected(old('role', 'member') === $role->value)>{{ $role->label() }}</option>
+                        @endforeach
+                    </select>
+                </div>
                 <button class="button button--primary inline-form__button" type="submit">Añadir al proyecto</button>
             </form>
         </section>
     @endif
+
+    <details class="member-roles">
+        <summary>¿Qué puede hacer cada rol?</summary>
+        <dl>
+            <dt>Propietario</dt><dd>Es quien creó el proyecto. Conserva el acceso y es la única persona que puede degradar o retirar a un administrador.</dd>
+            <dt>Administrador</dt><dd>Gestiona las finanzas, la configuración y los participantes. Puede nombrar administradores.</dd>
+            <dt>Miembro</dt><dd>Registra y corrige movimientos de todos, consulta el historial y puede exportar movimientos.</dd>
+            <dt>Lector</dt><dd>Consulta las finanzas y los informes. Los correos, las exportaciones, el historial y la papelera quedan restringidos.</dd>
+        </dl>
+    </details>
 
     <section class="content-section" aria-labelledby="member-list-title">
         <div class="section-heading">
@@ -79,7 +97,7 @@
                                     <span class="badge badge--protected">Creador protegido</span>
                                 @endif
                             </div>
-                            <p class="member-card__email">{{ $membership->user->email }}</p>
+                            @if ($showEmails)<p class="member-card__email">{{ $membership->user->email }}</p>@endif
                             <p class="member-card__joined">
                                 Se incorporó el {{ $membership->joined_at->format('d/m/Y') }}
                             </p>
@@ -87,33 +105,33 @@
                     </div>
 
                     <div class="member-card__access">
-                        <span class="badge {{ $membership->role->value === 'owner' ? 'badge--owner' : 'badge--member' }}">
+                        <span class="badge {{ $membership->role->canAdminister() ? 'badge--owner' : 'badge--member' }}">
                             {{ $membership->role->label() }}
                         </span>
 
-                        @if ($canManage && ! $isCreator)
+                        @php($canChange = auth()->user()->can('manageParticipant', [$project, $membership]))
+                        @php($canLeave = $membership->user_id === auth()->id() && auth()->user()->can('leave', $project))
+                        @if ($canChange || $canLeave)
                             <div class="member-card__actions">
-                                <form action="{{ route('project-members.update', [$project, $membership]) }}" method="post">
-                                    @csrf
-                                    @method('patch')
-                                    <input
-                                        name="role"
-                                        type="hidden"
-                                        value="{{ $membership->role->value === 'owner' ? 'member' : 'owner' }}"
-                                    >
-                                    <button class="button button--secondary button--small" type="submit">
-                                        {{ $membership->role->value === 'owner' ? 'Cambiar a miembro' : 'Hacer propietario' }}
-                                    </button>
-                                </form>
-                                <form
-                                    action="{{ route('project-members.destroy', [$project, $membership]) }}"
-                                    method="post"
-                                    data-confirm="Se retirará el acceso inmediatamente, pero se conservará su historial."
-                                >
+                                @if ($canChange)
+                                    <form class="member-card__role-form" action="{{ route('project-members.update', [$project, $membership]) }}" method="post" data-confirm="¿Aplicar este cambio de permisos inmediatamente?">
+                                        @csrf
+                                        @method('patch')
+                                        <label class="sr-only" for="role-{{ $membership->id }}">Rol de {{ $membership->user->name }}</label>
+                                        <select class="field__control" name="role" id="role-{{ $membership->id }}">
+                                            @foreach ($roles as $role)
+                                                <option value="{{ $role->value }}" @selected($membership->role === $role)>{{ $role->label() }}</option>
+                                            @endforeach
+                                        </select>
+                                        <button class="button button--secondary button--small" type="submit">Guardar rol</button>
+                                    </form>
+                                @endif
+                                <form action="{{ route('project-members.destroy', [$project, $membership]) }}" method="post"
+                                      data-confirm="{{ $canLeave ? '¿Salir del proyecto? Perderás el acceso hasta que vuelvan a añadirte.' : '¿Retirar el acceso inmediatamente? Se conservará el historial.' }}">
                                     @csrf
                                     @method('delete')
                                     <button class="button button--danger button--small" type="submit">
-                                        {{ $membership->user_id === auth()->id() ? 'Salir del proyecto' : 'Retirar acceso' }}
+                                        {{ $canLeave ? 'Salir del proyecto' : 'Retirar acceso' }}
                                     </button>
                                 </form>
                             </div>

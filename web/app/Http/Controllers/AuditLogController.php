@@ -13,7 +13,7 @@ class AuditLogController extends Controller
 {
     public function index(Request $request, Project $project): View
     {
-        $this->authorize('view', $project);
+        $this->authorize('viewPrivateDetails', $project);
         $request->validate([
             'member' => ['nullable', 'integer'],
             'from' => ['nullable', 'date'],

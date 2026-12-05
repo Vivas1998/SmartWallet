@@ -61,7 +61,7 @@
             <div class="closure-allocation-list">
                 @foreach($summary['allocations'] as $allocation)
                     @php($movement = $allocation->movement)
-                    <article class="closure-allocation"><span class="closure-allocation__icon" aria-hidden="true">{{ $movement->destinationAccount->type === \App\Enums\FinancialAccountType::ExternalInvestment ? '◆' : '◎' }}</span><div class="closure-allocation__copy"><strong>{{ $movement->destinationAccount->name }}</strong><span>{{ $movement->account->name }} → {{ $movement->destinationAccount->name }} · {{ $movement->occurred_on->format('d/m/Y') }}</span>@if($movement->goalAllocation?->savingsGoal)<small>Objetivo: {{ $movement->goalAllocation->savingsGoal->name }}</small>@endif</div><strong class="closure-allocation__amount">{{ $money($movement->amount_cents) }}</strong><a class="text-link" href="{{ route('movements.edit', [$project, $movement]) }}">Editar</a></article>
+                    <article class="closure-allocation"><span class="closure-allocation__icon" aria-hidden="true">{{ $movement->destinationAccount->type === \App\Enums\FinancialAccountType::ExternalInvestment ? '◆' : '◎' }}</span><div class="closure-allocation__copy"><strong>{{ $movement->destinationAccount->name }}</strong><span>{{ $movement->account->name }} → {{ $movement->destinationAccount->name }} · {{ $movement->occurred_on->format('d/m/Y') }}</span>@if($movement->goalAllocation?->savingsGoal)<small>Objetivo: {{ $movement->goalAllocation->savingsGoal->name }}</small>@endif</div><strong class="closure-allocation__amount">{{ $money($movement->amount_cents) }}</strong>@can('recordMovements', $project)<a class="text-link" href="{{ route('movements.edit', [$project, $movement]) }}">Editar</a>@endcan</article>
                 @endforeach
             </div>
         @endif
@@ -83,7 +83,7 @@
             <div class="form-actions"><button class="button button--primary" type="submit">Crear transferencia</button></div>
         </form>
     @elseif($completed && $summary['available_to_allocate_cents'] > 0 && ! $project->isArchived() && ! $canManage)
-        <div class="alert alert--info" role="note">Solo los propietarios pueden destinar el sobrante. Todos los miembros pueden consultar este resumen.</div>
+        <div class="alert alert--info" role="note">El propietario y los administradores pueden destinar el sobrante. Todos los miembros pueden consultar este resumen.</div>
     @elseif($completed && $summary['available_to_allocate_cents'] > 0 && $canManage && ! $hasCompatiblePair)
         <div class="alert alert--info" role="note"><p class="alert__title">Faltan cuentas compatibles para realizar la transferencia.</p><p>Necesitas una cuenta de origen con saldo positivo y otra cuenta activa de ahorro o inversión externa.</p></div>
     @elseif($completed && $summary['available_to_allocate_cents'] === 0)

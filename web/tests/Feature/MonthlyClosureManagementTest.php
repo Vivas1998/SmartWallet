@@ -40,7 +40,7 @@ class MonthlyClosureManagementTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_members_can_review_a_recalculated_close_but_only_owners_can_allocate_leftover(): void
+    public function test_members_can_review_a_recalculated_close_but_cannot_allocate_leftover(): void
     {
         [$project, $owner, $member, $source, $savings] = $this->financialProject();
         $this->movement($project, $owner, $source, MovementType::Expense, 40000, 'Compra', '2026-08-10');
@@ -53,7 +53,7 @@ class MonthlyClosureManagementTest extends TestCase
             ->assertSee('600,00 €')
             ->assertSee('200,00 €')
             ->assertSee('800,00 €')
-            ->assertSee('Solo los propietarios pueden destinar el sobrante')
+            ->assertSee('El propietario y los administradores pueden destinar el sobrante')
             ->assertDontSee('Crear transferencia');
 
         $this->actingAs($member)->post(route('budgets.closure.store', $project), $this->allocationData($source, $savings, 10000))

@@ -20,7 +20,7 @@
         </div>
     @elseif (! $canUpdate)
         <div class="alert" role="status">
-            Puedes consultar esta configuración. Solo los propietarios pueden modificarla o archivar el proyecto.
+            Puedes consultar esta configuración. El propietario y los administradores pueden modificarla o archivar el proyecto.
         </div>
     @endif
 
@@ -93,6 +93,7 @@
                 <p class="settings-card__note">Todos los importes del proyecto usan una única moneda. La edición regional y las distintas monedas quedan reservadas para una versión futura.</p>
             </section>
 
+            @can('viewPrivateDetails', $project)
             <section class="settings-card" aria-labelledby="data-title">
                 <div class="settings-card__heading">
                     <div>
@@ -113,6 +114,8 @@
                     </a>
                 </div>
             </section>
+
+            @endcan
 
             <section class="settings-card settings-card--danger" aria-labelledby="lifecycle-title">
                 <div class="settings-card__heading">

@@ -1,7 +1,7 @@
 -- SmartWallet: estructura limpia de base de datos
 -- Motor objetivo: MySQL 8.4 LTS
--- Generado el 5 de diciembre de 2026 desde 21 migraciones Laravel.
--- SmartWallet 1.3.2 incluye las transferencias entre proyectos.
+-- Generado el 5 de diciembre de 2026 desde 22 migraciones Laravel.
+-- SmartWallet 1.3.3 incluye los cuatro roles de proyecto.
 -- No contiene seeders, usuarios de ejemplo ni datos de negocio.
 -- Los únicos INSERT registran el historial técnico de migraciones aplicado.
 -- Es deliberadamente no destructivo: no contiene DROP TABLE.
@@ -534,7 +534,7 @@ CREATE TABLE `project_members` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `project_id` bigint unsigned NOT NULL,
   `user_id` bigint unsigned NOT NULL,
-  `role` enum('owner','member') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `role` enum('owner','administrator','member','reader') COLLATE utf8mb4_unicode_ci NOT NULL,
   `added_by_user_id` bigint unsigned NOT NULL,
   `joined_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `removed_at` timestamp NULL DEFAULT NULL,
@@ -743,6 +743,7 @@ INSERT INTO `migrations` (`migration`, `batch`) VALUES
   ('2026_09_23_000200_add_theme_preference_to_users_table', 1),
   ('2026_09_24_000100_create_custom_fields_tables', 1),
   ('2026_12_04_000100_create_loans', 1),
-  ('2026_12_05_000100_create_project_transfers', 1);
+  ('2026_12_05_000100_create_project_transfers', 1),
+  ('2026_12_05_000200_expand_project_roles', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

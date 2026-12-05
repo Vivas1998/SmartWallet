@@ -362,7 +362,7 @@ class MovementController extends Controller
 
     public function trash(Project $project): View
     {
-        $this->authorize('view', $project);
+        $this->authorize('viewPrivateDetails', $project);
 
         $movements = $project->movements()->with(['account', 'destinationAccount', 'category', 'deletedBy', 'tags'])
             ->whereNotNull('trashed_at')->orderBy('purge_at')->paginate(30);

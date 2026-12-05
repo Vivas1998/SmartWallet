@@ -63,17 +63,20 @@ común debe restar 800 € en origen y sumar 800 € en destino. El efecto en
 ingresos, gastos y presupuestos debe ser de 0 € en ambos proyectos. Las compras
 de la casa consumirán presupuesto familiar cuando se registren.
 
-## Próximas revisiones
+Los [cuatro roles y permisos](ROLES_Y_PERMISOS.md) se incorporaron en 1.3.3.
 
-1. [Roles y permisos](ROLES_Y_PERMISOS.md). Acordar la administración delegada,
-   la protección del creador y el alcance del acceso de solo lectura.
-2. [Revisión de seguridad](FUNCIONES.md#revisión-de-seguridad). Comprobar
-   autenticación, aislamiento, permisos, automatizaciones, datos sensibles y
-   configuración. Registrar y verificar las correcciones.
+## Próxima revisión
 
-Ambas revisiones están pendientes y aún no tienen versión asignada.
+La [revisión de seguridad](FUNCIONES.md#revisión-de-seguridad) sigue pendiente.
+Incluye autenticación, aislamiento, permisos, automatizaciones, datos sensibles
+y configuración. Se documentarán los hallazgos y las correcciones.
 
 ## Mejoras candidatas sin versión asignada
+
+- Replantear el menú de navegación del proyecto. Comparar cómo acceder a
+  Resumen, Cuentas, Movimientos, Calendario, Presupuestos, Informes y las demás
+  secciones. Revisar el orden, la agrupación y la ubicación en móvil y escritorio,
+  manteniendo el acceso por teclado y la visibilidad de la sección activa.
 
 - Avisos de facturas y vencimientos.
 - Importación CSV mediante plantilla propia y detección de duplicados.

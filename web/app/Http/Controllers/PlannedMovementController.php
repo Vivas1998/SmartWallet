@@ -36,7 +36,7 @@ class PlannedMovementController extends Controller
         return view('planned-movements.index', [
             'project' => $project,
             'plannedMovements' => $project->plannedMovements()
-                ->with(['category', 'subcategory', 'account', 'destinationAccount', 'paidBy', 'movement', 'tags'])
+                ->with(['category', 'subcategory', 'account', 'destinationAccount', 'paidBy', 'movement' => fn ($q) => $q->whereNull('trashed_at'), 'tags'])
                 ->orderByRaw("CASE status WHEN 'pending' THEN 0 WHEN 'completed' THEN 1 ELSE 2 END")
                 ->orderBy('due_on')
                 ->orderBy('id')

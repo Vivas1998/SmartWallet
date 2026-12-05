@@ -3,6 +3,15 @@
 Este documento sigue el formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto utiliza [versionado semántico](https://semver.org/lang/es/).
 
+## [1.3.3] — 2026-12-05
+
+- [Cuatro roles por proyecto](ROLES_Y_PERMISOS.md). El creador conserva la
+  propiedad y los demás propietarios pasan automáticamente a administradores.
+- Alta con rol seleccionable, salida voluntaria y registro de los cambios de acceso.
+- El lector consulta las finanzas activas. Se restringen la edición, los correos
+  de otros participantes, las exportaciones, la papelera y la auditoría.
+- DDL e inicializador actualizados a 35 tablas y 22 migraciones.
+
 ## [1.3.2] — 2026-12-05
 
 - [Transferencias entre proyectos](TRANSFERENCIAS_ENTRE_PROYECTOS.md) puntuales

@@ -1624,7 +1624,69 @@ select {
     gap: 14px;
 }
 
+.movement-notes {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.movement-notes summary {
+    color: var(--color-primary-dark);
+    cursor: pointer;
+}
+
+.movement-notes p {
+    white-space: pre-wrap;
+}
+
+.member-roles {
+    margin-block: 1.25rem;
+    padding: 1rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-medium);
+}
+
+.member-roles summary {
+    cursor: pointer;
+    color: var(--color-primary-dark);
+    font-weight: 700;
+}
+
+.member-roles dt {
+    margin-top: .75rem;
+    font-weight: 700;
+}
+
+.member-roles dd {
+    margin: .25rem 0 0;
+    line-height: 1.5;
+}
+
+.member-card,
+.member-card__access {
+    flex-wrap: wrap;
+}
+
+.member-card__access {
+    max-width: 100%;
+}
+
+.member-card__role-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    max-width: 100%;
+}
+
+.member-card__role-form .field__control {
+    width: auto;
+    max-width: 100%;
+}
+
 .member-card__actions {
+    max-width: 100%;
+    flex-wrap: wrap;
     display: flex;
     align-items: center;
     gap: 8px;

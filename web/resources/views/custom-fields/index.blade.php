@@ -17,7 +17,7 @@
     @if ($project->isArchived())
         <div class="alert alert--warning" role="status">Los campos y sus valores permanecen en modo de solo lectura mientras el proyecto esté archivado.</div>
     @elseif (! $canManage)
-        <div class="alert" role="status">Puedes utilizar estos campos en los movimientos. Solo los propietarios administran sus definiciones.</div>
+        <div class="alert" role="status">El propietario y los administradores configuran los campos de los movimientos.</div>
     @endif
 
     @if ($canManage && $activeCount < 10)

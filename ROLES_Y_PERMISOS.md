@@ -1,22 +1,16 @@
-# Roles y permisos de SmartWallet
+# Roles y permisos de SmartWallet 1.3.3
 
-Revisión del 5 de diciembre de 2026 sobre el código de 1.3.2. La propuesta
-está pendiente de decisión. Los permisos se asignan por proyecto.
+Cada proyecto tiene un único propietario, la persona que lo creó. Puede haber
+varios administradores, miembros y lectores. Una persona puede tener un rol
+diferente en cada proyecto.
 
-## Qué existe en 1.3.2
+En **Miembros**, elige el rol al añadir una cuenta registrada. La opción inicial
+es Miembro. Para cambiar un permiso, selecciona el nuevo rol junto al nombre y
+pulsa **Guardar rol**. El servidor comprueba el acceso en cada solicitud, también
+si la sesión ya estaba abierta. Los datos ya vistos o descargados siguen en
+poder del usuario.
 
-Hay dos roles almacenados, Propietario y Miembro. La identidad del creador se
-guarda aparte. Al pulsar **Hacer propietario**, un miembro recibe los mismos
-permisos de gestión que el creador. Otro propietario puede degradarlo o
-retirarle el acceso. El creador conserva siempre su rol y su pertenencia.
-
-## Propuesta para comparar
-
-Mostrar **Propietario** para el creador y **Administrador** para el resto de
-propietarios permite distinguir quién está protegido y conservar los permisos
-existentes. **Miembro** mantiene sus facultades. **Lector** sería nuevo.
-La tabla refleja los permisos actuales de los tres primeros perfiles bajo
-esos nombres propuestos. La columna Lector es una recomendación.
+## Permisos en un proyecto activo
 
 | Permiso en un proyecto activo | Propietario | Administrador | Miembro | Lector |
 |---|:---:|:---:|:---:|:---:|
@@ -37,7 +31,10 @@ esos nombres propuestos. La columna Lector es una recomendación.
 | Administrar objetivos, créditos, amortizaciones anticipadas y correcciones de pagos | Sí | Sí | No | No |
 | Gestionar recurrencias, incluidas las transferencias programadas desde el proyecto | Sí | Sí | No | No |
 | Configurar, archivar y reactivar el proyecto | Sí | Sí | No | No |
-| Añadir usuarios registrados, cambiar roles y retirar accesos salvo al creador | Sí | Sí | No | No |
+| Añadir usuarios registrados y gestionar miembros y lectores | Sí | Sí | No | No |
+| Promover a administrador | Sí | Sí | No | No |
+| Degradar o expulsar a un administrador | Sí | No | No | No |
+| Salir voluntariamente | No | Sí | Sí | Sí |
 | Degradar o expulsar al creador | No | No | No | No |
 | Poder ser degradado o expulsado | No | Sí | Sí | Sí |
 
@@ -48,30 +45,40 @@ esos nombres propuestos. La columna Lector es una recomendación.
   hasta que una persona autorizada lo reactive.
 - Las transferencias puntuales requieren poder registrar movimientos en ambos
   proyectos. Para programarlas se exige además administrar recurrencias en
-  origen. Un propietario de cualquiera de los proyectos activos puede pausar
+  origen. El propietario o un administrador de cualquiera de los proyectos activos puede pausar
   una serie. Cada persona solo ve las cuentas de los proyectos a los que pertenece.
 - Los pagos de créditos y las transferencias vinculadas se corrigen desde sus
   apartados. Los permisos sobre movimientos ordinarios no anulan estas reglas.
-- Hoy un propietario delegado puede salir por su cuenta. El miembro necesita
-  que un propietario lo retire. El creador no puede salir. La atribución
-  histórica se conserva al retirar el acceso.
+- El lector puede ver conceptos y notas de los movimientos activos. Su portada
+  omite la actividad privada de ese proyecto.
+- La salida voluntaria y la retirada de acceso conservan la atribución histórica.
+  Para regresar, alguien con permisos de gestión debe volver a añadir a la persona.
+- El historial registra quién hizo el cambio, cuándo y los valores anterior y nuevo.
 
-## Decisiones pendientes
+## Actualizar desde 1.3.2
 
-1. **Administración delegada.** Mantener la capacidad actual de promover y
-   retirar a otros administradores da al delegado todos los permisos pedidos.
-   Si se quiere reservar esa facultad al creador, habría que limitarla también
-   en el servidor. Un cuarto nivel separado tendría sentido si se desean dos
-   tipos de delegados con permisos diferentes.
-2. **Consulta.** Se propone que el lector vea las finanzas completas, incluidos
-   conceptos y notas de los movimientos activos. Limitar correos, CSV, papelera
-   e historial reduce la exposición de datos personales y valores anteriores.
-   Para aplicarlo habría que separar los permisos que hoy dependen de
-   `view` y comprobar también el resumen, la actividad reciente y las rutas directas.
-3. **Salida voluntaria.** Se propone permitir que cualquier participante
-   excepto el creador abandone un proyecto activo por sí mismo.
-4. **Altas.** Se propone elegir el rol al añadir a alguien, para poder dar
-   acceso de lectura desde el primer momento. Actualmente se entra como miembro.
+Actualiza `APP_VERSION=1.3.3` en `web/.env` y sigue la
+[guía de actualización](INSTALACION_EN_OTRO_EQUIPO.md). El arranque de Docker
+aplica la migración. Si la aplicación ya está en marcha, ejecuta
+`docker compose exec app php artisan migrate` y reinicia los servicios de la
+aplicación y del programador. Recompila los recursos si usas la compilación de producción.
+
+Cada creador conserva su propiedad. Los demás propietarios pasan a Administrador
+y los miembros conservan su rol. Las conversiones automáticas figuran en la
+auditoría como cambios del sistema. Se conservan las bajas anteriores.
+La migración inversa se bloquea mientras haya lectores, incluidas las bajas,
+para evitar conceder permisos de escritura por accidente.
+
+Se comprobó la actualización desde 1.3.2 con dos proyectos de prueba y la
+instalación limpia en MySQL. La DDL coincide con las 35 tablas y las 22
+migraciones. Las [pruebas de permisos](web/tests/Feature/ProjectMemberManagementTest.php)
+cubren cambios con sesión abierta, acceso directo, altas, bajas y proyectos archivados.
+
+El 5 de diciembre de 2026 pasaron las 158 pruebas con 1610 comprobaciones.
+Se verificó que una reducción de permisos en destino impide generar nuevas
+transferencias. La página de miembros se revisó a 360, 720 y 1440 px en ambos
+temas. Esta validación es específica de la versión. La revisión general de
+seguridad sigue pendiente.
 
 ## Referencias del código
 

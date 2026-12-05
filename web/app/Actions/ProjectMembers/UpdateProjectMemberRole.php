@@ -4,47 +4,35 @@ declare(strict_types=1);
 
 namespace App\Actions\ProjectMembers;
 
+use App\Actions\Audit\RecordProjectAudit;
 use App\Enums\ProjectRole;
 use App\Models\Project;
-use App\Models\ProjectMember;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 final class UpdateProjectMemberRole
 {
-    public function handle(Project $project, ProjectMember $membership, ProjectRole $role): void
+    public function __construct(private readonly RecordProjectAudit $audit) {}
+
+    public function handle(Project $project, User $actor, int $id, ProjectRole $role): void
     {
-        DB::transaction(function () use ($project, $membership, $role): void {
-            $lockedMembership = ProjectMember::query()->lockForUpdate()->findOrFail($membership->id);
-
-            if ($lockedMembership->removed_at !== null) {
-                throw ValidationException::withMessages([
-                    'role' => 'No se puede cambiar el rol de una persona retirada.',
-                ]);
+        DB::transaction(function () use ($project, $actor, $id, $role): void {
+            $project = Project::lockForUpdate()->findOrFail($project->id);
+            $member = $project->activeMemberships()->lockForUpdate()->findOrFail($id);
+            if ($member->user_id === $project->creator_user_id) {
+                throw ValidationException::withMessages(['role' => 'El creador debe conservar el rol de propietario.']);
+            }
+            Gate::forUser($actor)->authorize('manageParticipant', [$project, $member]);
+            abort_unless(in_array($role, ProjectRole::assignable(), true), 403);
+            if ($member->role === $role) {
+                return;
             }
 
-            if ($lockedMembership->user_id === $project->creator_user_id && $role !== ProjectRole::Owner) {
-                throw ValidationException::withMessages([
-                    'role' => 'La persona creadora del proyecto debe conservar el rol de propietario.',
-                ]);
-            }
-
-            if ($lockedMembership->role === ProjectRole::Owner && $role === ProjectRole::Member) {
-                $ownerCount = ProjectMember::query()
-                    ->where('project_id', $project->id)
-                    ->where('role', ProjectRole::Owner->value)
-                    ->whereNull('removed_at')
-                    ->lockForUpdate()
-                    ->count();
-
-                if ($ownerCount <= 1) {
-                    throw ValidationException::withMessages([
-                        'role' => 'El proyecto debe conservar al menos un propietario.',
-                    ]);
-                }
-            }
-
-            $lockedMembership->update(['role' => $role]);
-        });
+            $before = $member->auditSnapshot();
+            $member->update(['role' => $role]);
+            $this->audit->handle($project, $actor, 'member', $id, 'updated', $before, $member->auditSnapshot());
+        }, 3);
     }
 }

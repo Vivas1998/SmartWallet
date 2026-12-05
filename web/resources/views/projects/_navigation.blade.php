@@ -91,11 +91,13 @@
         href="{{ route('project-members.index', $project) }}"
         @if(request()->routeIs('project-members.*')) aria-current="page" @endif
     >Miembros</a>
+    @can('viewPrivateDetails', $project)
     <a
         class="project-nav__link {{ request()->routeIs('audit-logs.*') || request()->routeIs('movements.trash') ? 'project-nav__link--active' : '' }}"
         href="{{ route('audit-logs.index', $project) }}"
         @if(request()->routeIs('audit-logs.*') || request()->routeIs('movements.trash')) aria-current="page" @endif
     >Historial</a>
+    @endcan
     <a
         class="project-nav__link {{ request()->routeIs('projects.settings') || request()->routeIs('projects.update') || request()->routeIs('projects.archive') || request()->routeIs('projects.restore') ? 'project-nav__link--active' : '' }}"
         href="{{ route('projects.settings', $project) }}"

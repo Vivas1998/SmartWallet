@@ -19,7 +19,7 @@ class MovementExportController extends Controller
 {
     public function export(Request $request, Project $project, ApplyCustomFieldFilters $customFieldFilters): StreamedResponse
     {
-        $this->authorize('view', $project);
+        $this->authorize('viewPrivateDetails', $project);
         $validated = $request->validate([
             'scope' => ['required', Rule::in(['filtered', 'all'])],
             'month' => ['nullable', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/'],

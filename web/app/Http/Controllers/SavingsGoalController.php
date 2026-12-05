@@ -23,9 +23,13 @@ class SavingsGoalController extends Controller
     {
         $this->authorize('view', $project);
 
+        $showTrash = $request->user()->can('viewPrivateDetails', $project);
+
         return view('savings-goals.index', [
             'project' => $project,
-            'goals' => $project->savingsGoals()->with(['account', 'allocations.movement'])
+            'goals' => $project->savingsGoals()->with(['account', 'allocations' => fn ($q) => $q
+                ->when(! $showTrash, fn ($q) => $q->whereHas('movement', fn ($m) => $m->whereNull('trashed_at')))
+                ->with('movement')])
                 ->orderByRaw('archived_at is not null')->orderBy('target_date')->orderBy('name')->get(),
             'eligibleAccounts' => $this->eligibleAccounts($project),
             'canManage' => $request->user()->can('manageSavingsGoals', $project),

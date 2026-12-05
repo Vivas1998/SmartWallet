@@ -9,7 +9,7 @@
     @include('projects._navigation', ['project' => $project])
 
     @if($canManage)
-        <section class="management-panel content-section" aria-labelledby="new-goal-title"><div class="management-panel__heading"><div><p class="eyebrow">Solo propietarios</p><h2 class="management-panel__title" id="new-goal-title">Nuevo objetivo</h2></div><p class="management-panel__intro">Una vez creado, cualquier miembro puede realizar aportaciones o retiradas.</p></div>
+        <section class="management-panel content-section" aria-labelledby="new-goal-title"><div class="management-panel__heading"><div><p class="eyebrow">Administración del proyecto</p><h2 class="management-panel__title" id="new-goal-title">Nuevo objetivo</h2></div><p class="management-panel__intro">Una vez creado, cualquier miembro puede realizar aportaciones o retiradas.</p></div>
             @if($eligibleAccounts->isEmpty())
                 <div class="alert alert--warning">Antes necesitas una <a class="text-link" href="{{ route('financial-accounts.index', $project) }}">cuenta de ahorro o inversión externa</a>.</div>
             @else
@@ -31,7 +31,7 @@
                     <div class="goal-card__heading"><div><div class="goal-card__title"><h2>{{ $goal->name }}</h2>@if($goal->archived_at)<span class="badge badge--muted">Archivado</span>@elseif($percentage >= 100)<span class="badge badge--success">Completado</span>@elseif($overdue)<span class="badge badge--warning">Fecha superada</span>@endif</div><p>{{ $goal->account->name }} · {{ $goal->account->type->label() }}</p></div><strong class="goal-card__percentage">{{ $percentage }}%</strong></div>
                     <div class="progress-bar goal-card__progress" role="progressbar" aria-label="Progreso de {{ $goal->name }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ min(100, $percentage) }}" aria-valuetext="{{ $percentage }} % conseguido"><span class="progress-bar__value" style="width: {{ min(100, $percentage) }}%"></span></div>
                     <dl class="goal-card__values"><div><dt>Conseguido</dt><dd>{{ $formatMoney($current) }}</dd></div><div><dt>Objetivo</dt><dd>{{ $formatMoney($goal->target_amount_cents) }}</dd></div><div><dt>Fecha</dt><dd>{{ $goal->target_date?->format('d/m/Y') ?? 'Sin fecha' }}</dd></div></dl>
-                    @if(!$goal->archived_at && !$project->isArchived())
+                    @if(!$goal->archived_at && auth()->user()->can('contributeToSavingsGoals', $project))
                         <div class="goal-card__actions"><a class="button button--primary button--small" href="{{ route('savings-goals.contribute', [$project, $goal]) }}">+ Aportar</a><a class="button button--secondary button--small" href="{{ route('savings-goals.contribute', [$project, $goal, 'direction' => 'withdrawal']) }}">Retirar</a>@if($canManage)<a class="button button--quiet button--small" href="{{ route('savings-goals.edit', [$project, $goal]) }}">Editar</a><form action="{{ route('savings-goals.archive', [$project, $goal]) }}" method="post" data-confirm="¿Archivar este objetivo? Su historial se conservará.">@csrf<button class="button button--danger-quiet button--small" type="submit">Archivar</button></form>@endif</div>
                     @endif
                     @if($goal->allocations->isNotEmpty())

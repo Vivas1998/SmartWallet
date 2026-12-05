@@ -38,13 +38,17 @@ registrar su propia aportación si tiene acceso a ambos proyectos.
 
 ## Permisos y automatización
 
+Desde 1.3.3 el propietario y los administradores gestionan las recurrencias.
+Los miembros también pueden registrar transferencias puntuales. Consulta la
+[tabla de permisos vigente](ROLES_Y_PERMISOS.md).
+
 | Acción | Acceso necesario |
 |---|---|
 | Consultar el movimiento local y sus importes | Pertenecer al proyecto. |
 | Ver nombres de las dos cuentas y proyectos | Pertenecer a ambos. |
 | Registrar una operación, corregirla, retirarla o restaurarla | Poder registrar movimientos en ambos proyectos. |
 | Crear, modificar o reanudar una serie | Administrar recurrencias en origen y registrar movimientos en destino. |
-| Pausar por seguridad | Poder gestionar la serie o ser propietario de cualquiera de los dos proyectos activos. |
+| Pausar por seguridad | Poder gestionar la serie o ser propietario o administrador de cualquiera de los dos proyectos activos. |
 
 Las operaciones puntuales aparecen en ambos calendarios si marcas la casilla.
 Las series diarias, semanales, mensuales y anuales aparecen automáticamente.
@@ -58,7 +62,7 @@ envíos reales durante la pausa, regístralos como operaciones puntuales.
 
 ## Instalación y validación local
 
-En una instalación existente actualiza `APP_VERSION=1.3.2` en `web/.env`.
+En una instalación existente ajusta `APP_VERSION` en `web/.env` al número de `VERSION`.
 El arranque habitual de la aplicación en Docker ejecuta las migraciones. Si
 ya tienes los contenedores en marcha, aplica la nueva migración con
 `docker compose exec app php artisan migrate`. Para instalaciones desde cero

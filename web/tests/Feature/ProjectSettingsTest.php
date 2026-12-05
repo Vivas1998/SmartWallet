@@ -33,7 +33,7 @@ class ProjectSettingsTest extends TestCase
 
         $this->actingAs($member)->get(route('projects.settings', $project))
             ->assertOk()
-            ->assertSee('Solo los propietarios pueden modificarla');
+            ->assertSee('El propietario y los administradores pueden modificarla');
         $this->actingAs($member)->patch(route('projects.update', $project), $this->identityData())
             ->assertForbidden();
         $this->actingAs($member)->post(route('projects.archive', $project))

@@ -52,7 +52,7 @@
                                 {{ $project->active_members_count }}
                                 {{ $project->active_members_count === 1 ? 'miembro' : 'miembros' }}
                                 ·
-                                {{ $project->pivot->role === 'owner' ? 'Propietario' : 'Miembro' }}
+                                {{ \App\Enums\ProjectRole::from($project->pivot->role)->label() }}
                             </span>
 
                             @if ($budgetSummary['has_budget'])
@@ -98,7 +98,7 @@
                             @endif
 
                             <span class="project-card__activity">
-                                @if ($project->latestAuditLog)
+                                @if ($project->relationLoaded('latestAuditLog') && $project->latestAuditLog)
                                     Última actividad {{ $project->latestAuditLog->created_at->diffForHumans() }}
                                 @else
                                     Creado {{ $project->created_at->diffForHumans() }}

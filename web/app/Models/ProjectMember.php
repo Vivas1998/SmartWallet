@@ -28,6 +28,16 @@ class ProjectMember extends Model
         ];
     }
 
+    public function auditSnapshot(): array
+    {
+        return [
+            'user_id' => $this->user_id,
+            'role' => $this->role->value,
+            'joined_at' => $this->joined_at->toIso8601String(),
+            'removed_at' => $this->removed_at?->toIso8601String(),
+        ];
+    }
+
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);

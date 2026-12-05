@@ -27,7 +27,7 @@ class BudgetController extends Controller
     {
         $this->authorize('view', $project);
         $month = $this->monthFrom($request->query('month'));
-        $budget = $project->isArchived()
+        $budget = ! $request->user()->can('recordMovements', $project)
             ? $resolveBudget->preview($project, $month)
             : $resolveBudget->handle($project, $month);
 

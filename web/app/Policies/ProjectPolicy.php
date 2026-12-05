@@ -6,6 +6,7 @@ namespace App\Policies;
 
 use App\Enums\ProjectRole;
 use App\Models\Project;
+use App\Models\ProjectMember;
 use App\Models\User;
 
 class ProjectPolicy
@@ -19,82 +20,82 @@ class ProjectPolicy
 
     public function update(User $user, Project $project): bool
     {
-        return $this->isOwner($user, $project) && ! $project->isArchived();
+        return $this->administers($user, $project) && ! $project->isArchived();
     }
 
     public function archive(User $user, Project $project): bool
     {
-        return $this->isOwner($user, $project) && ! $project->isArchived();
+        return $this->administers($user, $project) && ! $project->isArchived();
     }
 
     public function restore(User $user, Project $project): bool
     {
-        return $this->isOwner($user, $project) && $project->isArchived();
+        return $this->administers($user, $project) && $project->isArchived();
     }
 
     public function manageMembers(User $user, Project $project): bool
     {
-        return $this->isOwner($user, $project) && ! $project->isArchived();
+        return $this->administers($user, $project) && ! $project->isArchived();
     }
 
     public function manageCategories(User $user, Project $project): bool
     {
-        return $this->isOwner($user, $project) && ! $project->isArchived();
+        return $this->administers($user, $project) && ! $project->isArchived();
     }
 
     public function manageBudgets(User $user, Project $project): bool
     {
-        return $this->isOwner($user, $project) && ! $project->isArchived();
+        return $this->administers($user, $project) && ! $project->isArchived();
     }
 
     public function manageLoans(User $user, Project $project): bool
     {
-        return $this->isOwner($user, $project) && ! $project->isArchived();
+        return $this->administers($user, $project) && ! $project->isArchived();
     }
 
     public function manageAccounts(User $user, Project $project): bool
     {
-        return $this->isOwner($user, $project) && ! $project->isArchived();
+        return $this->administers($user, $project) && ! $project->isArchived();
     }
 
     public function manageRecurrences(User $user, Project $project): bool
     {
-        return $this->isOwner($user, $project) && ! $project->isArchived();
+        return $this->administers($user, $project) && ! $project->isArchived();
     }
 
     public function manageSavingsGoals(User $user, Project $project): bool
     {
-        return $this->isOwner($user, $project) && ! $project->isArchived();
+        return $this->administers($user, $project) && ! $project->isArchived();
     }
 
     public function contributeToSavingsGoals(User $user, Project $project): bool
     {
-        return $this->view($user, $project) && ! $project->isArchived();
+        return ! $project->isArchived() && $this->viewPrivateDetails($user, $project);
     }
 
     public function createTags(User $user, Project $project): bool
     {
-        return $this->view($user, $project) && ! $project->isArchived();
+        return ! $project->isArchived() && $this->viewPrivateDetails($user, $project);
     }
 
     public function manageTags(User $user, Project $project): bool
     {
-        return $this->isOwner($user, $project) && ! $project->isArchived();
+        return $this->administers($user, $project) && ! $project->isArchived();
     }
 
     public function manageCustomFields(User $user, Project $project): bool
     {
-        return $this->isOwner($user, $project) && ! $project->isArchived();
+        return $this->administers($user, $project) && ! $project->isArchived();
     }
 
     public function exportTrash(User $user, Project $project): bool
     {
-        return $this->isOwner($user, $project);
+        return $this->administers($user, $project);
     }
 
     public function recordMovements(User $user, Project $project): bool
     {
-        return $this->view($user, $project) && ! $project->isArchived();
+        return ! $project->isArchived() && $this->viewPrivateDetails($user, $project);
     }
 
     public function managePlannedMovements(User $user, Project $project): bool
@@ -102,11 +103,30 @@ class ProjectPolicy
         return $this->recordMovements($user, $project);
     }
 
-    private function isOwner(User $user, Project $project): bool
+    public function viewPrivateDetails(User $user, Project $project): bool
     {
-        return $project->activeMemberships()
-            ->where('user_id', $user->id)
-            ->where('role', ProjectRole::Owner->value)
-            ->exists();
+        return $project->activeMemberships()->where('user_id', $user->id)
+            ->whereIn('role', [ProjectRole::Owner, ProjectRole::Administrator, ProjectRole::Member])->exists();
+    }
+
+    public function manageParticipant(User $user, Project $project, ProjectMember $target): bool
+    {
+        if ($target->project_id !== $project->id || $target->removed_at || $target->user_id === $project->creator_user_id) {
+            return false;
+        }
+
+        return ($target->role !== ProjectRole::Administrator || $user->id === $project->creator_user_id)
+            && $this->manageMembers($user, $project);
+    }
+
+    public function leave(User $user, Project $project): bool
+    {
+        return ! $project->isArchived() && $user->id !== $project->creator_user_id && $this->view($user, $project);
+    }
+
+    private function administers(User $user, Project $project): bool
+    {
+        return $project->activeMemberships()->where('user_id', $user->id)
+            ->whereIn('role', [ProjectRole::Owner, ProjectRole::Administrator])->exists();
     }
 }

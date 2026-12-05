@@ -25,7 +25,7 @@
 
     @if ($canManage)
         <section class="management-panel content-section" aria-labelledby="new-account-title">
-            <div class="management-panel__heading"><div><p class="eyebrow">Solo propietarios</p><h2 class="management-panel__title" id="new-account-title">Añadir cuenta</h2></div><p class="management-panel__intro">El saldo inicial sitúa el punto de partida y no se suma a los ingresos.</p></div>
+            <div class="management-panel__heading"><div><p class="eyebrow">Administración del proyecto</p><h2 class="management-panel__title" id="new-account-title">Añadir cuenta</h2></div><p class="management-panel__intro">El saldo inicial sitúa el punto de partida y no se suma a los ingresos.</p></div>
             <form class="form" action="{{ route('financial-accounts.store', $project) }}" method="post">
                 @csrf
                 @include('financial-accounts._form', ['today' => $today, 'hasMovements' => false])

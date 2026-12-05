@@ -11,6 +11,7 @@ use App\Actions\Projects\CreateProject;
 use App\Actions\Reports\BuildNetWorth;
 use App\Actions\Reports\BuildProjectMonthSummary;
 use App\Enums\FinancialAccountType;
+use App\Enums\ProjectRole;
 use App\Models\AuditLog;
 use App\Models\Project;
 use Carbon\CarbonImmutable;
@@ -27,14 +28,15 @@ class ProjectController extends Controller
         $month = CarbonImmutable::now('Europe/Madrid')->startOfMonth();
         $projects = $request->user()
             ->projects()
-            ->with(['latestAuditLog.actor'])
             ->withCount('activeMembers')
             ->orderByRaw('archived_at is not null')
             ->orderBy('name')
             ->get();
 
+        $historyProjects = $projects->filter(fn ($project) => $project->pivot->role !== ProjectRole::Reader->value);
+        $historyProjects->load('latestAuditLog');
         $recentActivities = AuditLog::query()
-            ->whereIn('project_id', $projects->modelKeys())
+            ->whereIn('project_id', $historyProjects->modelKeys())
             ->with(['project:id,name,color,icon,archived_at', 'actor:id,name'])
             ->latest('created_at')
             ->latest('id')
@@ -95,7 +97,7 @@ class ProjectController extends Controller
         $this->authorize('view', $project);
 
         $month = CarbonImmutable::now('Europe/Madrid')->startOfMonth();
-        $budget = $project->isArchived()
+        $budget = ! $request->user()->can('recordMovements', $project)
             ? $resolveBudget->preview($project, $month)
             : $resolveBudget->handle($project, $month);
         $summary = $monthlySummary->handle($project, $month);
@@ -122,7 +124,8 @@ class ProjectController extends Controller
             'remainingCents' => (int) $budget->total_limit_cents - $summary['expense_cents'],
             'recentMovements' => $recentMovements,
             'loansNeedingAttention' => $project->loans()->whereNotNull('attention')->get(['id', 'name', 'attention']),
-            'recoveryNotices' => $project->recoveryNotices()->whereNull('dismissed_at')->latest('created_at')->get(),
+            'recoveryNotices' => $request->user()->can('viewPrivateDetails', $project)
+                ? $project->recoveryNotices()->whereNull('dismissed_at')->latest('created_at')->get() : [],
         ]);
     }
 

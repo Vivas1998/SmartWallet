@@ -2,8 +2,8 @@
 
 **Nombre:** SmartWallet, definitivo
 **Año objetivo:** 2026; adelantado respecto a la planificación inicial de 2027
-**Versión:** 1.3.2
-**Estado:** transferencias entre proyectos integradas y comprobadas en desarrollo local
+**Versión:** 1.3.3
+**Estado:** cuatro roles por proyecto integrados y comprobados en desarrollo local
 **Fecha de cierre de 1.1:** 23 de septiembre de 2026
 **Fecha de cierre de 1.2:** 24 de septiembre de 2026
 **Inicio de la preparación:** 13 de septiembre de 2026
@@ -36,8 +36,8 @@ personales y colaborar con otros miembros únicamente en los proyectos compartid
 - Cada usuario puede crear y utilizar varios proyectos financieros independientes.
 - Los proyectos pueden representar ámbitos familiares, personales u otros usos.
 - Los proyectos admiten miembros y deben mantener sus datos aislados entre sí.
-- Los miembros de un proyecto ven y pueden modificar toda su información
-  financiera; solo los propietarios administran el proyecto y sus miembros.
+- El [rol de cada participante](ROLES_Y_PERMISOS.md) determina qué puede
+  consultar, registrar y administrar en cada proyecto.
 - La aplicación registra gastos, ingresos, cuentas, transferencias, devoluciones,
   presupuestos mensuales compartidos y objetivos de ahorro.
 - Las aportaciones a inversiones se registran como transferencias a una cuenta
@@ -112,8 +112,8 @@ modificar datos.
 Están disponibles la [gestión de créditos y amortizaciones](CREDITOS_1_3.md)
 y la [calculadora de patrimonio](PATRIMONIO_1_3_1.md). En desarrollo local se han
 añadido las [transferencias entre proyectos](TRANSFERENCIAS_ENTRE_PROYECTOS.md).
-El siguiente bloque será la [revisión de roles y permisos](ROLES_Y_PERMISOS.md).
-También queda pendiente la revisión de seguridad. Consulta el
+La versión 1.3.3 incorpora los [cuatro roles](ROLES_Y_PERMISOS.md).
+El siguiente bloque será la revisión de seguridad. Consulta el
 [inventario de funciones](FUNCIONES.md) para ver el estado de cada bloque.
 
 ## Implementado hasta ahora
@@ -152,14 +152,13 @@ También queda pendiente la revisión de seguridad. Consulta el
   saldo inicial exacto en céntimos.
 - Incorporación por correo de cuentas existentes, cambios de rol y retirada de
   acceso conservando la relación histórica.
-- Protección permanente del propietario creador y administración exclusiva por
-  propietarios.
+- Protección del propietario creador, administración delegada y acceso de solo lectura.
 - Configuración de proyecto con edición de nombre, descripción, color e icono
-  exclusiva para propietarios, resumen estructural y datos regionales de 1.0
+  reservada al propietario y a los administradores, resumen estructural y datos regionales de 1.0
   visibles en modo de consulta.
 - Archivado reversible del proyecto completo: conserva datos, informes y
-  exportaciones en solo lectura, bloquea cualquier modificación y permite que un
-  propietario lo reactive sin perder información.
+  exportaciones en solo lectura, bloquea cualquier modificación y permite que el
+  propietario o un administrador lo reactive sin perder información.
 - Las recurrencias esperan mientras el proyecto está archivado y recuperan sus
   apariciones vencidas tras reactivarlo; consultar un archivo no genera nuevos
   presupuestos ni modifica avisos.
@@ -168,7 +167,7 @@ También queda pendiente la revisión de seguridad. Consulta el
   e icono personalizables.
 - Selectores dependientes que impiden mezclar categorías de gastos e ingresos o
   crear más de dos niveles.
-- Presupuesto mensual común, editable solo por propietarios, con límite total y
+- Presupuesto mensual común, editable por el propietario y los administradores, con límite total y
   límites opcionales en categorías principales.
 - Límites opcionales por subcategoría con consumo jerárquico, devoluciones,
   importes sin asignar, copia mensual y conservación histórica de categorías
@@ -177,7 +176,7 @@ También queda pendiente la revisión de seguridad. Consulta el
   los siguientes, sin arrastrar sobrantes.
 - Cierre mensual no bloqueante con presupuesto inicial, gasto neto, sobrante,
   ingresos, balance y saldos reales de las cuentas al último día del mes.
-- Acción opcional `Destinar sobrante`, exclusiva para propietarios, mediante una
+- Acción opcional `Destinar sobrante`, reservada al propietario y a los administradores, mediante una
   transferencia real hacia ahorro o inversión y con vínculo opcional a un objetivo.
 - Seguimiento separado de cuánto sobró, cuánto se destinó a cada finalidad y cuánto
   continúa disponible, sin alterar el resultado histórico del presupuesto.
@@ -192,14 +191,14 @@ También queda pendiente la revisión de seguridad. Consulta el
 - Resumen mensual con indicadores circulares de ingresos, gastos y presupuesto
   disponible, además de últimos movimientos.
 - Listado mensual con filtros por tipo, cuenta, categoría, miembro y concepto.
-- Edición de cualquier movimiento por propietarios y miembros, con recálculo
+- Edición de cualquier movimiento por el propietario, administradores y miembros, con recálculo
   inmediato de sus apuntes y datos mensuales.
 - Transferencias entre cuentas, pagos de tarjeta y aportaciones o retiradas de la
   cuenta externa de inversión sin alterar ingresos, gastos ni presupuesto.
 - Devoluciones parciales vinculadas al gasto original, con control para que su
   suma nunca lo supere y cálculo de gasto neto.
 - El panel muestra las cuentas activas. En `Cuentas`, el botón
-  `Mostrar cuentas archivadas` aparece cuando hay alguna. Los propietarios
+  `Mostrar cuentas archivadas` aparece cuando hay alguna. El propietario y los administradores
   pueden reactivarlas con su historial. El resumen separa liquidez, ahorro,
   capital aportado y deuda de tarjetas.
 - Papelera recuperable durante 30 días; los movimientos retirados dejan de afectar
@@ -229,7 +228,7 @@ También queda pendiente la revisión de seguridad. Consulta el
   automáticamente todo el saldo de la cuenta y se actualiza al editar, retirar o
   restaurar el movimiento vinculado.
 - Varias etiquetas por movimiento y serie recurrente, con creación disponible
-  para todos los miembros y administración, archivado y fusión por propietarios.
+  para todos los miembros y administración, archivado y fusión por el propietario y los administradores.
 - Hasta diez campos personalizados activos por proyecto, de texto, número,
   fecha o sí/no, integrados en movimientos, planificaciones, recurrencias,
   filtros, CSV y auditoría.
@@ -237,10 +236,11 @@ También queda pendiente la revisión de seguridad. Consulta el
   imponer valores iniciales.
 - Filtro por etiqueta en el historial y conservación de etiquetas archivadas en
   los movimientos antiguos sin permitir utilizarlas en operaciones nuevas.
-- Exportación CSV del proyecto completo o de la vista mensual filtrada, con
+- Exportación CSV para el propietario, administradores y miembros, con
+  opción de exportar todo el proyecto o la vista mensual filtrada,
   formato español, UTF-8 compatible con Excel y protección frente a fórmulas.
-- Exportación separada de la papelera exclusiva para propietarios; la exportación
-  normal nunca incluye movimientos retirados.
+- Exportación separada de la papelera reservada al propietario y a los administradores.
+  La exportación normal excluye los movimientos retirados.
 - Informes independientes `Mensual`, `Anual` y `Comparar`, recalculados desde los
   movimientos activos y accesibles para todos los miembros del proyecto.
 - Resumen mensual con presupuesto, gasto neto, devoluciones, ingresos, balance,
@@ -294,7 +294,7 @@ También queda pendiente la revisión de seguridad. Consulta el
 - Generador de datos de desarrollo compatible con el correo normalizado y con una
   contraseña de demostración que respeta la longitud mínima.
 - Migraciones aplicadas en la base persistente de desarrollo.
-- 150 pruebas automáticas, con 1368 comprobaciones, ejecutadas exclusivamente contra
+- 158 pruebas automáticas, con 1610 comprobaciones, ejecutadas exclusivamente contra
   `smartwallet_test`.
 
 ## Documentación

@@ -21,7 +21,7 @@
     @if ($canCreate)
         <section class="management-panel" aria-labelledby="new-tag-title">
             <div class="management-panel__heading">
-                <div><p class="eyebrow">Disponible para propietarios y miembros</p><h2 class="management-panel__title" id="new-tag-title">Nueva etiqueta</h2></div>
+                <div><p class="eyebrow">Etiquetas del proyecto</p><h2 class="management-panel__title" id="new-tag-title">Nueva etiqueta</h2></div>
                 <p class="management-panel__intro">Por ejemplo: Navidad, Trabajo, Viaje o Deducible.</p>
             </div>
             <form class="inline-form" action="{{ route('tags.store', $project) }}" method="post">

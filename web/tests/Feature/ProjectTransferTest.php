@@ -158,6 +158,22 @@ class ProjectTransferTest extends TestCase
         }
     }
 
+    public function test_downgrading_to_reader_blocks_both_new_transfers_and_existing_automation(): void
+    {
+        $this->send(['frequency' => 'daily'])->assertSessionHasNoErrors();
+        $member = $this->home->activeMemberships()->where('user_id', $this->owner->id)->sole();
+        $this->actingAs($this->partner)->patch(route('project-members.update', [$this->home, $member]), ['role' => 'reader'])
+            ->assertSessionHasNoErrors();
+        $this->actingAs($this->owner);
+        $this->send()->assertForbidden();
+        $this->patch(route('project-transfers.change', [$this->personal, $this->personal->movements()->sole()]), ['action' => 'trashed'])->assertForbidden();
+        $this->travel(2)->days();
+        app(GenerateDueRecurrences::class)->handle();
+        $this->assertNotNull(ProjectTransferSeries::sole()->paused_at);
+        $this->assertSame(80000, $this->joint->currentBalanceCents());
+        $this->assertDatabaseCount('movements', 2);
+    }
+
     public function test_revocation_pauses_automation_and_resuming_skips_paused_dates(): void
     {
         $this->send(['frequency' => 'daily', 'start_on' => '2026-02-01'])->assertSessionHasNoErrors();

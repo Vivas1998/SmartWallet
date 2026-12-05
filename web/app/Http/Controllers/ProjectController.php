@@ -8,6 +8,7 @@ use App\Actions\Audit\RecordProjectAudit;
 use App\Actions\Budgets\ResolveMonthlyBudget;
 use App\Actions\Projects\BuildProjectCardBudgetSummaries;
 use App\Actions\Projects\CreateProject;
+use App\Actions\Reports\BuildNetWorth;
 use App\Actions\Reports\BuildProjectMonthSummary;
 use App\Enums\FinancialAccountType;
 use App\Models\AuditLog;
@@ -89,25 +90,18 @@ class ProjectController extends Controller
             ->with('status', 'Proyecto y cuenta principal creados correctamente.');
     }
 
-    public function show(Request $request, Project $project, ResolveMonthlyBudget $resolveBudget, BuildProjectMonthSummary $monthlySummary): View
+    public function show(Request $request, Project $project, ResolveMonthlyBudget $resolveBudget, BuildProjectMonthSummary $monthlySummary, BuildNetWorth $netWorth): View
     {
         $this->authorize('view', $project);
 
         $month = CarbonImmutable::now('Europe/Madrid')->startOfMonth();
-        $today = CarbonImmutable::now('Europe/Madrid')->toDateString();
         $budget = $project->isArchived()
             ? $resolveBudget->preview($project, $month)
             : $resolveBudget->handle($project, $month);
         $summary = $monthlySummary->handle($project, $month);
 
-        $project->load([
-            'activeMembers',
-            'financialAccounts' => fn ($query) => $query
-                ->whereNull('archived_at')
-                ->withSum(['entries as entries_total' => fn ($entryQuery) => $entryQuery->whereDate('occurred_on', '<=', $today)], 'signed_amount_cents')
-                ->orderBy('position')
-                ->orderBy('name'),
-        ]);
+        $project->load('activeMembers');
+        $worth = $netWorth->handle($project);
 
         $recentMovements = $project->movements()
             ->with(['category', 'subcategory', 'account'])
@@ -119,6 +113,7 @@ class ProjectController extends Controller
 
         return view('projects.show', [
             'project' => $project,
+            'worth' => $worth,
             'month' => $month,
             'budget' => $budget,
             'expenseCents' => $summary['expense_cents'],

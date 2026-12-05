@@ -1,0 +1,106 @@
+.net-worth-link,
+.net-worth__scope,
+.net-worth__line,
+.net-worth__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 18px;
+}
+
+.net-worth-link {
+    align-items: center;
+    margin-bottom: 16px;
+    padding: 16px 20px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-medium);
+    color: var(--color-text);
+    background: var(--color-surface);
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.net-worth-link:hover { border-color: var(--color-primary); }
+.net-worth-link strong { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.net-worth-link small { display: block; color: var(--color-text-soft); font-weight: 400; }
+
+.net-worth,
+.net-worth__comparison,
+.net-worth__panel {
+    display: grid;
+    gap: 20px;
+}
+
+.net-worth {
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.net-worth :is(h2, h3, p, dl, dd) { margin: 0; }
+.net-worth h2 { font-size: 1.15rem; }
+.net-worth__summary,
+.net-worth__columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.net-worth__summary,
+.net-worth__panel,
+.net-worth__notes {
+    padding: clamp(18px, 3vw, 28px);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-medium);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-soft);
+}
+
+.net-worth__summary {
+    align-items: center;
+    gap: 28px;
+    background: linear-gradient(115deg, var(--color-primary-soft), var(--color-surface) 70%);
+}
+
+.net-worth__amount {
+    display: block;
+    margin: 8px 0;
+    font-size: clamp(1.65rem, 4vw, 2.6rem);
+    line-height: 1.15;
+    letter-spacing: -.035em;
+}
+
+.net-worth__summary p,
+.net-worth__notes li,
+.net-worth__panel p { color: var(--color-text-soft); }
+
+.net-worth__metric--positive,
+.net-worth__panel--positive { --worth-color: var(--color-income); }
+.net-worth__metric--negative,
+.net-worth__panel--negative { --worth-color: var(--color-expense); }
+
+.net-worth__track {
+    height: 10px;
+    margin-top: 8px;
+    border-radius: 10px;
+    background: var(--color-border);
+    overflow: hidden;
+}
+
+.net-worth__track span { display: block; height: 100%; background: var(--worth-color); }
+.net-worth__scope { align-items: center; }
+.net-worth__scope p { flex: 1 1 320px; }
+.net-worth__panel { display: flex; flex-direction: column; border-top: 4px solid var(--worth-color); }
+.net-worth__group h3 { font-size: 1rem; }
+.net-worth__group dl { margin-top: 8px; }
+.net-worth__group dl .net-worth__line { padding: 6px 0 6px 12px; border-left: 2px solid var(--color-border); }
+.net-worth__subtotal { margin-top: auto; border-top: 1px solid var(--color-border); padding-top: 16px; font-weight: 750; }
+.net-worth__subtotal strong { color: var(--worth-color); }
+.net-worth__notes ul { padding-left: 20px; line-height: 1.6; }
+.net-worth__links { justify-content: flex-start; }
+
+@media (max-width: 760px) {
+    .net-worth__summary,
+    .net-worth__columns { grid-template-columns: minmax(0, 1fr); }
+    .net-worth__scope .button { width: 100%; }
+}

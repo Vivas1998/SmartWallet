@@ -16,6 +16,7 @@ use App\Http\Controllers\LoanController;
 use App\Http\Controllers\MonthlyClosureController;
 use App\Http\Controllers\MovementController;
 use App\Http\Controllers\MovementExportController;
+use App\Http\Controllers\NetWorthController;
 use App\Http\Controllers\PlannedMovementController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
@@ -111,6 +112,7 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/{loan}/deshacer', 'undo')->name('undo');
     });
 
+    Route::get('/proyectos/{project}/patrimonio', NetWorthController::class)->name('net-worth.show');
     Route::get('/proyectos/{project}/cuentas', [FinancialAccountController::class, 'index'])
         ->name('financial-accounts.index');
     Route::post('/proyectos/{project}/cuentas', [FinancialAccountController::class, 'store'])

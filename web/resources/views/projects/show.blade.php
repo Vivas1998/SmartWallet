@@ -88,8 +88,15 @@
         <a class="text-link" href="{{ route('financial-accounts.index', $project) }}">Ver cuentas</a>
     </section>
 
+    <a class="net-worth-link" href="{{ route('net-worth.show', $project) }}">
+        <span>Patrimonio financiero neto
+            @if($worth['archivedCount'])<small>Sin las cuentas archivadas con saldo</small>@endif
+        </span>
+        <strong @class(['text-danger' => $worth['net_cents'] < 0])>{{ $formatMoney($worth['net_cents']) }}</strong>
+        <span class="text-link">Ver desglose →</span>
+    </a>
     <div class="account-grid">
-        @forelse ($project->financialAccounts as $account)
+        @forelse ($worth['activeAccounts'] as $account)
             <article class="account-card">
                 <div class="account-card__heading">
                     <span class="account-card__icon" aria-hidden="true">◫</span>
@@ -100,7 +107,8 @@
                 </div>
                 <p class="account-card__balance">{{ $account->formattedCurrentBalance() }}</p>
                 <p class="account-card__date">
-                    Saldo actual · inicial a {{ $account->initial_balance_date->format('d/m/Y') }}
+                    {{ $account->initial_balance_date->toDateString() > $worth['today']->toDateString() ? 'Fuera del patrimonio hasta el' : 'Saldo actual · inicial a' }}
+                    {{ $account->initial_balance_date->format('d/m/Y') }}
                 </p>
             </article>
         @empty

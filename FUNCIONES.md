@@ -9,21 +9,21 @@
 - [1.2.2](CHANGELOG.md#122--2026-12-04) oculta las cuentas archivadas en el panel y permite mostrarlas u ocultarlas desde `Cuentas`. Los propietarios pueden reactivarlas con su historial.
 - El 04/12/2026 Pablo confirmó que `1.2.0` funciona en la VM 100 del MSI. Se comprobó el [acceso desde el sobremesa y el móvil y la persistencia en MySQL tras reiniciar](../../infraestructura/2026-servidor-pruebas/tutoriales/proxmox/01-SMARTWALLET.md#6-probar-la-web-y-la-persistencia).
 - La [VM que aloja SmartWallet y MySQL](../../infraestructura/2026-servidor-pruebas/tutoriales/proxmox/01-SMARTWALLET.md#7-guardar-un-respaldo) tiene un primer respaldo correcto y copias programadas para los domingos. Pablo lo confirmó el 04/12/2026.
-- En desarrollo para `1.3.0`, [créditos y amortizaciones](CREDITOS_1_3.md) comprobados en Docker local. Incluye cuotas manuales y automáticas, vinculación de gastos, integración con el calendario y el presupuesto, liquidaciones y simulación de aportaciones únicas y periódicas. La entrega estable y el despliegue en la VM siguen pendientes.
+- El [bloque de créditos de 1.3.0](CREDITOS_1_3.md) incluye cuotas manuales y automáticas, vinculación de gastos, calendario, presupuesto, liquidaciones y simulaciones. Se comprobó en Docker local y se subió a GitHub como [avance de desarrollo](https://github.com/Vivas1998/SmartWallet/commit/0299ede726fe9d02e1cc5493f8a174e651146e80).
+- [1.3.1](PATRIMONIO_1_3_1.md) añade la calculadora de patrimonio por proyecto, comprobada en desarrollo local. El resumen enlaza al desglose de cuentas, inversiones, tarjetas y capital pendiente. Las cuentas archivadas con saldo pueden incluirse en la consulta.
 
 ## Pendientes
 
 - [Verificar la primera copia automática y comprobar los datos al restaurar la VM](../../infraestructura/2026-servidor-pruebas/tutoriales/proxmox/01-SMARTWALLET.md#7-guardar-un-respaldo).
 - Probar la [guía de actualización en Proxmox](../../infraestructura/2026-servidor-pruebas/tutoriales/proxmox/ACTUALIZAR-SMARTWALLET.md) con la siguiente entrega.
 
-### Versión 1.3.0
+### Siguiente bloque
 
 - **Transferencias entre proyectos.** Permitir registrar una transferencia puntual o recurrente entre dos proyectos con acceso autorizado. Vincular la salida y la entrada, actualizar ambos saldos y permitir consultar el total transferido por periodo. La operación tiene efecto cero en ingresos, gastos y consumo presupuestario de ambos proyectos.
-- **Calculadora de patrimonio por proyecto.** Sumar los saldos de cuentas corrientes, efectivo y ahorro, añadir el importe registrado de las inversiones y restar la deuda de tarjetas y el capital pendiente de los créditos. Cada saldo se cuenta una sola vez. La parte ya amortizada se refleja en la menor deuda pendiente.
 
-### Revisión de roles antes de publicar 1.3.0
+### Revisión de roles después de las transferencias
 
-Después de créditos, transferencias entre proyectos y patrimonio, revisar los permisos. Se propone un rango con las facultades del propietario que pueda ser expulsado y otro inferior a miembro con acceso de consulta. Quedan por decidir los nombres, quién podrá cambiar cada rol y el alcance de la consulta. Se mantiene la protección del creador.
+Al terminar las tres funciones, revisar los permisos antes de cerrar la entrega. Se propone un rango con las facultades del propietario que pueda ser expulsado y otro inferior a miembro con acceso de consulta. Quedan por decidir los nombres, quién podrá cambiar cada rol y el alcance de la consulta. Se mantiene la protección del creador.
 
 ## Para una versión futura
 

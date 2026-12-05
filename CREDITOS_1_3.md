@@ -67,7 +67,7 @@ Si ya registraste la compra completa como gasto, considera computar solo el cost
 financiero para evitar contar otra vez el capital. En los informes mensuales y
 anuales puedes consultar por separado el capital, los intereses, las comisiones
 y lo incluido en presupuesto. El CSV conserva el importe bancario y añade el
-desglose. La futura calculadora de patrimonio podrá descontar el capital pendiente.
+desglose. La [calculadora de patrimonio](PATRIMONIO_1_3_1.md) descuenta el capital pendiente.
 
 ## Simular y amortizar
 

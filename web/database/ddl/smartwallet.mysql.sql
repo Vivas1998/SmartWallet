@@ -1,7 +1,7 @@
 -- SmartWallet: estructura limpia de base de datos
 -- Motor objetivo: MySQL 8.4 LTS
 -- Generado el 4 de diciembre de 2026 desde 20 migraciones Laravel.
--- Incluye el bloque de créditos en desarrollo para SmartWallet 1.3.0.
+-- SmartWallet 1.3.1 calcula el patrimonio con el mismo esquema que el bloque de créditos.
 -- No contiene seeders, usuarios de ejemplo ni datos de negocio.
 -- Los únicos INSERT registran el historial técnico de migraciones aplicado.
 -- Es deliberadamente no destructivo: no contiene DROP TABLE.

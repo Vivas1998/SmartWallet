@@ -128,6 +128,27 @@ class LoanManagementTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['subject_type' => 'loan', 'action' => 'instalment', 'actor_user_id' => $this->member->id]);
     }
 
+    public function test_net_worth_counts_only_outstanding_principal_and_the_actual_bank_balance(): void
+    {
+        $loan = $this->loan(['origin' => 'new', 'original' => '12000', 'fund' => 1, 'budget_mode' => 'none']);
+        $url = route('net-worth.show', $this->project);
+        $this->get($url)->assertOk()->assertSee(route('loans.show', [$this->project, $loan]))
+            ->assertViewHas('worth', fn ($w) => $w['net_cents'] === 0 && $w['totals']['loans'] === 1200000);
+
+        $this->pay($loan)->assertSessionHasNoErrors();
+        $this->get($url)->assertSee('11.778,18 €')
+            ->assertViewHas('worth', fn ($w) => $w['net_cents'] === -6000);
+
+        $this->pay($loan->refresh(), ['kind' => 'extra', 'strategy' => 'term', 'amount' => '11778,18', 'interest' => '0', 'fee' => '10'])
+            ->assertSessionHasNoErrors();
+        $this->get($url)->assertDontSee(route('loans.show', [$this->project, $loan]))
+            ->assertViewHas('worth', fn ($w) => $w['net_cents'] === -7000 && ! isset($w['totals']['loans']));
+
+        $this->post(route('loans.undo', [$this->project, $loan]), ['revision' => $loan->refresh()->revision, 'confirm' => 1])
+            ->assertSessionHasNoErrors();
+        $this->get($url)->assertViewHas('worth', fn ($w) => $w['net_cents'] === -6000 && $w['totals']['loans'] === 1177818);
+    }
+
     public function test_funding_early_repayment_settlement_and_reversal(): void
     {
         $loan = $this->loan(['origin' => 'new', 'original' => '12000', 'fund' => 1, 'fee' => '1']);

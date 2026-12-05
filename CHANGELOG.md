@@ -3,7 +3,14 @@
 Este documento sigue el formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto utiliza [versionado semántico](https://semver.org/lang/es/).
 
-## En desarrollo para 1.3.0
+## [1.3.1] — 2026-12-05
+
+- [Patrimonio financiero por proyecto](PATRIMONIO_1_3_1.md) en el resumen y en
+  la pestaña Patrimonio. Desglosa cuentas, inversiones, tarjetas y capital
+  pendiente. Permite incluir las cuentas archivadas en una consulta.
+- Se conserva el esquema del bloque de créditos.
+
+## Bloque de créditos de 1.3.0 — 2026-12-04
 
 - [Créditos por proyecto](CREDITOS_1_3.md), cuadro de amortización, cuotas en
   calendario, vinculación de gastos existentes y pagos anticipados. El simulador

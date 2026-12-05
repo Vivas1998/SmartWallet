@@ -57,6 +57,11 @@
         @if(request()->routeIs('loans.*')) aria-current="page" @endif
     >Créditos</a>
     <a
+        class="project-nav__link {{ request()->routeIs('net-worth.*') ? 'project-nav__link--active' : '' }}"
+        href="{{ route('net-worth.show', $project) }}"
+        @if(request()->routeIs('net-worth.*')) aria-current="page" @endif
+    >Patrimonio</a>
+    <a
         class="project-nav__link {{ request()->routeIs('savings-goals.*') ? 'project-nav__link--active' : '' }}"
         href="{{ route('savings-goals.index', $project) }}"
         @if(request()->routeIs('savings-goals.*')) aria-current="page" @endif

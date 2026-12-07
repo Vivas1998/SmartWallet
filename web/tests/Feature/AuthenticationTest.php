@@ -170,6 +170,6 @@ class AuthenticationTest extends TestCase
 
         $this->assertTrue(Hash::check('clave nueva familiar', $user->fresh()->password));
         $this->assertDatabaseMissing('sessions', ['id' => 'another-session']);
-        $this->assertDatabaseMissing('password_reset_tokens', ['email' => $user->email]);
+        $this->assertDatabaseMissing('password_reset_tokens', ['email' => $user->getEmailForPasswordReset()]);
     }
 }

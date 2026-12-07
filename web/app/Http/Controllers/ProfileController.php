@@ -95,7 +95,14 @@ class ProfileController extends Controller
             'email_current_password.current_password' => 'La contraseña actual no es correcta.',
         ]);
 
-        $request->user()->update(['email' => $validated['email']]);
+        DB::transaction(function () use ($request, $validated): void {
+            $user = $request->user()->newQuery()->lockForUpdate()->findOrFail($request->user()->id);
+            $keys = [$user->email, $user->getEmailForPasswordReset(), $validated['email']];
+            $user->update(['email' => $validated['email']]);
+            $keys[] = $user->getEmailForPasswordReset();
+            DB::table('password_reset_tokens')->whereIn('email', $keys)->delete();
+            $request->user()->refresh();
+        });
         $request->session()->regenerate(true);
 
         return redirect()->route('profile.show')->with('status', 'Correo electrónico actualizado.');
@@ -119,7 +126,7 @@ class ProfileController extends Controller
                 'remember_token' => Str::random(60),
             ])->save();
 
-            DB::table('password_reset_tokens')->where('email', $request->user()->email)->delete();
+            DB::table('password_reset_tokens')->whereIn('email', [$request->user()->email, $request->user()->getEmailForPasswordReset()])->delete();
 
             if ($request->boolean('logout_other_sessions')) {
                 $this->sessionQuery()
@@ -146,26 +153,33 @@ class ProfileController extends Controller
             ]);
         }
 
-        $deleted = $this->sessionQuery()
-            ->where('user_id', $request->user()->id)
-            ->where('id', $sessionId)
-            ->delete();
-        abort_if($deleted === 0, 404);
+        $this->revokeSessions($request, $sessionId);
 
         return redirect()->route('profile.show')->with('status', 'Sesión revocada.');
     }
 
     public function destroyOtherSessions(Request $request): RedirectResponse
     {
-        $deleted = $this->sessionQuery()
-            ->where('user_id', $request->user()->id)
-            ->where('id', '!=', $request->session()->getId())
-            ->delete();
+        $deleted = $this->revokeSessions($request, null);
 
         return redirect()->route('profile.show')->with(
             'status',
             $deleted === 1 ? 'Se ha cerrado otra sesión.' : "Se han cerrado {$deleted} sesiones.",
         );
+    }
+
+    private function revokeSessions(Request $request, ?string $id): int
+    {
+        return DB::transaction(function () use ($request, $id): int {
+            $user = $request->user()->newQuery()->lockForUpdate()->findOrFail($request->user()->id);
+            $user->forceFill(['remember_token' => Str::random(60)])->save();
+            $sessions = $this->sessionQuery()->where('user_id', $user->id)
+                ->where('id', '!=', $request->session()->getId());
+            $deleted = ($id === null ? $sessions : $sessions->where('id', $id))->delete();
+            abort_if($id !== null && ! $deleted, 404);
+
+            return $deleted;
+        });
     }
 
     private function sessionQuery(): Builder

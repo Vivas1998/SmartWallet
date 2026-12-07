@@ -62,3 +62,5 @@ Artisan::command('smartwallet:generate-loans {--recovery}', function (GenerateDu
 Schedule::command('smartwallet:generate-loans')->everyMinute()->withoutOverlapping();
 Schedule::command('smartwallet:purge-trash')->hourly()->withoutOverlapping();
 Schedule::command('smartwallet:generate-recurrences')->everyMinute()->withoutOverlapping();
+
+Schedule::command('auth:clear-resets')->hourly();

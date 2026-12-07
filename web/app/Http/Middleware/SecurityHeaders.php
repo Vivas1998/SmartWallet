@@ -17,7 +17,7 @@ class SecurityHeaders
 
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'DENY');
-        $response->headers->set('Referrer-Policy', 'same-origin');
+        $response->headers->set('Referrer-Policy', $request->is('contrasena/*') ? 'no-referrer' : 'same-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
         $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin');
         $response->headers->set('X-Permitted-Cross-Domain-Policies', 'none');
@@ -26,7 +26,7 @@ class SecurityHeaders
             $response->headers->set('Content-Security-Policy', $this->contentSecurityPolicy());
         }
 
-        if ($request->user() !== null) {
+        if ($request->user() !== null || $request->is('contrasena/*')) {
             $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
             $response->headers->set('Pragma', 'no-cache');
         }

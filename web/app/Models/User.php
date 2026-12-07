@@ -46,6 +46,13 @@ class User extends Authenticatable
         ];
     }
 
+    // The broker uses this value as its storage key. Mail delivery uses the actual
+    // address. A recycled address must never inherit another person's reset link.
+    public function getEmailForPasswordReset(): string
+    {
+        return hash('sha256', $this->getKey().'|'.$this->email_normalized);
+    }
+
     public function projects(): BelongsToMany
     {
         return $this->belongsToMany(Project::class, 'project_members')

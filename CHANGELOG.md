@@ -3,6 +3,10 @@
 Este documento sigue el formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto utiliza [versionado semántico](https://semver.org/lang/es/).
 
+## [1.3.5] — 2026-12-07
+
+Ajuste de seguridad. Dominio de recuperación controlado, enlaces vinculados a la cuenta, límites por identidad y revocación de accesos recordados. Se mantiene el registro abierto.
+
 ## [1.3.4] — 2026-12-07
 
 Ajuste de seguridad. Las nuevas instalaciones generan claves privadas. Se elimina el alta de demostración, se restringen los registros y se documenta la actualización de volúmenes existentes.

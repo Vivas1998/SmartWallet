@@ -31,20 +31,20 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/registro', [RegisterController::class, 'create'])->name('register');
-    Route::post('/registro', [RegisterController::class, 'store'])->middleware('throttle:5,1');
+    Route::post('/registro', [RegisterController::class, 'store'])->middleware(['throttle:5,1', 'throttle:identity']);
 
     Route::get('/acceder', [LoginController::class, 'create'])->name('login');
-    Route::post('/acceder', [LoginController::class, 'store'])->middleware('throttle:5,1');
+    Route::post('/acceder', [LoginController::class, 'store'])->middleware(['throttle:5,1', 'throttle:identity']);
 
     Route::get('/contrasena/olvidada', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');
     Route::post('/contrasena/olvidada', [PasswordResetLinkController::class, 'store'])
-        ->middleware('throttle:3,1')
+        ->middleware(['throttle:3,1', 'throttle:identity'])
         ->name('password.email');
     Route::get('/contrasena/restablecer/{token}', [ResetPasswordController::class, 'create'])
         ->name('password.reset');
     Route::post('/contrasena/restablecer', [ResetPasswordController::class, 'store'])
-        ->middleware('throttle:5,1')
+        ->middleware(['throttle:5,1', 'throttle:identity'])
         ->name('password.update');
 });
 
@@ -53,8 +53,8 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/perfil', [ProfileController::class, 'show'])->name('profile.show');
     Route::patch('/perfil/nombre', [ProfileController::class, 'updateName'])->name('profile.name.update');
     Route::patch('/perfil/apariencia', [ProfileController::class, 'updateTheme'])->name('profile.theme.update');
-    Route::patch('/perfil/correo', [ProfileController::class, 'updateEmail'])->name('profile.email.update');
-    Route::put('/perfil/contrasena', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
+    Route::patch('/perfil/correo', [ProfileController::class, 'updateEmail'])->middleware('throttle:identity')->name('profile.email.update');
+    Route::put('/perfil/contrasena', [ProfileController::class, 'updatePassword'])->middleware('throttle:identity')->name('profile.password.update');
     Route::delete('/perfil/sesiones', [ProfileController::class, 'destroyOtherSessions'])->name('profile.sessions.destroy-others');
     Route::delete('/perfil/sesiones/{sessionId}', [ProfileController::class, 'destroySession'])->name('profile.sessions.destroy');
     Route::get('/proyectos/nuevo', [ProjectController::class, 'create'])->name('projects.create');

@@ -16,6 +16,8 @@
 
 - [1.3.4](CHANGELOG.md#134--2026-12-07) protege credenciales de instalaciones nuevas y reduce datos en los registros.
 
+- [1.3.5](CHANGELOG.md#135--2026-12-07) corrige los enlaces de recuperación, la revocación del acceso persistente y la conservación de contraseñas en formularios.
+
 ## Pendientes
 
 - [Comprobar los datos al restaurar la VM](../../infraestructura/2026-servidor-pruebas/tutoriales/proxmox/01-SMARTWALLET.md#7-guardar-un-respaldo).

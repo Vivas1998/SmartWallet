@@ -39,18 +39,22 @@ class ResetPasswordController extends Controller
             'password' => ['required', 'confirmed', PasswordRule::min(12)],
         ]);
 
-        $status = Password::reset(
-            $validated,
-            function (User $user, string $password): void {
-                $user->forceFill([
-                    'password' => Hash::make($password),
-                    'remember_token' => Str::random(60),
-                ])->save();
+        $status = DB::transaction(function () use ($validated) {
+            User::where('email_normalized', $validated['email'])->lockForUpdate()->first();
 
-                DB::table('sessions')->where('user_id', $user->id)->delete();
-                event(new PasswordReset($user));
-            }
-        );
+            return Password::reset(
+                $validated,
+                function (User $user, string $password): void {
+                    $user->forceFill([
+                        'password' => Hash::make($password),
+                        'remember_token' => Str::random(60),
+                    ])->save();
+
+                    DB::table('sessions')->where('user_id', $user->id)->delete();
+                    event(new PasswordReset($user));
+                }
+            );
+        });
 
         if ($status !== Password::PASSWORD_RESET) {
             throw ValidationException::withMessages([

@@ -13,3 +13,7 @@ Estas variables inicializan una base vacía. Para rotar credenciales en una base
 ## Registros y copias
 
 Los canales habituales omiten el texto libre y el contexto de las excepciones. Conservan la clase y ubicación del error o una huella del evento para correlacionar fallos. El canal diario rota a los 14 días por defecto. Revisa por separado registros anteriores, errores del proxy, descargas y copias. Guarda SQL fuera del repositorio con permisos restringidos. La instalación deja de crear usuarios de demostración. Revisa por separado las cuentas que ya existían.
+
+## Recuperación y dispositivos desde 1.3.5
+
+Configura APP_URL con la dirección exacta que usa la familia, incluido el puerto. Solo se aceptan ese host y los nombres de bucle local. En Compose de desarrollo se usa localhost. En Debian revisa application.env antes de desplegar. Restringe también el servidor virtual del proxy y evita registrar las URL de recuperación. Los enlaces emitidos antes de actualizar dejan de funcionar. Solicita uno nuevo. Al revocar una sesión se invalidan todos los permisos de «Recordarme» de la cuenta. Las demás sesiones activas que se hayan conservado siguen abiertas. Ante una pérdida, cierra todas las demás sesiones.

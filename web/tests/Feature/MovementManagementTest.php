@@ -323,6 +323,22 @@ class MovementManagementTest extends TestCase
 
         $this->artisan('smartwallet:purge-trash')->assertSuccessful();
 
+        $events = \App\Models\AuditLog::where('project_id', $project->id)->where('subject_type', 'movement')->where('subject_id', $movement->id)->get();
+        $this->assertNotEmpty($events);
+        foreach ($events as $event) {
+            foreach ([$event->before_values, $event->after_values] as $values) {
+                if ($values !== null) {
+                    $this->assertSame(['amount_cents' => $movement->amount_cents], $values);
+                }
+            }
+        }
+        $old = $events->firstWhere('action', 'created');
+        $this->assertSame($owner->id, $old->actor_user_id);
+        $old->update(['after_values' => ['amount_cents' => 120, 'notes' => 'private']]);
+        $this->artisan('smartwallet:minimize-history')->assertSuccessful();
+        $this->assertArrayHasKey('notes', $old->fresh()->after_values);
+        $this->artisan('smartwallet:minimize-history --apply')->assertSuccessful();
+        $this->assertSame(['amount_cents' => 120], $old->fresh()->after_values);
         $this->assertDatabaseMissing('movements', ['id' => $movement->id]);
         $this->assertDatabaseHas('audit_logs', ['project_id' => $project->id, 'subject_id' => $movement->id, 'action' => 'purged', 'actor_user_id' => null]);
     }

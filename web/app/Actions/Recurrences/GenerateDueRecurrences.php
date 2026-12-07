@@ -40,7 +40,7 @@ final class GenerateDueRecurrences
             ->whereNotNull('next_occurrence_on')
             ->whereDate('next_occurrence_on', '<=', $through->toDateString())
             ->whereHas('project', fn ($query) => $query->whereNull('archived_at'))
-            ->orderBy('next_occurrence_on')
+            ->orderBy('next_occurrence_on')->orderBy('id')->limit(20)
             ->pluck('id');
 
         foreach ($templateIds as $templateId) {
@@ -59,7 +59,8 @@ final class GenerateDueRecurrences
                     return;
                 }
 
-                while ($template->next_occurrence_on !== null && $template->next_occurrence_on->toDateString() <= $through->toDateString()) {
+                $remaining = 25;
+                while ($remaining-- > 0 && $template->next_occurrence_on !== null && $template->next_occurrence_on->toDateString() <= $through->toDateString()) {
                     $scheduledOn = CarbonImmutable::parse($template->next_occurrence_on->toDateString(), 'Europe/Madrid');
                     if ($template->ends_on !== null && $scheduledOn->toDateString() > $template->ends_on->toDateString()) {
                         $template->update(['next_occurrence_on' => null]);
@@ -91,7 +92,7 @@ final class GenerateDueRecurrences
             }, 3);
         }
 
-        $series = ProjectTransferSeries::whereNull('paused_at')->where('next_occurrence_on', '<=', $through->toDateString())->pluck('id');
+        $series = ProjectTransferSeries::whereNull('paused_at')->where('next_occurrence_on', '<=', $through->toDateString())->orderBy('next_occurrence_on')->orderBy('id')->limit(20)->pluck('id');
         foreach ($series as $id) {
             $projects = app(ScheduleProjectTransfers::class)->generate($id, $through);
             if ($projects) {
@@ -102,8 +103,8 @@ final class GenerateDueRecurrences
             }
         }
 
-        if ($createRecoveryNotice) {
-            foreach ($result['projects'] as $projectId => $details) {
+        foreach ($result['projects'] as $projectId => $details) {
+            if ($createRecoveryNotice || min(array_column($details, 'date')) < $through->toDateString()) {
                 RecurrenceRecoveryNotice::create([
                     'project_id' => $projectId,
                     'generated_count' => count($details),

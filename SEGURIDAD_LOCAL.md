@@ -21,3 +21,11 @@ Configura APP_URL con la dirección exacta que usa la familia, incluido el puert
 ## Recursos web desde 1.3.6
 
 Node monta los recursos, los manifiestos de paquetes, la configuración de Vite y la carpeta pública para generar la compilación. Los archivos de bloqueo se montan en lectura. Actualiza las dependencias desde un entorno de mantenimiento y conserva los archivos de bloqueo. Ejecuta `docker compose run --rm --no-deps node node tests/vite-security.mjs` para probar el aislamiento con archivos ficticios. En el servidor usa únicamente la compilación de producción.
+
+## Papelera e historial desde 1.3.7
+
+Cuando vence la papelera, cada entrada del historial del movimiento conserva la persona o el sistema, la fecha del evento, la operación, los importes anterior y posterior que correspondan y los identificadores internos. Se retiran las demás propiedades de todas sus instantáneas. Esto incluye ambos apuntes de las transferencias. Las series, avisos, otros objetos, copias y exportaciones tienen vida propia.
+
+Para movimientos eliminados antes de actualizar, ejecuta primero `php artisan smartwallet:minimize-history` en el contenedor de aplicación. Muestra el número de eventos afectados sin modificar nada. Tras verificar una copia, `php artisan smartwallet:minimize-history --apply` aplica la misma reducción de forma irreversible. Puedes repetir la vista previa para comprobar que quedan cero.
+
+El planificador procesa atrasos por lotes. Déjalo activo para completar todas las apariciones. Se limita la frecuencia de consultas costosas por usuario. La reanudación manual de una serie ordinaria con una pausa superior a 100 apariciones puede requerir pulsar Reanudar varias veces para registrar las omisiones.

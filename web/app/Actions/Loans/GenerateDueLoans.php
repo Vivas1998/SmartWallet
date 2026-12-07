@@ -18,11 +18,11 @@ final class GenerateDueLoans
         $count = 0;
         Loan::query()->where('automatic', true)->where('next_on', '<=', $today)
             ->whereHas('project', fn ($q) => $q->whereNull('archived_at'))
-            ->eachById(function (Loan $candidate) use ($today, $recovery, &$count) {
+            ->orderBy('next_on')->orderBy('id')->limit(20)->get()->each(function (Loan $candidate) use ($today, $recovery, &$count) {
                 $count += DB::transaction(function () use ($candidate, $today, $recovery) {
                     $loan = Loan::query()->lockForUpdate()->findOrFail($candidate->id);
                     $details = [];
-                    while ($loan->automatic && $loan->next_on && $loan->next_on->toDateString() <= $today && ! $loan->project->isArchived()) {
+                    while (count($details) < 25 && $loan->automatic && $loan->next_on && $loan->next_on->toDateString() <= $today && ! $loan->project->isArchived()) {
                         try {
                             $payment = app(LoanLedger::class)->automatic($loan);
                         } catch (ValidationException $e) {

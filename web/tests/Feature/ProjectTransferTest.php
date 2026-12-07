@@ -9,6 +9,7 @@ use App\Actions\Recurrences\GenerateDueRecurrences;
 use App\Actions\Reports\BuildFinancialReport;
 use App\Actions\Reports\BuildNetWorth;
 use App\Models\AccountEntry;
+use App\Models\AuditLog;
 use App\Models\FinancialAccount;
 use App\Models\Movement;
 use App\Models\Project;
@@ -128,6 +129,12 @@ class ProjectTransferTest extends TestCase
         $this->travel(31)->days();
         $this->patch($url, ['action' => 'restored'])->assertSessionHasErrors('movement');
         $this->artisan('smartwallet:purge-trash')->assertSuccessful();
+        $events = AuditLog::where('subject_type', 'movement')->get();
+        $this->assertCount(2, $events->where('action', 'purged'));
+        $this->assertStringNotContainsString('Corregido', $events->toJson());
+        foreach ($events->where('action', 'purged') as $event) {
+            $this->assertSame(['amount_cents' => 75015], $event->before_values);
+        }
         $this->assertDatabaseCount('movements', 0);
         $this->assertDatabaseCount('account_entries', 0);
     }

@@ -66,9 +66,7 @@ final class ScheduleProjectTransfers
                 if ($action === 'resume') {
                     abort_unless($series->paused_at, 409);
                     $today = CarbonImmutable::today('Europe/Madrid');
-                    while ($series->next_occurrence_on && $series->next_occurrence_on->toDateString() < $today->toDateString()) {
-                        $this->advance($series);
-                    }
+                    $series->next_occurrence_on = $this->schedule->firstOnOrAfter($series, $today);
                     if ($series->next_occurrence_on && ! $this->ledger->usable($from, $to, $series->next_occurrence_on->toDateString())) {
                         throw ValidationException::withMessages(['series' => 'Revisa las cuentas antes de reanudar la serie.']);
                     }
@@ -104,7 +102,7 @@ final class ScheduleProjectTransfers
                 return [];
             }
             $details = [];
-            while ($series->next_occurrence_on && $series->next_occurrence_on->toDateString() <= $through->toDateString()) {
+            while (count($details[$from->project_id] ?? []) < 25 && $series->next_occurrence_on && $series->next_occurrence_on->toDateString() <= $through->toDateString()) {
                 $date = $series->next_occurrence_on->toDateString();
                 $this->ledger->post($from, $to, $actor, $date, $series->only(['concept', 'amount_cents']), $id);
                 foreach ([$from, $to] as $account) {

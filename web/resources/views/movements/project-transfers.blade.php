@@ -110,7 +110,7 @@
                                 @csrf @method('patch')
                                 @include('movements._transfer-details', ['item' => $item])
                                 <button class="button button--secondary" name="action" value="updated">Actualizar ambos movimientos</button>
-                                <button class="link-button link-button--danger" name="action" value="trashed" formnovalidate onclick="return confirm('¿Enviar los dos movimientos a la papelera durante 30 días?')">Retirar de ambos proyectos</button>
+                                <button class="link-button link-button--danger" name="action" value="trashed" formnovalidate data-confirm="¿Enviar los dos movimientos a la papelera durante 30 días?">Retirar de ambos proyectos</button>
                             </form>
                         </details>
                     @endif

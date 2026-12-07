@@ -39,6 +39,28 @@ final class RecurrenceSchedule
         };
     }
 
+    public function firstOnOrAfter(RecurrenceTemplate|ProjectTransferSeries $template, CarbonInterface $from): ?CarbonImmutable
+    {
+        if ($template->next_occurrence_on === null) {
+            return null;
+        }
+        $cursor = $this->date($template->next_occurrence_on);
+        $from = $this->date($from);
+        if ($cursor->lessThan($from)) {
+            $cursor = match ($template->frequency) {
+                RecurrenceFrequency::Daily => $from,
+                RecurrenceFrequency::Weekly => $from->addDays(($cursor->dayOfWeek - $from->dayOfWeek + 7) % 7),
+                RecurrenceFrequency::Monthly => $this->dateWithAnchor($from->startOfMonth(), (int) $template->anchor_day),
+                RecurrenceFrequency::Annual => $this->dateWithAnchor($from->startOfYear()->month($template->start_on->month), (int) $template->anchor_day),
+            };
+            if ($cursor->lessThan($from)) {
+                $cursor = $this->nextDate($template, $cursor);
+            }
+        }
+
+        return $template->ends_on && $cursor->toDateString() > $template->ends_on->toDateString() ? null : $cursor;
+    }
+
     /** @return list<CarbonImmutable> */
     public function datesBetween(
         RecurrenceTemplate|ProjectTransferSeries $template,
@@ -52,26 +74,11 @@ final class RecurrenceSchedule
             throw new InvalidArgumentException('La fecha final no puede ser anterior a la inicial.');
         }
 
-        if ($template->next_occurrence_on === null) {
+        $cursor = $this->firstOnOrAfter($template, $from);
+        if ($cursor === null) {
             return [];
         }
-
-        $cursor = CarbonImmutable::parse(
-            $template->next_occurrence_on->toDateString(),
-            'Europe/Madrid',
-        )->startOfDay();
-        $endsOn = $template->ends_on === null
-            ? null
-            : CarbonImmutable::parse($template->ends_on->toDateString(), 'Europe/Madrid')->startOfDay();
-
-        while ($cursor->lessThan($from)) {
-            $cursor = $this->nextDate($template, $cursor);
-
-            if ($endsOn !== null && $cursor->greaterThan($endsOn)) {
-                return [];
-            }
-        }
-
+        $endsOn = $template->ends_on ? $this->date($template->ends_on) : null;
         $dates = [];
         while ($cursor->lessThanOrEqualTo($through) && ($endsOn === null || $cursor->lessThanOrEqualTo($endsOn))) {
             $dates[] = $cursor;

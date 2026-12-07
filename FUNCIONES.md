@@ -20,6 +20,8 @@
 
 - [1.3.6](CHANGELOG.md#136--2026-12-07) actualiza dependencias y limita los archivos accesibles por Vite.
 
+- [1.3.7](CHANGELOG.md#137--2026-12-07) reduce el historial al vencer la papelera y protege las exportaciones, confirmaciones y tareas con atrasos.
+
 ## Pendientes
 
 - [Comprobar los datos al restaurar la VM](../../infraestructura/2026-servidor-pruebas/tutoriales/proxmox/01-SMARTWALLET.md#7-guardar-un-respaldo).

@@ -72,7 +72,7 @@ class RecurrenceController extends Controller
         });
 
         $result = $generate->handle();
-        $suffix = $result['generated'] > 0 ? ' Se han creado las apariciones que ya correspondían.' : '';
+        $suffix = $result['generated'] > 0 ? ' Se han registrado las primeras apariciones pendientes. Si quedan más, se procesarán automáticamente.' : '';
 
         return redirect()->route('recurrences.index', $project)->with('status', 'Movimiento recurrente creado.'.$suffix);
     }
@@ -133,7 +133,7 @@ class RecurrenceController extends Controller
         DB::transaction(function () use ($request, $project, $recurrence, $audit, $schedule, $today, &$omitted): void {
             $template = RecurrenceTemplate::query()->lockForUpdate()->findOrFail($recurrence->id);
             $before = $template->auditSnapshot();
-            while ($template->next_occurrence_on !== null && $template->next_occurrence_on->toDateString() < $today->toDateString()) {
+            while ($omitted < 100 && $template->next_occurrence_on !== null && $template->next_occurrence_on->toDateString() < $today->toDateString()) {
                 RecurrenceOccurrence::firstOrCreate(
                     ['recurrence_template_id' => $template->id, 'scheduled_on' => $template->next_occurrence_on->toDateString()],
                     ['status' => RecurrenceOccurrenceStatus::Skipped, 'processed_at' => now()],
@@ -141,6 +141,12 @@ class RecurrenceController extends Controller
                 $next = $schedule->nextDate($template, CarbonImmutable::parse($template->next_occurrence_on));
                 $template->next_occurrence_on = $template->ends_on !== null && $next->toDateString() > $template->ends_on->toDateString() ? null : $next;
                 $omitted++;
+            }
+            if ($omitted === 100 && $template->next_occurrence_on && $template->next_occurrence_on->toDateString() < $today->toDateString()) {
+                $template->save();
+                $audit->handle($project, $request->user(), 'recurrence', $template->id, 'updated', $before, $template->fresh()->auditSnapshot());
+
+                return;
             }
             $template->paused_at = null;
             $template->updated_by_user_id = $request->user()->id;
@@ -150,6 +156,10 @@ class RecurrenceController extends Controller
         $generate->handle();
 
         $detail = $omitted > 0 ? ' Se han omitido '.$omitted.' fecha(s) que transcurrieron durante la pausa.' : '';
+
+        if ($recurrence->fresh()->paused_at !== null) {
+            return back()->with('status', 'Se han omitido 100 fechas de la pausa. Pulsa Reanudar de nuevo para continuar.');
+        }
 
         return back()->with('status', 'Serie reanudada.'.$detail);
     }

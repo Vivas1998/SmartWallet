@@ -11,7 +11,7 @@
             @if ($account->archived_at)
                 <form action="{{ route('financial-accounts.restore', [$project, $account]) }}" method="post">@csrf<button class="button button--secondary button--small" type="submit">Reactivar</button></form>
             @else
-                <form action="{{ route('financial-accounts.archive', [$project, $account]) }}" method="post" onsubmit="return confirm('¿Archivar esta cuenta? Su historial se conservará.')">@csrf<button class="button button--danger-quiet button--small" type="submit">Archivar</button></form>
+                <form action="{{ route('financial-accounts.archive', [$project, $account]) }}" method="post" data-confirm="¿Archivar esta cuenta? Su historial se conservará.">@csrf<button class="button button--danger-quiet button--small" type="submit">Archivar</button></form>
             @endif
         </div>
     @endif

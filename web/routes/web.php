@@ -48,7 +48,7 @@ Route::middleware('guest')->group(function (): void {
         ->name('password.update');
 });
 
-Route::middleware('auth')->group(function (): void {
+Route::middleware(['auth', 'throttle:180,1,private'])->group(function (): void {
     Route::get('/', [ProjectController::class, 'index'])->name('dashboard');
     Route::get('/perfil', [ProfileController::class, 'show'])->name('profile.show');
     Route::patch('/perfil/nombre', [ProfileController::class, 'updateName'])->name('profile.name.update');
@@ -95,11 +95,11 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/proyectos/{project}/presupuestos/cierre', [MonthlyClosureController::class, 'store'])
         ->name('budgets.closure.store');
     Route::get('/proyectos/{project}/informes/mensual', [ReportController::class, 'monthly'])
-        ->name('reports.monthly');
+        ->middleware('throttle:20,1,financial-reports')->name('reports.monthly');
     Route::get('/proyectos/{project}/informes/anual', [ReportController::class, 'annual'])
-        ->name('reports.annual');
+        ->middleware('throttle:20,1,financial-reports')->name('reports.annual');
     Route::get('/proyectos/{project}/informes/comparar', [ReportController::class, 'compare'])
-        ->name('reports.compare');
+        ->middleware('throttle:20,1,financial-reports')->name('reports.compare');
     Route::prefix('/proyectos/{project}/creditos')->name('loans.')->controller(LoanController::class)->group(function (): void {
         Route::get('/', 'index')->name('index');
         Route::get('/nuevo', 'create')->name('create');
@@ -107,7 +107,7 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/{loan}', 'show')->name('show');
         Route::get('/{loan}/editar', 'edit')->name('edit');
         Route::patch('/{loan}', 'update')->name('update');
-        Route::get('/{loan}/simular', 'simulate')->name('simulate');
+        Route::get('/{loan}/simular', 'simulate')->middleware('throttle:20,1,financial-reports')->name('simulate');
         Route::get('/{loan}/pagar', 'payment')->name('payment');
         Route::post('/{loan}/pagar', 'pay')->name('pay');
         Route::post('/{loan}/deshacer', 'undo')->name('undo');
@@ -129,7 +129,7 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/proyectos/{project}/movimientos', [MovementController::class, 'index'])
         ->name('movements.index');
     Route::get('/proyectos/{project}/movimientos/exportar', [MovementExportController::class, 'export'])
-        ->name('movements.export');
+        ->middleware('throttle:20,1,financial-reports')->name('movements.export');
     Route::get('/proyectos/{project}/movimientos/nuevo', [MovementController::class, 'create'])
         ->name('movements.create');
     Route::post('/proyectos/{project}/movimientos', [MovementController::class, 'store'])
@@ -158,7 +158,7 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/proyectos/{project}/papelera', [MovementController::class, 'trash'])
         ->name('movements.trash');
     Route::get('/proyectos/{project}/papelera/exportar', [MovementExportController::class, 'trash'])
-        ->name('movements.trash.export');
+        ->middleware('throttle:20,1,financial-reports')->name('movements.trash.export');
     Route::post('/proyectos/{project}/papelera/{movement}/restaurar', [MovementController::class, 'restore'])
         ->name('movements.restore');
     Route::get('/proyectos/{project}/calendario', [CalendarController::class, 'index'])

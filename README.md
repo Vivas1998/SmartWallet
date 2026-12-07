@@ -2,7 +2,7 @@
 
 **Nombre:** SmartWallet, definitivo
 **Año objetivo:** 2026; adelantado respecto a la planificación inicial de 2027
-**Versión:** 1.3.6
+**Versión:** 1.3.7
 
 Antes de actualizar un volumen existente, consulta la [configuración privada](SEGURIDAD_LOCAL.md).
 **Estado:** cuatro roles por proyecto integrados y comprobados en desarrollo local

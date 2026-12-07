@@ -8,6 +8,7 @@ use App\Enums\CategoryType;
 use App\Enums\FinancialAccountType;
 use App\Enums\MovementType;
 use App\Enums\ProjectRole;
+use App\Http\Controllers\MovementExportController;
 use App\Models\Category;
 use App\Models\FinancialAccount;
 use App\Models\Movement;
@@ -94,6 +95,30 @@ class MovementExportTest extends TestCase
     }
 
     /** @return array{Project, User, User, FinancialAccount, Category, Category} */
+    public function test_expensive_exports_are_limited_per_user(): void
+    {
+        [$project, $owner] = $this->financialProject();
+        $this->actingAs($owner);
+        $url = route('movements.export', ['project' => $project, 'scope' => 'all']);
+        for ($i = 0; $i < 20; $i++) {
+            $this->get($url)->assertOk();
+        }
+        $this->get($url)->assertStatus(429);
+    }
+
+    public function test_csv_preserves_columns_and_neutralizes_disguised_formulas(): void
+    {
+        $controller = app(MovementExportController::class);
+        $stream = fopen('php://memory', 'w+');
+        $text = "x\\\";marker;y\nz";
+        $cells = [$text, '  =1', "\n+1", "\u{FEFF}@text", '＝1', '12,34'];
+        (new \ReflectionMethod($controller, 'putRow'))->invoke($controller, $stream, $cells);
+        rewind($stream);
+        $this->assertSame([$text, "'  =1", "'\n+1", "'\u{FEFF}@text", "'＝1", '12,34'], fgetcsv($stream, 0, ';', '"', ''));
+        $this->assertFalse(fgetcsv($stream, 0, ';', '"', ''));
+        fclose($stream);
+    }
+
     private function financialProject(): array
     {
         $owner = User::factory()->create();

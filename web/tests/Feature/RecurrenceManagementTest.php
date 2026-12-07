@@ -63,6 +63,20 @@ class RecurrenceManagementTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['project_id' => $project->id, 'action' => 'generated', 'actor_user_id' => null]);
     }
 
+    public function test_long_backlog_resumes_in_bounded_batches_without_duplicates(): void
+    {
+        [$project, $owner, $account, $category] = $this->financialProject();
+        $template = $this->expenseTemplate($project, $owner, $account, $category, [
+            'frequency' => RecurrenceFrequency::Daily, 'start_on' => '2026-08-17', 'next_occurrence_on' => '2026-08-17',
+        ]);
+        $service = app(GenerateDueRecurrences::class);
+        $this->assertSame(25, $service->handle(createRecoveryNotice: true)['generated']);
+        $this->assertSame(5, $service->handle()['generated']);
+        $this->assertSame(0, $service->handle()['generated']);
+        $this->assertSame(30, $template->occurrences()->count());
+        $this->assertDatabaseHas('recurrence_recovery_notices', ['project_id' => $project->id, 'generated_count' => 5]);
+    }
+
     public function test_recovery_mode_records_a_visible_summary(): void
     {
         [$project, $owner, $account, $category] = $this->financialProject();

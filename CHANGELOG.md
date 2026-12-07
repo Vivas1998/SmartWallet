@@ -3,6 +3,10 @@
 Este documento sigue el formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto utiliza [versionado semántico](https://semver.org/lang/es/).
 
+## [1.3.7] — 2026-12-07
+
+Ajuste de seguridad. La purga conserva actor, fecha, operación e importes. Se incluye una vista previa para el historial anterior. Correcciones de CSV, confirmaciones, límites de consultas y recuperación por lotes.
+
 ## [1.3.6] — 2026-12-07
 
 Ajuste de seguridad. Actualización de los bloqueos de PHP y Node, instalación reproducible y aislamiento del servidor de recursos. Las auditorías de Composer y npm no detectaron avisos en esta revisión.

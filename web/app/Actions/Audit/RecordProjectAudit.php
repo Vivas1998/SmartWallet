@@ -20,7 +20,7 @@ final class RecordProjectAudit
         ?array $before = null,
         ?array $after = null,
     ): AuditLog {
-        return AuditLog::create([
+        $event = AuditLog::create([
             'project_id' => $project->id,
             'actor_user_id' => $actor?->id,
             'subject_type' => $subjectType,
@@ -29,5 +29,13 @@ final class RecordProjectAudit
             'before_values' => $before,
             'after_values' => $after,
         ]);
+
+        if ($subjectType === 'movement' && $action === 'purged') {
+            app(MinimizeMovementHistory::class)->handle($project->id, $subjectId);
+
+            return $event->refresh();
+        }
+
+        return $event;
     }
 }

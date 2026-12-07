@@ -6,8 +6,9 @@ document.querySelectorAll('[data-project-transfer]').forEach((form) => {
     let saving = false;
     window.addEventListener('pageshow', () => { saving = false; });
     form.addEventListener('submit', (event) => {
+        if (event.defaultPrevented) return;
         if (saving || (frequency?.value && start.value < start.dataset.today
-            && !window.confirm('Se registrarán en ambos proyectos todas las fechas vencidas desde el inicio de la serie. ¿Continuar?'))) {
+            && !window.confirm('Se registrarán en ambos proyectos las fechas vencidas desde el inicio de la serie. Si hay muchas, se procesarán por lotes. ¿Continuar?'))) {
             event.preventDefault();
             return;
         }
@@ -42,13 +43,12 @@ document.querySelectorAll('[data-theme-form]').forEach((form) => {
     });
 });
 
-document.querySelectorAll('[data-confirm]').forEach((form) => {
-    form.addEventListener('submit', (event) => {
-        if (! window.confirm(form.dataset.confirm)) {
-            event.preventDefault();
-        }
-    });
-});
+document.addEventListener('submit', (event) => {
+    const question = event.submitter?.dataset.confirm || event.target.dataset.confirm;
+    if (question && !window.confirm(question)) {
+        event.preventDefault();
+    }
+}, true);
 
 document.querySelectorAll('[data-project-switcher]').forEach((switcher) => {
     switcher.addEventListener('change', () => {

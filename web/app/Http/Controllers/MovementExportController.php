@@ -140,11 +140,11 @@ class MovementExportController extends Controller
     /** @param resource $output @param list<string> $row */
     private function putRow($output, array $row): void
     {
-        fputcsv($output, array_map([$this, 'safeCell'], $row), ';', '"', '\\', "\r\n");
+        fputcsv($output, array_map([$this, 'safeCell'], $row), ';', '"', '', "\r\n");
     }
 
     private function safeCell(string $value): string
     {
-        return preg_match('/^[=+\-@\t\r]/u', $value) === 1 ? "'".$value : $value;
+        return preg_match('/^[\p{Z}\p{C}]*[=+\-@＝＋－＠\t\r\n]/u', $value) === 1 ? "'".$value : $value;
     }
 }

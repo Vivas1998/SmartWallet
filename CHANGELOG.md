@@ -3,6 +3,10 @@
 Este documento sigue el formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto utiliza [versionado semántico](https://semver.org/lang/es/).
 
+## [1.3.6] — 2026-12-07
+
+Ajuste de seguridad. Actualización de los bloqueos de PHP y Node, instalación reproducible y aislamiento del servidor de recursos. Las auditorías de Composer y npm no detectaron avisos en esta revisión.
+
 ## [1.3.5] — 2026-12-07
 
 Ajuste de seguridad. Dominio de recuperación controlado, enlaces vinculados a la cuenta, límites por identidad y revocación de accesos recordados. Se mantiene el registro abierto.

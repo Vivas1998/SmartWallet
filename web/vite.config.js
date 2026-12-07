@@ -7,6 +7,7 @@ export default defineConfig(() => {
     const acceptanceAppPort = Number(process.env.VITE_ACCEPTANCE_APP_PORT ?? 8011);
 
     return {
+        publicDir: false,
         plugins: [
             laravel({
                 input: ['resources/css/app.css', 'resources/js/app.js'],
@@ -15,6 +16,11 @@ export default defineConfig(() => {
         ],
         server: {
             host: '0.0.0.0',
+            fs: {
+                strict: true,
+                allow: ['resources/css', 'resources/js', 'node_modules'],
+                deny: ['.env', '.env.*', '*.{crt,pem,key,php,sql,log}', '**/.git/**', '**/storage/**'],
+            },
             port: 5173,
             strictPort: true,
             origin: `http://127.0.0.1:${publicPort}`,

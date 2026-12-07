@@ -17,3 +17,7 @@ Los canales habituales omiten el texto libre y el contexto de las excepciones. C
 ## Recuperación y dispositivos desde 1.3.5
 
 Configura APP_URL con la dirección exacta que usa la familia, incluido el puerto. Solo se aceptan ese host y los nombres de bucle local. En Compose de desarrollo se usa localhost. En Debian revisa application.env antes de desplegar. Restringe también el servidor virtual del proxy y evita registrar las URL de recuperación. Los enlaces emitidos antes de actualizar dejan de funcionar. Solicita uno nuevo. Al revocar una sesión se invalidan todos los permisos de «Recordarme» de la cuenta. Las demás sesiones activas que se hayan conservado siguen abiertas. Ante una pérdida, cierra todas las demás sesiones.
+
+## Recursos web desde 1.3.6
+
+Node monta los recursos, los manifiestos de paquetes, la configuración de Vite y la carpeta pública para generar la compilación. Los archivos de bloqueo se montan en lectura. Actualiza las dependencias desde un entorno de mantenimiento y conserva los archivos de bloqueo. Ejecuta `docker compose run --rm --no-deps node node tests/vite-security.mjs` para probar el aislamiento con archivos ficticios. En el servidor usa únicamente la compilación de producción.

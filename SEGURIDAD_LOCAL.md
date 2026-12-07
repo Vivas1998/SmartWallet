@@ -1,0 +1,15 @@
+# Configuración privada de SmartWallet
+
+## Instalación nueva en Windows
+
+Ejecuta `.\scripts\start.ps1` o, si prefieres partir del DDL, primero `.\scripts\init-database-from-ddl.ps1`. Ambos llaman a `prepare-local.ps1`. Sin volumen previo generan dos contraseñas aleatorias independientes. El archivo privado `.env` de la raíz guarda SMARTWALLET_MYSQL_PASSWORD y SMARTWALLET_MYSQL_ROOT_PASSWORD. El archivo `web/.env` guarda DB_PASSWORD para Laravel. Restringe el acceso a estos dos archivos y evita compartir la salida de Docker Compose config o inspect.
+
+## Actualización de un volumen existente
+
+Antes de arrancar, guarda una copia comprobada y recupera las credenciales de la instalación anterior. En el archivo privado `.env` de la raíz completa SMARTWALLET_MYSQL_PASSWORD con la contraseña vigente de la aplicación y SMARTWALLET_MYSQL_ROOT_PASSWORD con la administrativa vigente. En `web/.env` conserva DB_PASSWORD, APP_KEY y tus demás ajustes. Ajusta APP_VERSION a VERSION, APP_DEBUG=false, LOG_STACK=daily y LOG_LEVEL=warning. Ejecuta el inicio habitual. Si utilizas Compose directamente, prepara primero los archivos privados. Evita definir variables contradictorias en la terminal.
+
+Estas variables inicializan una base vacía. Para rotar credenciales en una base existente hay que cambiarlas también dentro de MySQL y recrear los servicios afectados. Conserva el volumen y prueba la restauración antes del cambio. Sustituye cualquier valor de ejemplo reutilizado en entornos compartidos.
+
+## Registros y copias
+
+Los canales habituales omiten el texto libre y el contexto de las excepciones. Conservan la clase y ubicación del error o una huella del evento para correlacionar fallos. El canal diario rota a los 14 días por defecto. Revisa por separado registros anteriores, errores del proxy, descargas y copias. Guarda SQL fuera del repositorio con permisos restringidos. La instalación deja de crear usuarios de demostración. Revisa por separado las cuentas que ya existían.

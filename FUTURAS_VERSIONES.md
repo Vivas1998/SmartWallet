@@ -67,9 +67,14 @@ Los [cuatro roles y permisos](ROLES_Y_PERMISOS.md) se incorporaron en 1.3.3.
 
 ## Próxima revisión
 
-La [revisión de seguridad](FUNCIONES.md#revisión-de-seguridad) sigue pendiente.
-Incluye autenticación, aislamiento, permisos, automatizaciones, datos sensibles
-y configuración. Se documentarán los hallazgos y las correcciones.
+La [revisión de seguridad](FUNCIONES.md#revisión-de-seguridad) de 1.3.3
+se realizó en desarrollo local. Quedan pendientes las correcciones, las pruebas
+de regresión y la comprobación del despliegue en la VM.
+
+## Identidad y transporte
+
+- Mantener el registro abierto por ahora. Incorporar la verificación del correo al registrarse y al cambiar de dirección en una versión futura.
+- Aplazar HTTPS hasta la revisión del despliegue. Mantener el acceso limitado a redes de confianza mientras se use HTTP.
 
 ## Mejoras candidatas sin versión asignada
 

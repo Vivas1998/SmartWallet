@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $ddlPath = Join-Path $projectRoot 'web\database\ddl\smartwallet.mysql.sql'
-$rootPassword = 'smartwallet_root_dev'
+& (Join-Path $PSScriptRoot 'prepare-local.ps1')
 $expectedMigrations = 22
 $previousLocation = Get-Location
 
@@ -46,10 +46,9 @@ try {
         throw 'MySQL no alcanzó el estado healthy en el tiempo previsto.'
     }
 
-    $tableCount = docker compose exec -T mysql mysql `
-        --batch --skip-column-names `
-        -uroot "-p$rootPassword" `
-        -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'smartwallet';"
+    $client = 'export MYSQL_PWD=$MYSQL_ROOT_PASSWORD; exec mysql -uroot --batch --skip-column-names'
+    $tableCount = "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'smartwallet';" |
+        docker compose exec -T mysql sh -c $client
 
     if ($LASTEXITCODE -ne 0) {
         throw 'No se pudo comprobar el estado de la base smartwallet.'
@@ -60,17 +59,14 @@ try {
     }
 
     Get-Content -LiteralPath $ddlPath -Raw |
-        docker compose exec -T mysql mysql -uroot "-p$rootPassword"
+        docker compose exec -T mysql sh -c $client
 
     if ($LASTEXITCODE -ne 0) {
         throw 'La importación del DDL no finalizó correctamente.'
     }
 
-    $migrationCount = docker compose exec -T mysql mysql `
-        --batch --skip-column-names `
-        -uroot "-p$rootPassword" `
-        smartwallet `
-        -e 'SELECT COUNT(*) FROM migrations;'
+    $migrationCount = 'SELECT COUNT(*) FROM smartwallet.migrations;' |
+        docker compose exec -T mysql sh -c $client
 
     if ($LASTEXITCODE -ne 0 -or [int]$migrationCount -ne $expectedMigrations) {
         throw "La base se creó, pero no contiene las $expectedMigrations migraciones esperadas."

@@ -1,5 +1,7 @@
 # Instalación local de SmartWallet
 
+Antes de actualizar, revisa [la configuración privada de MySQL](SEGURIDAD_LOCAL.md).
+
 Esta guía prepara SmartWallet para uso local con Docker. El procedimiento no crea
 usuarios de demostración ni carga datos ficticios: la primera cuenta se registra
 desde la propia aplicación.
@@ -191,7 +193,7 @@ Los puertos publicados por el entorno normal se limitan a `127.0.0.1`. Los
 valores de MySQL incluidos son credenciales de desarrollo y no deben reutilizarse
 en el homelab ni en un equipo accesible desde Internet.
 
-La configuración local mantiene `APP_DEBUG=true` para diagnosticar el desarrollo.
+La instalación desactiva la depuración. Consulta [claves y actualización local](SEGURIDAD_LOCAL.md) antes de actualizar un volumen existente.
 Antes de cualquier despliegue se deben aplicar todas las condiciones descritas en
 [Seguridad y privacidad](SEGURIDAD.md), especialmente HTTPS, modo producción,
 cookies seguras, credenciales propias, copias cifradas y restauración probada.

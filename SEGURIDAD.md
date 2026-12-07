@@ -1,6 +1,8 @@
 # Seguridad y privacidad de SmartWallet 1.2
 
-Última revisión: 24 de septiembre de 2026.
+> Revisión histórica del 24 de septiembre de 2026, limitada a la versión 1.2.
+> Para 1.3.3, consulta el [estado de la revisión de seguridad](FUNCIONES.md#revisión-de-seguridad)
+> del 6 de diciembre de 2026. Hay correcciones pendientes.
 
 ## Resultado
 

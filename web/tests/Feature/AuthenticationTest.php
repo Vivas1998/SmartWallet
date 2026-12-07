@@ -56,15 +56,10 @@ class AuthenticationTest extends TestCase
             ->assertSee('id="main-content" tabindex="-1"', false);
     }
 
-    public function test_the_development_seeder_creates_a_login_ready_account(): void
+    public function test_installation_never_seeds_a_shared_login(): void
     {
         $this->seed();
-
-        $this->assertDatabaseHas('users', [
-            'email' => 'test@example.com',
-            'email_normalized' => 'test@example.com',
-        ]);
-        $this->assertTrue(Hash::check('clave de prueba local', User::query()->where('email_normalized', 'test@example.com')->sole()->password));
+        $this->assertDatabaseCount('users', 0);
     }
 
     public function test_a_person_can_register_without_email_verification(): void

@@ -3,3 +3,10 @@
 web
 scripts
 *.md
+**/*.sql
+**/*.sql.*
+**/*.log
+**/*.bak
+**/*.pem
+**/*.key
+**/.env*

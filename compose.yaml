@@ -74,10 +74,10 @@ services:
     environment:
       MYSQL_DATABASE: smartwallet
       MYSQL_USER: smartwallet
-      MYSQL_PASSWORD: smartwallet_dev
-      MYSQL_ROOT_PASSWORD: smartwallet_root_dev
+      MYSQL_PASSWORD: "${SMARTWALLET_MYSQL_PASSWORD:-}"
+      MYSQL_ROOT_PASSWORD: "${SMARTWALLET_MYSQL_ROOT_PASSWORD:-}"
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -psmartwallet_root_dev --silent"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -95,7 +95,7 @@ services:
       MYSQL_PASSWORD: smartwallet_test
       MYSQL_ROOT_PASSWORD: smartwallet_root_test
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -psmartwallet_root_test --silent"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
       interval: 5s
       timeout: 5s
       retries: 20

@@ -1,5 +1,7 @@
 # Instalación de SmartWallet en otro equipo
 
+Para conservar una instalación anterior, revisa [la configuración privada de MySQL](SEGURIDAD_LOCAL.md) antes de arrancar.
+
 Revisión: 19 de septiembre de 2026.
 
 Esta guía describe la instalación local de SmartWallet 1.2 en otro equipo con
@@ -558,7 +560,7 @@ entorno local, el mensaje se entrega a Mailpit y no al buzón real del usuario.
 - Los puertos se publican solo en `127.0.0.1`; SmartWallet es accesible únicamente
   desde el mismo equipo.
 - No abras esos puertos en el router ni crees reglas de exposición a Internet.
-- La configuración local utiliza credenciales de desarrollo y `APP_DEBUG=true`.
+- La instalación genera credenciales privadas y usa `APP_DEBUG=false`. Consulta [la actualización de claves locales](SEGURIDAD_LOCAL.md).
 - No existe copia automática en la versión local 1.0.
 - Un fallo del disco o eliminar el volumen puede provocar pérdida de datos.
 - Para un futuro homelab serán obligatorios HTTPS, `APP_DEBUG=false`,

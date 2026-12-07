@@ -50,6 +50,7 @@ try {
         Write-Host 'Se ha creado .env con los puertos locales predeterminados.' -ForegroundColor Cyan
     }
 
+    & (Join-Path $PSScriptRoot 'prepare-local.ps1')
     docker compose up -d --build --wait
 
     if ($LASTEXITCODE -ne 0) {

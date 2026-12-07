@@ -54,11 +54,12 @@ return [
 
         'stack' => [
             'driver' => 'stack',
-            'channels' => explode(',', (string) env('LOG_STACK', 'single')),
+            'channels' => explode(',', (string) env('LOG_STACK', 'daily')),
             'ignore_exceptions' => false,
         ],
 
         'single' => [
+            'tap' => [App\Logging\ProtectLog::class],
             'driver' => 'single',
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
@@ -66,10 +67,12 @@ return [
         ],
 
         'daily' => [
+            'tap' => [App\Logging\ProtectLog::class],
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'days' => env('LOG_DAILY_DAYS', 14),
+            'permission' => 0600,
             'replace_placeholders' => true,
         ],
 
@@ -95,6 +98,7 @@ return [
         ],
 
         'stderr' => [
+            'tap' => [App\Logging\ProtectLog::class],
             'driver' => 'monolog',
             'level' => env('LOG_LEVEL', 'debug'),
             'handler' => StreamHandler::class,

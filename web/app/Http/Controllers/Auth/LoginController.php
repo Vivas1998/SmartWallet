@@ -30,6 +30,7 @@ class LoginController extends Controller
             'password' => ['required', 'string'],
         ]);
 
+        Auth::guard('web')->setRememberDuration((int) config('smartwallet.remember_duration_minutes'));
         $authenticated = Auth::attempt([
             'email_normalized' => $validated['email'],
             'password' => $validated['password'],

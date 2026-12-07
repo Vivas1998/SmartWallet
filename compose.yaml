@@ -2,6 +2,9 @@ name: smartwallet
 
 services:
   app:
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    pids_limit: 192
     build:
       context: .
       dockerfile: .docker/php/Dockerfile
@@ -29,6 +32,11 @@ services:
       - smartwallet
 
   scheduler:
+    user: www-data
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 512m
+    pids_limit: 96
     build:
       context: .
       dockerfile: .docker/php/Dockerfile
@@ -46,9 +54,12 @@ services:
       - smartwallet
 
   node:
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    pids_limit: 192
     image: node:24.13.0-alpine
     working_dir: /var/www/html
-    command: ["sh", "-c", "npm ci --ignore-scripts && npm run dev -- --host 0.0.0.0"]
+    command: ["sh", "-ec", "chown -R node:node node_modules && exec su -s /bin/sh node -c 'npm ci --ignore-scripts && exec npm run dev -- --host 0.0.0.0'"]
     environment:
       VITE_DEV_SERVER_PORT: "${SMARTWALLET_VITE_PORT:-5174}"
       VITE_APP_PORT: "${SMARTWALLET_APP_PORT:-8010}"
@@ -70,7 +81,7 @@ services:
       retries: 40
       start_period: 20s
     networks:
-      - smartwallet
+      - assets
 
   mysql:
     image: mysql:8.4
@@ -107,7 +118,50 @@ services:
     tmpfs:
       - /var/lib/mysql
     networks:
-      - smartwallet
+      - testing
+
+  test_runner:
+    profiles: ["testing"]
+    build:
+      context: .
+      dockerfile: .docker/php/Dockerfile
+    working_dir: /var/www/html
+    entrypoint: ["sh", "/opt/test-entrypoint.sh"]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      APP_ENV: testing
+      APP_URL: http://localhost:8010
+      APP_KEY: ""
+      DB_CONNECTION: mysql
+      DB_HOST: mysql_test
+      DB_PORT: 3306
+      DB_DATABASE: smartwallet_test
+      DB_USERNAME: smartwallet_test
+      DB_PASSWORD: smartwallet_test
+      SESSION_DRIVER: array
+      CACHE_STORE: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+      LOG_CHANNEL: "null"
+      COMPOSER_ALLOW_SUPERUSER: "1"
+    volumes:
+      - ./.docker/php/test-entrypoint.sh:/opt/test-entrypoint.sh:ro
+      - ./web/app:/var/www/html/app:ro
+      - ./web/bootstrap/app.php:/var/www/html/bootstrap/app.php:ro
+      - ./web/bootstrap/providers.php:/var/www/html/bootstrap/providers.php:ro
+      - ./web/config:/var/www/html/config:ro
+      - ./web/database:/var/www/html/database:ro
+      - ./web/resources:/var/www/html/resources:ro
+      - ./web/routes:/var/www/html/routes:ro
+      - ./web/tests:/var/www/html/tests:ro
+      - ./web/public:/opt/public:ro
+      - ./web/artisan:/var/www/html/artisan:ro
+      - ./web/composer.json:/var/www/html/composer.json:ro
+      - ./web/composer.lock:/var/www/html/composer.lock:ro
+      - ./web/phpunit.xml:/var/www/html/phpunit.xml:ro
+      - test_vendor:/var/www/html/vendor
+    networks:
+      - testing
 
   mailpit:
     image: axllent/mailpit:v1.31.1
@@ -120,8 +174,11 @@ services:
 
 networks:
   smartwallet:
+  assets:
+  testing:
 
 volumes:
+  test_vendor:
   composer_vendor:
   mysql_data:
   node_modules:

@@ -21,13 +21,7 @@ try {
         throw 'No se pudo iniciar la base temporal de rendimiento.'
     }
 
-    docker compose --profile testing run --rm --no-deps `
-        -e APP_ENV=testing `
-        -e DB_HOST=mysql_test `
-        -e DB_DATABASE=$testingDatabase `
-        -e DB_USERNAME=smartwallet_test `
-        -e DB_PASSWORD=smartwallet_test `
-        app sh -lc "composer install --no-interaction --prefer-dist && php artisan migrate:fresh --force && php artisan smartwallet:benchmark-scale --movements=$Movements"
+    docker compose --profile testing run --build --rm --no-deps test_runner sh -lc "composer install --no-interaction --prefer-dist && php artisan migrate:fresh --force && php artisan smartwallet:benchmark-scale --movements=$Movements"
 
     if ($LASTEXITCODE -ne 0) {
         throw 'El banco de rendimiento ha detectado un error o un objetivo incumplido.'

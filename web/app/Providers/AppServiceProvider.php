@@ -44,10 +44,6 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(10)->by($request->path().'|'.hash('sha256', (string) $identity));
         });
 
-        Auth::guard('web')->setRememberDuration(
-            (int) config('smartwallet.remember_duration_minutes')
-        );
-
         View::composer('projects._navigation', function ($view): void {
             if (! Auth::check()) {
                 return;

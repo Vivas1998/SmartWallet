@@ -34,9 +34,10 @@ $appPassword = Read-Setting $compose 'SMARTWALLET_MYSQL_PASSWORD'
 $adminPassword = Read-Setting $compose 'SMARTWALLET_MYSQL_ROOT_PASSWORD'
 $existing = Read-Setting $web 'DB_PASSWORD'
 if (!$appPassword -and !$adminPassword -and !$existing) {
-    $volumes = docker volume ls --filter 'label=com.docker.compose.volume=mysql_data' --format '{{.Name}}'
+    $project = if ($env:COMPOSE_PROJECT_NAME) { $env:COMPOSE_PROJECT_NAME } else { 'smartwallet' }
+    $volumes = docker volume ls --filter "label=com.docker.compose.project=$project" --filter 'label=com.docker.compose.volume=mysql_data' --format '{{.Name}}'
     if ($LASTEXITCODE -ne 0) { throw 'No se pudieron comprobar los volúmenes locales.' }
-    if ($volumes -contains 'smartwallet_mysql_data') { throw 'Ya existe el volumen de SmartWallet. Recupera las claves actuales en .env antes de iniciar.' }
+    if ($volumes) { throw 'Ya existe el volumen de SmartWallet. Recupera las claves actuales en .env antes de iniciar.' }
     $appPassword = New-LocalPassword
     $adminPassword = New-LocalPassword
     Save-Setting $compose 'SMARTWALLET_MYSQL_PASSWORD' $appPassword

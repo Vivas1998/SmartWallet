@@ -16,7 +16,7 @@ try {
         throw 'No se pudo iniciar la base de pruebas.'
     }
 
-    docker compose --profile testing run --rm --no-deps -e APP_ENV=testing -e DB_HOST=mysql_test -e DB_DATABASE=$testingDatabase -e DB_USERNAME=smartwallet_test -e DB_PASSWORD=smartwallet_test app sh -lc 'composer install --no-interaction --prefer-dist && php artisan test'
+    docker compose --profile testing run --build --rm --no-deps test_runner sh -lc 'composer install --no-interaction --prefer-dist && php artisan test'
 
     if ($LASTEXITCODE -ne 0) {
         throw 'La suite automática ha detectado errores.'

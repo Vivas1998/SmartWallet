@@ -31,20 +31,20 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/registro', [RegisterController::class, 'create'])->name('register');
-    Route::post('/registro', [RegisterController::class, 'store'])->middleware(['throttle:5,1', 'throttle:identity']);
+    Route::post('/registro', [RegisterController::class, 'store'])->middleware(['throttle:5,1,register', 'throttle:identity']);
 
     Route::get('/acceder', [LoginController::class, 'create'])->name('login');
-    Route::post('/acceder', [LoginController::class, 'store'])->middleware(['throttle:5,1', 'throttle:identity']);
+    Route::post('/acceder', [LoginController::class, 'store'])->middleware(['throttle:5,1,login', 'throttle:identity']);
 
     Route::get('/contrasena/olvidada', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');
     Route::post('/contrasena/olvidada', [PasswordResetLinkController::class, 'store'])
-        ->middleware(['throttle:3,1', 'throttle:identity'])
+        ->middleware(['throttle:3,1,recovery', 'throttle:identity'])
         ->name('password.email');
     Route::get('/contrasena/restablecer/{token}', [ResetPasswordController::class, 'create'])
         ->name('password.reset');
     Route::post('/contrasena/restablecer', [ResetPasswordController::class, 'store'])
-        ->middleware(['throttle:5,1', 'throttle:identity'])
+        ->middleware(['throttle:5,1,reset', 'throttle:identity'])
         ->name('password.update');
 });
 

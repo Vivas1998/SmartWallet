@@ -17,4 +17,14 @@ class DatabaseIsolationTest extends TestCase
         $this->assertSame('smartwallet_test', $database);
         $this->assertStringEndsWith('_test', $database);
     }
+
+    public function test_container_is_separate_from_the_development_database_and_private_environment(): void
+    {
+        if (getenv('DB_HOST') !== 'mysql_test' || ! is_file('/opt/test-entrypoint.sh')) {
+            $this->markTestSkipped('Comprobación específica del contenedor de pruebas.');
+        }
+        $this->assertSame('', file_get_contents(base_path('.env')));
+        $this->assertSame('mysql', gethostbyname('mysql'));
+        $this->assertNotSame('mysql_test', gethostbyname('mysql_test'));
+    }
 }

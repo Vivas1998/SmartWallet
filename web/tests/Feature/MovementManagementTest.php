@@ -8,6 +8,7 @@ use App\Actions\Calendar\BuildMonthlyCalendar;
 use App\Enums\CategoryType;
 use App\Enums\FinancialAccountType;
 use App\Enums\ProjectRole;
+use App\Models\AuditLog;
 use App\Models\Category;
 use App\Models\FinancialAccount;
 use App\Models\Movement;
@@ -323,7 +324,7 @@ class MovementManagementTest extends TestCase
 
         $this->artisan('smartwallet:purge-trash')->assertSuccessful();
 
-        $events = \App\Models\AuditLog::where('project_id', $project->id)->where('subject_type', 'movement')->where('subject_id', $movement->id)->get();
+        $events = AuditLog::where('project_id', $project->id)->where('subject_type', 'movement')->where('subject_id', $movement->id)->get();
         $this->assertNotEmpty($events);
         foreach ($events as $event) {
             foreach ([$event->before_values, $event->after_values] as $values) {

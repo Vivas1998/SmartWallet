@@ -115,9 +115,7 @@
             <section class="profile-card" aria-labelledby="profile-sessions-title">
                 <div class="profile-card__heading">
                     <div><p class="eyebrow">Dispositivos</p><h2 id="profile-sessions-title">Sesiones recientes</h2></div>
-                    @if ($otherSessionCount > 0)
-                        <form action="{{ route('profile.sessions.destroy-others') }}" method="post" data-confirm="¿Cerrar todas las demás sesiones? Tendrán que volver a iniciar sesión.">@csrf @method('delete')<button class="button button--danger-quiet button--small" type="submit">Cerrar las demás</button></form>
-                    @endif
+                    <form action="{{ route('profile.sessions.destroy-others') }}" method="post" data-confirm="¿Cerrar las demás sesiones y desactivar «Recordarme» en todos los dispositivos? Esta sesión seguirá abierta.">@csrf @method('delete')<button class="button button--danger-quiet button--small" type="submit">Cerrar las demás y desactivar «Recordarme»</button></form>
                 </div>
                 <p class="profile-card__intro">Una sesión normal caduca tras dos horas sin actividad. Si activaste «Recordarme», el acceso puede mantenerse durante 30 días. Al revocar una sesión o cerrar las demás se desactiva «Recordarme» en todos tus dispositivos. Las otras sesiones que conserves seguirán abiertas hasta que caduquen.</p>
                 @error('session')<div class="alert alert--error" role="alert">{{ $message }}</div>@enderror

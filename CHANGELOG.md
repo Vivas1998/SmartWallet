@@ -3,6 +3,12 @@
 Este documento sigue el formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto utiliza [versionado semántico](https://semver.org/lang/es/).
 
+## [1.3.8] — 2026-12-07
+
+Ajuste de seguridad. Contenedor de pruebas aislado, límites de recursos y ejecución de Laravel y Vite sin privilegios durante el servicio. Se conserva la configuración del MySQL local. El esquema y sus 22 migraciones siguen vigentes.
+
+La instalación limpia genera la clave antes de iniciar sesión. El servidor conserva el puerto de Compose al construir enlaces y omite las rutas de recuperación en su salida habitual. Se separan los límites de acceso, registro y recuperación. Es posible revocar «Recordarme» aunque ya no aparezcan otras sesiones.
+
 ## [1.3.7] — 2026-12-07
 
 Ajuste de seguridad. La purga conserva actor, fecha, operación e importes. Se incluye una vista previa para el historial anterior. Correcciones de CSV, confirmaciones, límites de consultas y recuperación por lotes.

@@ -68,8 +68,7 @@ Los [cuatro roles y permisos](ROLES_Y_PERMISOS.md) se incorporaron en 1.3.3.
 ## Próxima revisión
 
 La [revisión de seguridad](FUNCIONES.md#revisión-de-seguridad) de 1.3.3
-se realizó en desarrollo local. Quedan pendientes las correcciones, las pruebas
-de regresión y la comprobación del despliegue en la VM.
+se realizó en desarrollo local. Los ajustes 1.3.4 a 1.3.8 incluyen correcciones y pruebas de regresión. Queda por comprobar el despliegue en la VM.
 
 ## Identidad y transporte
 

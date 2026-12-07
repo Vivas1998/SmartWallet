@@ -48,7 +48,6 @@ class ProfileController extends Controller
         return view('profile.show', [
             'user' => $request->user(),
             'sessions' => $sessions,
-            'otherSessionCount' => $sessions->where('is_current', false)->count(),
         ]);
     }
 
@@ -164,7 +163,11 @@ class ProfileController extends Controller
 
         return redirect()->route('profile.show')->with(
             'status',
-            $deleted === 1 ? 'Se ha cerrado otra sesión.' : "Se han cerrado {$deleted} sesiones.",
+            'Se ha desactivado «Recordarme» en todos los dispositivos. '.match ($deleted) {
+                0 => 'No había otras sesiones abiertas.',
+                1 => 'Se ha cerrado otra sesión.',
+                default => "Se han cerrado {$deleted} sesiones.",
+            },
         );
     }
 

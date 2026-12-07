@@ -15,7 +15,7 @@ return [
 
     'name' => env('APP_NAME', 'SmartWallet'),
 
-    'version' => env('APP_VERSION', '1.3.7'),
+    'version' => env('APP_VERSION', '1.3.8'),
 
     /*
     |--------------------------------------------------------------------------

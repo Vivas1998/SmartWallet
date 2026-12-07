@@ -2,7 +2,7 @@
 
 **Nombre:** SmartWallet, definitivo
 **Año objetivo:** 2026; adelantado respecto a la planificación inicial de 2027
-**Versión:** 1.3.7
+**Versión:** 1.3.8
 
 Antes de actualizar un volumen existente, consulta la [configuración privada](SEGURIDAD_LOCAL.md).
 **Estado:** cuatro roles por proyecto integrados y comprobados en desarrollo local
@@ -115,9 +115,7 @@ Están disponibles la [gestión de créditos y amortizaciones](CREDITOS_1_3.md)
 y la [calculadora de patrimonio](PATRIMONIO_1_3_1.md). En desarrollo local se han
 añadido las [transferencias entre proyectos](TRANSFERENCIAS_ENTRE_PROYECTOS.md).
 La versión 1.3.3 incorpora los [cuatro roles](ROLES_Y_PERMISOS.md).
-La revisión de seguridad de 1.3.3 ha identificado correcciones pendientes.
-Consulta el [inventario de funciones](FUNCIONES.md#revisión-de-seguridad)
-para seguir su validación.
+Los ajustes 1.3.4 a 1.3.8 refuerzan el acceso, el historial y el aislamiento local. Consulta la [guía de actualización](SEGURIDAD_LOCAL.md) y las [comprobaciones pendientes en el servidor](FUNCIONES.md#revisión-de-seguridad).
 
 ## Implementado hasta ahora
 

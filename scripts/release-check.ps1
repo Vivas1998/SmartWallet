@@ -92,7 +92,7 @@ try {
     Invoke-CheckedCommand -Command { docker compose exec -T app php vendor/bin/pint --test } `
         -FailureMessage 'Laravel Pint ha detectado problemas de formato.'
 
-    Invoke-CheckedCommand -Command { docker compose exec -T node npm run build } `
+    Invoke-CheckedCommand -Command { docker compose exec -T --user node node npm run build } `
         -FailureMessage 'La compilación de producción ha fallado.'
 
     & (Join-Path $PSScriptRoot 'test.ps1')

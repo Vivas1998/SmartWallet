@@ -48,7 +48,7 @@ docker compose exec -T app php vendor/bin/pint --test
 Para compilar los recursos destinados a una entrega:
 
 ```powershell
-docker compose exec -T node npm run build
+docker compose exec -T --user node node npm run build
 ```
 
 Las pruebas nunca deben lanzarse directamente contra la configuración normal de

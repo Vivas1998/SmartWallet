@@ -1,12 +1,7 @@
-.git
-.env
-web
-scripts
-*.md
-**/*.sql
-**/*.sql.*
-**/*.log
-**/*.bak
-**/*.pem
-**/*.key
-**/.env*
+# Only the PHP build scripts belong in the local image context.
+**
+!.docker/
+!.docker/php/
+!.docker/php/Dockerfile
+!.docker/php/start.sh
+!.docker/php/scheduler-start.sh

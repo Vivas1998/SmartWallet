@@ -67,6 +67,17 @@ class AccountSecurityTest extends TestCase
         $this->checkRevocation(true);
     }
 
+    public function test_remembered_access_can_be_revoked_even_after_session_rows_expire(): void
+    {
+        $user = User::factory()->create();
+        Auth::login($user, true);
+        $token = $user->fresh()->getRememberToken();
+        $this->get('/perfil')->assertOk()->assertSee('Cerrar las demás y desactivar');
+        $this->delete('/perfil/sesiones')->assertRedirect();
+        $this->assertNotSame($token, $user->fresh()->getRememberToken());
+        $this->assertAuthenticatedAs($user);
+    }
+
     private function checkRevocation(bool $all): void
     {
         $user = User::factory()->create();

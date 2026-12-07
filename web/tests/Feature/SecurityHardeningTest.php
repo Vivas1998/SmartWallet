@@ -108,5 +108,9 @@ class SecurityHardeningTest extends TestCase
             'email' => 'nadie@example.test',
             'password' => 'una clave incorrecta',
         ])->assertTooManyRequests();
+
+        // A family sharing one IP must still be able to request a reset.
+        $this->post(route('password.email'), ['email' => 'nadie@example.test'])
+            ->assertRedirect()->assertSessionHas('status');
     }
 }

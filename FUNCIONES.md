@@ -13,14 +13,11 @@
 - [1.3.1](PATRIMONIO_1_3_1.md) añade la calculadora de patrimonio por proyecto, comprobada en desarrollo local. El resumen enlaza al desglose de cuentas, inversiones, tarjetas y capital pendiente. Las cuentas archivadas con saldo pueden incluirse en la consulta.
 - [1.3.2](TRANSFERENCIAS_ENTRE_PROYECTOS.md) incorpora transferencias entre proyectos, comprobadas en desarrollo local. Incluyen operaciones puntuales y recurrentes, consulta por periodo, calendario, auditoría y corrección conjunta de ambos apuntes. Mantienen separados los presupuestos.
 - [1.3.3](ROLES_Y_PERMISOS.md) incorpora Propietario, Administrador, Miembro y Lector. Se comprobaron la conversión de propietarios secundarios, los permisos por proyecto, los cambios con sesión abierta y la salida voluntaria.
-
 - [1.3.4](CHANGELOG.md#134--2026-12-07) protege credenciales de instalaciones nuevas y reduce datos en los registros.
-
 - [1.3.5](CHANGELOG.md#135--2026-12-07) corrige los enlaces de recuperación, la revocación del acceso persistente y la conservación de contraseñas en formularios.
-
 - [1.3.6](CHANGELOG.md#136--2026-12-07) actualiza dependencias y limita los archivos accesibles por Vite.
-
 - [1.3.7](CHANGELOG.md#137--2026-12-07) reduce el historial al vencer la papelera y protege las exportaciones, confirmaciones y tareas con atrasos.
+- [1.3.8](CHANGELOG.md#138--2026-12-07) separa la red y las dependencias de pruebas y reduce privilegios de los procesos locales.
 
 ## Pendientes
 
@@ -34,9 +31,14 @@ Pasaron 158 pruebas con 1.610 aserciones en MySQL de pruebas. Las comprobaciones
 adicionales identificaron correcciones pendientes. El informe detallado se
 conserva fuera del repositorio público.
 
-- Aplicar las correcciones priorizadas y añadir pruebas de regresión.
-- Repetir la revisión de dependencias y comprobar la configuración efectiva
-  de la VM, el acceso desde la red y la restauración en un entorno aislado.
+El 07/12/2026 se comprobó 1.3.8 con 169 pruebas y 1.688 aserciones.
+También se verificaron una instalación limpia desde el DDL, el acceso con
+dos sesiones HTTP independientes y la recuperación mediante Mailpit en un
+puerto distinto del habitual. Consulta la [guía de actualización](SEGURIDAD_LOCAL.md).
+
+- Validar en la VM la actualización, el dominio de recuperación, las claves y permisos efectivos de MySQL, el acceso desde la red y la restauración aislada. La [guía local](SEGURIDAD_LOCAL.md) describe las diferencias de entorno.
+- Revisar las cuentas de demostración y registros previos. Evaluar la vista previa del historial ya purgado antes de aplicar su reducción irreversible.
+- Comprobar las exportaciones en Excel y LibreOffice y la revocación en navegadores reales. Mantener las auditorías periódicas de dependencias.
 - Validar los cambios antes de ampliar el acceso. Mantener separadas las
   mejoras de despliegue previstas para 2.0.0.
 

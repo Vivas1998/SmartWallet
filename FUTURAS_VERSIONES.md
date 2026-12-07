@@ -77,6 +77,27 @@ se realizó en desarrollo local. Los ajustes 1.3.4 a 1.3.8 incluyen correcciones
 
 ## Mejoras candidatas sin versión asignada
 
+### Gestor de inversiones
+
+Pendiente para una versión futura. El alcance y la prioridad se decidirán
+antes de implementarlo.
+
+Actualmente, [Patrimonio](PATRIMONIO_1_3_1.md) calcula el capital registrado
+en cada cuenta de inversión a partir del saldo inicial, las aportaciones y las
+retiradas. El gestor permitirá seguir la cartera de cada proyecto y distinguir
+el capital aportado, el valor actual y el rendimiento.
+
+Como ejemplo, si se aportan 1.000 € y la cartera pasa a valer 1.120 € sin otras
+operaciones, el gestor mostraría una ganancia de 120 €. Al integrar la valoración
+en Patrimonio, esa cartera contaría una sola vez por 1.120 €. La variación de
+valor tampoco consumiría presupuesto ni generaría un ingreso en efectivo.
+
+Queda por decidir qué activos admitir, cómo registrar compras, ventas,
+dividendos y comisiones, qué evolución histórica mostrar y si las valoraciones
+se introducirán a mano o se podrán actualizar mediante cotizaciones externas.
+
+### Otras mejoras
+
 - Replantear el menú de navegación del proyecto. Comparar cómo acceder a
   Resumen, Cuentas, Movimientos, Calendario, Presupuestos, Informes y las demás
   secciones. Revisar el orden, la agrupación y la ubicación en móvil y escritorio,
@@ -86,8 +107,8 @@ se realizó en desarrollo local. Los ajustes 1.3.4 a 1.3.8 incluyen correcciones
 - Importación CSV mediante plantilla propia y detección de duplicados.
 - Categorización automática siempre modificable.
 - División de gastos, cálculo de deudas y liquidaciones entre miembros.
-- Módulo de inversiones con cuentas de inversión, aportaciones, valoración de
-  cartera, rendimientos y separación entre capital aportado y valor actual.
+- Estudiar los adelantos y reembolsos parciales, incluida la compensación de
+  una aportación pendiente cuando no hay un nuevo movimiento de dinero.
 - Conexión y sincronización bancaria automática.
 - Fotografías de recibos y reconocimiento OCR.
 - Varias monedas y conversión de divisas.
@@ -103,8 +124,8 @@ se realizó en desarrollo local. Los ajustes 1.3.4 a 1.3.8 incluyen correcciones
 
 ## Versión 2.0.0 planificada — Seguridad y despliegue
 
-- Despliegue de SmartWallet fuera del equipo local, inicialmente orientado al
-  homelab.
+- Completar el despliegue seguro de SmartWallet en el homelab a partir de la
+  instalación de pruebas.
 - Incorporación obligatoria de HTTPS, gestión de secretos, copias cifradas,
   restauración probada, monitorización y endurecimiento del servidor y del acceso
   remoto.
@@ -116,8 +137,8 @@ se realizó en desarrollo local. Los ajustes 1.3.4 a 1.3.8 incluyen correcciones
   verificado, límites de reintentos, códigos de un solo uso, caducidad breve y un
   método alternativo de recuperación.
 
-`2.0.0` no forma parte del trabajo de `1.2.0`; se definirá después de estabilizar
-la siguiente versión local.
+La versión 2.0.0 sigue reservada para seguridad y despliegue. Las mejoras
+candidatas anteriores mantienen su propia planificación.
 
 ## Normas de esta lista
 
@@ -141,3 +162,4 @@ la siguiente versión local.
 | 04-12-2026 | Se decide empezar 1.3.0 por los créditos y las amortizaciones. | Acordar el tratamiento de la deuda y las cuotas antes de implementar el primer bloque. |
 | 04-12-2026 | Completado el bloque de créditos en desarrollo. Se reserva la revisión de roles para el cierre de 1.3.0. | Continuar con transferencias y patrimonio antes de decidir permisos. |
 | 04-12-2026 | Se adelanta el patrimonio como 1.3.1, con el número solicitado expresamente para este bloque. | Quedan las transferencias y después la revisión de roles. |
+| 07-12-2026 | Se concreta la propuesta del gestor de inversiones y se recoge el caso de los adelantos compensados. | Mantener ambas mejoras pendientes sin asignarles versión. |

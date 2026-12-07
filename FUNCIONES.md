@@ -44,10 +44,10 @@ puerto distinto del habitual. Consulta la [guía de actualización](SEGURIDAD_LO
 
 ## Para una versión futura
 
+- **[Gestor de inversiones](FUTURAS_VERSIONES.md#gestor-de-inversiones).** Incorporar el seguimiento de la cartera por proyecto, su valoración y sus rendimientos. Quedan por decidir el alcance y la versión.
 - Verificar el correo al registrarse y al cambiarlo. Por ahora se permite el registro abierto. HTTPS se abordará con el despliegue seguro.
-
 - **Replantear el menú del proyecto.** Valorar cómo organizar el acceso a Resumen, Cuentas, Movimientos, Presupuestos y las demás secciones en móvil y escritorio. Propuesta pendiente de diseño y sin versión asignada.
 - `2.0.0` está planificada para el despliegue seguro, con HTTPS, gestión de secretos, copias, monitorización y doble factor antes del acceso por Internet.
-- Entre las candidatas sin versión asignada figuran importar CSV, avisar de vencimientos, dividir gastos, gestionar inversiones, sincronizar con el banco y reconocer recibos. La lista completa se conserva en [Mejoras y futuras versiones](FUTURAS_VERSIONES.md).
+- Entre las demás candidatas figuran importar CSV, avisar de vencimientos, dividir gastos, gestionar adelantos y reembolsos, sincronizar con el banco y reconocer recibos. La lista completa se conserva en [Mejoras y futuras versiones](FUTURAS_VERSIONES.md#mejoras-candidatas-sin-versión-asignada).
 
 [Registro de entregas](CHANGELOG.md) · [Aceptación de 1.2.0](ACEPTACION_1_2.md)

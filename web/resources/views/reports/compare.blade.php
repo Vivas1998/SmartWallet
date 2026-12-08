@@ -24,7 +24,6 @@
             })->sortByDesc('total_cents')->values();
     @endphp
     <header class="page-heading"><div class="page-heading__copy"><a class="back-link" href="{{ route('projects.show', $project) }}">← {{ $project->name }}</a><p class="eyebrow">Análisis financiero</p><h1 class="page-heading__title">Informes</h1><p class="page-heading__intro">Compara hasta cinco meses o años del mismo proyecto con las mismas reglas contables.</p></div></header>
-    @include('projects._navigation', ['project' => $project])
     @include('reports._tabs')
 
     <form class="filter-panel comparison-form" action="{{ route('reports.compare', $project) }}" method="get" data-comparison-form>

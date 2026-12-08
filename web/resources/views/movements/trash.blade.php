@@ -4,7 +4,6 @@
 
 @section('content')
     <header class="page-heading"><div class="page-heading__copy"><a class="back-link" href="{{ route('movements.index', $project) }}">← Movimientos</a><p class="eyebrow">Conservación durante 30 días</p><h1 class="page-heading__title">Papelera</h1><p class="page-heading__intro">Estos movimientos ya no afectan a saldos, presupuestos ni resúmenes. Al vencer el plazo, el historial conservará quién realizó cada operación, cuándo y los importes. Se retirarán de ese historial el concepto, las notas y los demás detalles del movimiento.</p></div>@can('exportTrash', $project)<a class="button button--secondary" href="{{ route('movements.trash.export', $project) }}">Exportar papelera CSV</a>@endcan</header>
-    @include('projects._navigation', ['project' => $project])
 
     @if ($movements->isEmpty())
         <section class="empty-state"><span class="empty-state__icon" aria-hidden="true">♲</span><h2 class="empty-state__title">La papelera está vacía</h2><p class="empty-state__text">Los movimientos que retires aparecerán aquí hasta su eliminación automática.</p></section>

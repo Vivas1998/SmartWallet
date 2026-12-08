@@ -14,8 +14,6 @@
         </div>
     </header>
 
-    @include('projects._navigation', ['project' => $project])
-
     <section class="management-panel management-panel--narrow" aria-labelledby="edit-category-title">
         <div class="management-panel__heading">
             <div>

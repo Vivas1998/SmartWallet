@@ -14,8 +14,6 @@
         @can('recordMovements', $project)<a class="button button--primary" href="{{ route('movements.transfer.create', $project) }}">↔ Nueva transferencia</a>@endcan
     </header>
 
-    @include('projects._navigation', ['project' => $project])
-
     <div class="account-summaries" aria-label="Resumen de cuentas activas">
         <article class="account-summary"><small>Liquidez</small><strong>{{ $formatMoney($summaries['liquidity']) }}</strong><span>Corriente y efectivo</span></article>
         <article class="account-summary account-summary--savings"><small>Ahorro</small><strong>{{ $formatMoney($summaries['savings']) }}</strong><span>Cuentas de ahorro</span></article>

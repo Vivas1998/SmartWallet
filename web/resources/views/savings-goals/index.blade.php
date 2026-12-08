@@ -6,8 +6,6 @@
     @php($formatMoney = fn (int $cents) => number_format($cents / 100, 2, ',', '.').' €')
     <header class="page-heading page-heading--compact"><div class="page-heading__copy"><a class="back-link" href="{{ route('projects.show', $project) }}">← {{ $project->name }}</a><p class="eyebrow">Ahorro e inversión</p><h1 class="page-heading__title">Objetivos</h1><p class="page-heading__intro">Mide avances con aportaciones explícitas, sin confundirlos con todo el saldo de una cuenta.</p></div></header>
 
-    @include('projects._navigation', ['project' => $project])
-
     @if($canManage)
         <section class="management-panel content-section" aria-labelledby="new-goal-title"><div class="management-panel__heading"><div><p class="eyebrow">Administración del proyecto</p><h2 class="management-panel__title" id="new-goal-title">Nuevo objetivo</h2></div><p class="management-panel__intro">Una vez creado, cualquier miembro puede realizar aportaciones o retiradas.</p></div>
             @if($eligibleAccounts->isEmpty())

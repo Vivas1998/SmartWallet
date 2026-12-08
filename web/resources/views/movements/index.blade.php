@@ -14,8 +14,6 @@
         <div class="button-group"><a class="button button--quiet" href="{{ route('planned-movements.index', $project) }}">Planificaciones</a><a class="button button--secondary" href="{{ route('project-transfers.index', $project) }}">Entre proyectos</a>@can('recordMovements', $project)<a class="button button--secondary" href="{{ route('movements.transfer.create', $project) }}">↔ Transferir</a><a class="button button--primary" href="{{ route('movements.create', $project) }}">+ Añadir gasto o ingreso</a>@endcan @can('viewPrivateDetails', $project)<a class="button button--quiet" href="{{ route('movements.trash', $project) }}">Papelera</a>@endcan</div>
     </header>
 
-    @include('projects._navigation', ['project' => $project])
-
     @if($customRange)
         <div class="range-heading"><div><span class="eyebrow">Periodo personalizado</span><strong>{{ $rangeStart->format('d/m/Y') }} — {{ $rangeEnd->format('d/m/Y') }}</strong></div><a class="button button--secondary button--small" href="{{ route('movements.index', ['project' => $project, 'month' => $month->format('Y-m')]) }}">Volver al mes</a></div>
     @else

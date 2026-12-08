@@ -22,4 +22,3 @@
         @endcan
     @endif
 </header>
-@include('projects._navigation', ['project' => $project])

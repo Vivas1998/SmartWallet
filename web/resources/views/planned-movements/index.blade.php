@@ -16,8 +16,6 @@
         </div>
     </header>
 
-    @include('projects._navigation', ['project' => $project])
-
     <div class="alert alert--info" role="note">
         <p class="alert__title">Las planificaciones son únicamente previsiones.</p>
         <p>Cuando conozcas el importe y la fecha reales, utiliza «Registrar como realizado» para contabilizarlas.</p>

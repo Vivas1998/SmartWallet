@@ -12,8 +12,6 @@
         </div>
     </header>
 
-    @include('projects._navigation', ['project' => $project])
-
     @if ($project->isArchived())
         <div class="alert alert--warning" role="status">Las etiquetas se conservan en modo de solo lectura mientras el proyecto esté archivado.</div>
     @endif

@@ -19,7 +19,6 @@
             <p class="page-heading__intro">Este cálculo reúne las cuentas, las inversiones y las deudas de {{ $project->name }}.</p>
         </div>
     </header>
-    @include('projects._navigation', ['project' => $project])
 
     <div class="net-worth">
         <section class="net-worth__summary" aria-labelledby="net-total">

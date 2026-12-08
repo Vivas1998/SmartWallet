@@ -12,8 +12,6 @@
         </div>
     </header>
 
-    @include('projects._navigation', ['project' => $project])
-
     @if ($project->isArchived())
         <div class="alert alert--warning" role="status">
             <strong>Proyecto archivado.</strong> Se pueden consultar sus datos e informes, pero no modificarlos ni añadir operaciones.

@@ -15,7 +15,6 @@
         };
     @endphp
     <header class="page-heading"><div class="page-heading__copy"><a class="back-link" href="{{ route('projects.show', $project) }}">← {{ $project->name }}</a><p class="eyebrow">Análisis financiero</p><h1 class="page-heading__title">Informes</h1><p class="page-heading__intro">Comprende dónde se va el dinero y abre el detalle que forma cada cifra.</p></div></header>
-    @include('projects._navigation', ['project' => $project])
     @include('reports._tabs')
 
     <nav class="month-switcher report-period-switcher" aria-label="Cambiar mes del informe">

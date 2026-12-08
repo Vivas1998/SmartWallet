@@ -15,7 +15,6 @@
             <a class="button button--secondary" href="{{ route('movements.transfer.create', $project) }}">Transferir dentro de este proyecto</a>
         @endcan
     </header>
-    @include('projects._navigation', ['project' => $project])
 
     <div class="project-transfers">
         @can('recordMovements', $project)

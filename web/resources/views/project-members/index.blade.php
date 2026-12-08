@@ -14,8 +14,6 @@
         </div>
     </header>
 
-    @include('projects._navigation', ['project' => $project])
-
     @if ($project->isArchived())
         <div class="alert alert--warning" role="status">
             El proyecto está archivado. Los miembros se conservan, pero no pueden modificarse.

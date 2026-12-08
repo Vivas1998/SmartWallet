@@ -14,8 +14,6 @@
         @if ($canManage)<a class="button button--primary" href="{{ route('recurrences.create', $project) }}">+ Nueva serie</a>@endif
     </header>
 
-    @include('projects._navigation', ['project' => $project])
-
     <div class="alert alert--info" role="note"><p class="alert__title">Cada aparición se puede corregir por separado.</p><p>Editar un movimiento generado no altera la serie futura. Pausar una serie omite las fechas transcurridas durante la pausa.</p></div>
 
     @if ($templates->isEmpty())

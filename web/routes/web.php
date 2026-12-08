@@ -76,6 +76,8 @@ Route::middleware(['auth', 'throttle:180,1,private'])->group(function (): void {
         ->name('categories.index');
     Route::post('/proyectos/{project}/categorias', [CategoryController::class, 'store'])
         ->name('categories.store');
+    Route::put('/proyectos/{project}/categorias/orden', [CategoryController::class, 'reorder'])
+        ->name('categories.reorder');
     Route::get('/proyectos/{project}/categorias/{category}/editar', [CategoryController::class, 'edit'])
         ->name('categories.edit');
     Route::patch('/proyectos/{project}/categorias/{category}', [CategoryController::class, 'update'])

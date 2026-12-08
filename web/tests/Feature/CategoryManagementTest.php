@@ -6,8 +6,11 @@ namespace Tests\Feature;
 
 use App\Enums\CategoryType;
 use App\Enums\FinancialAccountType;
+use App\Enums\MovementType;
 use App\Enums\ProjectRole;
 use App\Models\Category;
+use App\Models\MonthlyBudget;
+use App\Models\Movement;
 use App\Models\Project;
 use App\Models\ProjectMember;
 use App\Models\User;
@@ -154,6 +157,147 @@ class CategoryManagementTest extends TestCase
             ->post(route('categories.move', [$project, $second]), ['direction' => 'up'])
             ->assertRedirect(route('categories.index', $project));
         $this->assertLessThan($first->refresh()->position, $second->refresh()->position);
+    }
+
+    public function test_administrator_saves_multiple_lists_together_without_changing_parent_or_archived_positions(): void
+    {
+        [$project, $owner] = $this->projectWithOwner();
+        $admin = User::factory()->create();
+        $this->addMembership($project, $admin, $owner, ProjectRole::Administrator);
+        $a = $this->category($project, $owner, 'Casa');
+        $b = $this->category($project, $owner, 'Ocio', position: 30);
+        $archived = $this->category($project, $owner, 'Antigua', position: 20);
+        $archived->update(['archived_at' => now()]);
+        $x = $this->category($project, $owner, 'Agua', parentId: $a->id);
+        $y = $this->category($project, $owner, 'Luz', parentId: $a->id);
+        $income = $this->category($project, $owner, 'Nómina', CategoryType::Income);
+        $original = [
+            'expense-0' => [(string) $a->id, (string) $b->id],
+            'expense-'.$a->id => [(string) $x->id, (string) $y->id],
+            'income-0' => [(string) $income->id],
+        ];
+        $order = array_map('array_reverse', $original);
+        $this->actingAs($admin)->putJson(route('categories.reorder', $project), compact('original', 'order'))
+            ->assertOk()->assertJson(['saved' => true]);
+
+        $this->assertSame(10, $b->refresh()->position);
+        $this->assertSame(30, $a->refresh()->position);
+        $this->assertSame($admin->id, $a->updated_by_user_id);
+        $this->assertSame(20, $archived->refresh()->position);
+        $this->assertSame($owner->id, $income->refresh()->updated_by_user_id);
+        $this->assertSame([$y->id, $x->id], $a->children()->pluck('id')->all());
+        $this->get(route('categories.index', $project))->assertOk()
+            ->assertSeeInOrder(['data-order-id="'.$b->id.'"', 'data-order-id="'.$a->id.'"',
+                'data-order-id="'.$y->id.'"', 'data-order-id="'.$x->id.'"'], false);
+
+        $this->putJson(route('categories.reorder', $project), ['original' => $order, 'order' => $original])
+            ->assertOk();
+        $this->assertSame(10, $a->refresh()->position);
+    }
+
+    public function test_reordering_preserves_financial_records_and_other_projects(): void
+    {
+        [$project, $owner] = $this->projectWithOwner();
+        [$other, $otherOwner] = $this->projectWithOwner();
+        $foreign = $this->category($other, $otherOwner, 'Casa');
+        $home = $this->category($project, $owner, 'Casa');
+        $food = $this->category($project, $owner, 'Comida', position: 20);
+        $water = $this->category($project, $owner, 'Agua', parentId: $home->id);
+        $movement = Movement::create([
+            'project_id' => $project->id,
+            'type' => MovementType::Expense,
+            'category_id' => $home->id,
+            'subcategory_id' => $water->id,
+            'amount_cents' => 4200,
+            'occurred_on' => '2026-12-01',
+            'concept' => 'Factura de agua',
+            'created_by_user_id' => $owner->id,
+            'updated_by_user_id' => $owner->id,
+        ]);
+        $budget = MonthlyBudget::create(['project_id' => $project->id, 'month' => '2026-12-01', 'total_limit_cents' => 100000]);
+        $limit = $budget->limits()->create(['category_id' => $home->id, 'limit_cents' => 25000]);
+        $records = [$movement, $budget, $limit, $foreign];
+        $before = array_map(fn ($record) => $record->refresh()->getAttributes(), $records);
+
+        $original = [
+            'expense-0' => [(string) $home->id, (string) $food->id],
+            'expense-'.$home->id => [(string) $water->id],
+        ];
+        $order = array_map('array_reverse', $original);
+        $this->actingAs($owner)->putJson(route('categories.reorder', $project), compact('original', 'order'))->assertOk();
+        $this->assertSame(10, $food->refresh()->position);
+        $this->assertSame($before, array_map(fn ($record) => $record->refresh()->getAttributes(), $records));
+    }
+
+    public function test_reorder_rejects_stale_catalogs_including_concurrent_additions(): void
+    {
+        [$project, $owner] = $this->projectWithOwner();
+        $a = $this->category($project, $owner, 'Casa');
+        $b = $this->category($project, $owner, 'Ocio', position: 20);
+        $original = ['expense-0' => [(string) $a->id, (string) $b->id]];
+        $order = ['expense-0' => array_reverse($original['expense-0'])];
+        $url = route('categories.reorder', $project);
+        $this->actingAs($owner)->putJson($url, compact('original', 'order'))->assertOk();
+        $this->putJson($url, ['original' => $original, 'order' => $original])->assertConflict();
+        $this->category($project, $owner, 'Nueva', position: 30);
+        $this->putJson($url, ['original' => $order, 'order' => $original])->assertConflict();
+        $this->assertSame(10, $b->refresh()->position);
+    }
+
+    public function test_invalid_permutations_cannot_change_any_list(): void
+    {
+        [$project, $owner] = $this->projectWithOwner();
+        [$other, $otherOwner] = $this->projectWithOwner();
+        $foreign = $this->category($other, $otherOwner, 'Ajena');
+        $a = $this->category($project, $owner, 'Casa');
+        $b = $this->category($project, $owner, 'Ocio', position: 20);
+        $x = $this->category($project, $owner, 'Luz', parentId: $a->id);
+        $income = $this->category($project, $owner, 'Nómina', CategoryType::Income);
+        $archived = $this->category($project, $owner, 'Archivada');
+        $archived->update(['archived_at' => now()]);
+        $hidden = $this->category($project, $owner, 'Hija', parentId: $archived->id);
+        $childKey = 'expense-'.$a->id;
+        $original = [
+            'expense-0' => [(string) $a->id, (string) $b->id],
+            $childKey => [(string) $x->id],
+            'income-0' => [(string) $income->id],
+        ];
+        $this->actingAs($owner);
+        foreach ([
+            ['income-0' => [(string) $foreign->id]],
+            ['income-0' => [(string) $x->id], $childKey => [(string) $income->id]],
+            [$childKey => [(string) $hidden->id]],
+            [$childKey => [(string) $archived->id]],
+            [$childKey => []],
+            [$childKey => [[1]]],
+            ['expense-0' => [(string) $a->id, (string) $a->id]],
+            ['extra' => []],
+        ] as $invalid) {
+            $order = array_replace(array_map('array_reverse', $original), $invalid);
+            $this->putJson(route('categories.reorder', $project), compact('original', 'order'))
+                ->assertUnprocessable();
+            $this->assertSame(10, $a->refresh()->position);
+            $this->assertSame(20, $b->refresh()->position);
+        }
+        $this->post(route('categories.move', [$project, $hidden]), ['direction' => 'up'])
+            ->assertSessionHasErrors('order');
+    }
+
+    public function test_only_managers_in_active_projects_can_use_bulk_ordering(): void
+    {
+        [$project, $owner] = $this->projectWithOwner();
+        $this->category($project, $owner, 'Casa');
+        foreach ([ProjectRole::Member, ProjectRole::Reader, null] as $role) {
+            $user = User::factory()->create();
+            if ($role !== null) {
+                $this->addMembership($project, $user, $owner, $role);
+                $this->actingAs($user)->get(route('categories.index', $project))
+                    ->assertOk()->assertDontSee('data-order-save', false);
+            }
+            $this->actingAs($user)->putJson(route('categories.reorder', $project))->assertForbidden();
+        }
+        $project->update(['archived_at' => now()]);
+        $this->actingAs($owner)->putJson(route('categories.reorder', $project))->assertForbidden();
     }
 
     public function test_a_category_from_another_project_cannot_be_changed_through_the_current_project(): void

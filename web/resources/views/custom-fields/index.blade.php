@@ -12,8 +12,6 @@
         </div>
     </header>
 
-    @include('projects._navigation', ['project' => $project])
-
     @if ($project->isArchived())
         <div class="alert alert--warning" role="status">Los campos y sus valores permanecen en modo de solo lectura mientras el proyecto esté archivado.</div>
     @elseif (! $canManage)

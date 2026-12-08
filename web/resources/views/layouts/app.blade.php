@@ -11,35 +11,7 @@
     <body>
         <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
         <div class="app-shell">
-            <header class="topbar">
-                <a class="brand" href="{{ route('dashboard') }}" aria-label="{{ config('app.name') }}, mis proyectos">
-                    <img class="brand__mark" src="{{ asset('favicon.svg') }}" width="38" height="38" alt="">
-                    <span class="brand__name">{{ config('app.name') }}</span>
-                </a>
-
-                <div class="topbar__account">
-                    <form class="theme-switcher" action="{{ route('profile.theme.update') }}" method="post" data-theme-form>
-                        @csrf
-                        @method('patch')
-                        <label class="sr-only" for="header-theme-preference">Apariencia</label>
-                        <span class="theme-switcher__icon" aria-hidden="true">◐</span>
-                        <select class="theme-switcher__select" id="header-theme-preference" name="theme_preference" data-theme-select>
-                            @foreach (\App\Enums\ThemePreference::cases() as $theme)
-                                <option value="{{ $theme->value }}" @selected(auth()->user()->theme_preference === $theme)>{{ $theme->label() }}</option>
-                            @endforeach
-                        </select>
-                        <button class="button button--secondary button--small theme-switcher__submit" type="submit">Aplicar</button>
-                    </form>
-                    <a class="topbar__profile {{ request()->routeIs('profile.*') ? 'topbar__profile--active' : '' }}" href="{{ route('profile.show') }}" aria-label="Abrir mi perfil">
-                        <span class="topbar__avatar" aria-hidden="true">{{ auth()->user()->initials() }}</span>
-                        <span class="topbar__user">{{ auth()->user()->name }}</span>
-                    </a>
-                    <form action="{{ route('logout') }}" method="post">
-                        @csrf
-                        <button class="button button--quiet" type="submit">Cerrar sesión</button>
-                    </form>
-                </div>
-            </header>
+            @include('projects._navigation', ['activeProject' => request()->route('project')])
 
             <main class="app-shell__main" id="main-content" tabindex="-1">
                 @if (session('status'))

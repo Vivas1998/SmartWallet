@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Actions\Projects\ReorderCategories;
 use App\Enums\CategoryType;
 use App\Models\Category;
 use App\Models\Project;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -25,8 +26,10 @@ class CategoryController extends Controller
             ->whereNull('parent_id')
             ->with('children')
             ->orderBy('type')
+            ->orderByRaw('archived_at is not null')
             ->orderBy('position')
             ->orderBy('name')
+            ->orderBy('id')
             ->get()
             ->groupBy(fn (Category $category): string => $category->type->value);
 
@@ -157,45 +160,28 @@ class CategoryController extends Controller
             ->with('status', 'Categoría reactivada correctamente.');
     }
 
-    public function move(Request $request, Project $project, Category $category): RedirectResponse
+    public function reorder(Request $request, Project $project, ReorderCategories $reorder): JsonResponse
+    {
+        $this->authorize('manageCategories', $project);
+        $data = $request->validate([
+            'original' => ['present', 'array'],
+            'order' => ['present', 'array'],
+        ]);
+
+        $reorder->save($project, $request->user(), $data['original'], $data['order']);
+
+        return response()->json(['saved' => true]);
+    }
+
+    public function move(Request $request, Project $project, Category $category, ReorderCategories $reorder): RedirectResponse
     {
         $this->authorize('manageCategories', $project);
         $this->ensureCategoryBelongsToProject($project, $category);
-
         $validated = $request->validate([
             'direction' => ['required', Rule::in(['up', 'down'])],
         ]);
 
-        if ($category->isArchived()) {
-            throw ValidationException::withMessages([
-                'category' => 'Reactiva la categoría antes de cambiar su posición.',
-            ]);
-        }
-
-        DB::transaction(function () use ($category, $project, $validated): void {
-            $siblings = $project->categories()
-                ->where('type', $category->type->value)
-                ->where('parent_id', $category->parent_id)
-                ->whereNull('archived_at')
-                ->orderBy('position')
-                ->orderBy('name')
-                ->lockForUpdate()
-                ->get();
-            $currentIndex = $siblings->search(fn (Category $sibling): bool => $sibling->id === $category->id);
-            $targetIndex = $validated['direction'] === 'up'
-                ? $currentIndex - 1
-                : $currentIndex + 1;
-
-            if ($currentIndex === false || ! $siblings->has($targetIndex)) {
-                return;
-            }
-
-            $target = $siblings->get($targetIndex);
-            $currentPosition = $category->position;
-
-            $category->update(['position' => $target->position]);
-            $target->update(['position' => $currentPosition]);
-        });
+        $reorder->move($project, $request->user(), $category, $validated['direction']);
 
         return redirect()
             ->route('categories.index', $project)

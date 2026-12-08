@@ -14,8 +14,6 @@
         </div>
     </header>
 
-    @include('projects._navigation', ['project' => $project])
-
     @if ($project->isArchived())
         <div class="alert alert--warning" role="status">
             El catálogo se conserva en modo de solo lectura mientras el proyecto esté archivado.
@@ -105,7 +103,24 @@
         </section>
     @endif
 
-    <div class="category-sections">
+    <div class="category-sections" @if ($canManage) data-category-order="{{ route('categories.reorder', $project) }}" @endif>
+        @if ($canManage)
+            <div class="category-order" data-order-toolbar hidden>
+                <div class="category-order__message">
+                    <strong role="status" data-order-status>Orden de las categorías</strong>
+                    <span class="category-order__hint">Arrastra desde el asa o usa las flechas. Guarda todos los cambios a la vez.</span>
+                    <span class="sr-only" aria-live="polite" data-order-announcement></span>
+                </div>
+                <div class="category-order__buttons">
+                    <button class="button button--quiet button--small" type="button" data-order-fold title="Plegar o mostrar las subcategorías">
+                        <span>Plegar</span><span class="category-order__detail">subcategorías</span>
+                    </button>
+                    <a class="button button--secondary button--small" href="{{ route('categories.index', $project) }}" data-order-reload hidden>Recargar catálogo</a>
+                    <button class="button button--secondary button--small" type="button" data-order-cancel disabled>Cancelar</button>
+                    <button class="button button--primary button--small" type="button" data-order-save disabled>Guardar orden</button>
+                </div>
+            </div>
+        @endif
         @foreach ($categoryTypes as $type)
             @php($typeCategories = $categories->get($type->value, collect()))
             <section class="category-section" aria-labelledby="category-section-{{ $type->value }}">

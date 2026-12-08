@@ -65,7 +65,55 @@ de la casa consumirán presupuesto familiar cuando se registren.
 
 Los [cuatro roles y permisos](ROLES_Y_PERMISOS.md) se incorporaron en 1.3.3.
 
-## Próxima revisión
+## Versión 1.4.0 publicada
+
+El menú y las dos mejoras para ordenar categorías se publicaron en
+[1.4.0](CHANGELOG.md#140--2026-12-08). Se conserva el esquema de MySQL.
+
+### Menú del proyecto
+
+El menú lateral permanece fijo desde 1024 px. En pantallas más estrechas se
+abre desde la cabecera, que también ofrece acceso directo al selector de
+proyecto. La sección **Día a día** reúne Resumen, Movimientos, Calendario,
+Presupuesto e Informes. **Finanzas**, **Organización** y **Proyecto** se pueden
+plegar. El navegador recuerda la elección por usuario y por tipo de pantalla.
+Al entrar en una sección se abre automáticamente el grupo que la contiene.
+
+El nombre del usuario abre el perfil. La flecha contigua permite cambiar la
+apariencia y cerrar sesión. Se mantienen los permisos de cada rol, incluida
+la restricción de Historial y Papelera para el lector.
+
+Comprobación local del 07/12/2026 con datos ficticios. Las pruebas de Laravel
+cubren la sección activa, los enlaces del lector y el selector en las pantallas
+generales. En Edge se comprobó el desplazamiento, el cambio de proyecto, la
+navegación con teclado, la apertura y cierre del panel móvil y el cambio de tema.
+
+### Orden de las categorías
+
+En **Organización → Categorías**, los propietarios y administradores de un
+proyecto activo pueden arrastrar desde los seis puntos o usar las flechas.
+**Plegar subcategorías** acorta la lista para desplazamientos largos. Cada
+principal lleva consigo sus subcategorías. Las subcategorías se ordenan dentro
+de su principal. Gastos e ingresos se mantienen separados y las archivadas
+aparecen al final, fuera de la ordenación.
+
+La barra indica **Cambios sin guardar**. **Cancelar** recupera el último orden
+confirmado. **Guardar orden** aplica los cambios al proyecto en una transacción,
+sin recargar la página. El navegador avisa al intentar salir con cambios pendientes.
+Sin JavaScript, las flechas siguen guardando cada desplazamiento por separado.
+
+Si falla la conexión, la propuesta sigue en pantalla. Si otra persona ha cambiado
+la lista, el servidor evita sobrescribirla. **Recargar catálogo** permite consultar
+el orden vigente y volver a aplicar los cambios. La propuesta solo se conserva
+mientras la página siga abierta.
+
+Comprobación local del 08/12/2026 en Edge con datos ficticios. Se probaron el
+arrastre de extremo a extremo, el teclado, la entrada táctil simulada, la cancelación,
+el guardado único, la persistencia en los selectores, un fallo de red y la edición
+simultánea en dos pestañas. Las [pruebas de Laravel](web/tests/Feature/CategoryManagementTest.php)
+cubren permisos, jerarquía, aislamiento y conservación de los datos financieros.
+
+## Seguimiento de seguridad
 
 La [revisión de seguridad](FUNCIONES.md#revisión-de-seguridad) de 1.3.3
 se realizó en desarrollo local. Los ajustes 1.3.4 a 1.3.8 incluyen correcciones y pruebas de regresión. Queda por comprobar el despliegue en la VM.
@@ -97,11 +145,6 @@ dividendos y comisiones, qué evolución histórica mostrar y si las valoracione
 se introducirán a mano o se podrán actualizar mediante cotizaciones externas.
 
 ### Otras mejoras
-
-- Replantear el menú de navegación del proyecto. Comparar cómo acceder a
-  Resumen, Cuentas, Movimientos, Calendario, Presupuestos, Informes y las demás
-  secciones. Revisar el orden, la agrupación y la ubicación en móvil y escritorio,
-  manteniendo el acceso por teclado y la visibilidad de la sección activa.
 
 - Avisos de facturas y vencimientos.
 - Importación CSV mediante plantilla propia y detección de duplicados.
@@ -163,3 +206,6 @@ candidatas anteriores mantienen su propia planificación.
 | 04-12-2026 | Completado el bloque de créditos en desarrollo. Se reserva la revisión de roles para el cierre de 1.3.0. | Continuar con transferencias y patrimonio antes de decidir permisos. |
 | 04-12-2026 | Se adelanta el patrimonio como 1.3.1, con el número solicitado expresamente para este bloque. | Quedan las transferencias y después la revisión de roles. |
 | 07-12-2026 | Se concreta la propuesta del gestor de inversiones y se recoge el caso de los adelantos compensados. | Mantener ambas mejoras pendientes sin asignarles versión. |
+| 07-12-2026 | Se planifica la versión 1.4.0 con el rediseño del menú, el arrastre de categorías y el guardado conjunto sin recargas. | Facilitar la navegación y evitar guardar cada cambio de posición por separado. |
+| 07-12-2026 | Se integra el menú lateral en desarrollo para 1.4.0. | Mantener accesibles las secciones al desplazarse y aprovechar el ancho del móvil. |
+| 08-12-2026 | Se integran el arrastre y el guardado conjunto de categorías para 1.4.0. | Permitir varios cambios sin recargas y evitar sobrescribir el trabajo de otro usuario. |

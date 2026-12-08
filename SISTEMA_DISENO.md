@@ -1,15 +1,17 @@
 # Sistema de diseño de SmartWallet
 
-**Fecha:** 13 de septiembre de 2026
-**Estado:** dirección visual y resumen mensual aprobados; resto de pantallas pendiente
+**Actualización:** 8 de diciembre de 2026
+**Estado:** menú lateral integrado en 1.4.0
 **Nombre:** SmartWallet, definitivo
 
 ## 1. Relación con TaskFlow
 
-SmartWallet reutiliza patrones aprendidos en TaskFlow, no su identidad. Mantiene la
-barra lateral de 264 px en escritorio, la cabecera contextual, el menú móvil por
-debajo de 900 px y la disposición en una columna a 520 px. La interfaz se diseña
-desde 360 px y admite teclado, foco visible, zoom al 200 % y movimiento reducido.
+SmartWallet conserva los patrones de navegación y accesibilidad de TaskFlow.
+En escritorio, la barra izquierda ocupa 244 px y permanece fija. Si falta altura,
+las secciones se desplazan dentro del menú. Por debajo de 1024 px, la cabecera
+permite desplegar el mismo menú o cambiar directamente de proyecto.
+La interfaz se diseña desde 360 px y contempla teclado, foco visible, zoom al
+200 % y movimiento reducido. Consulta el [comportamiento del menú](FUTURAS_VERSIONES.md#menú-del-proyecto).
 
 ## 2. Paleta inicial
 
@@ -23,7 +25,7 @@ desde 360 px y admite teclado, foco visible, zoom al 200 % y movimiento reducido
 | Principal | Verde petróleo `#0F766E` |
 | Principal intenso | Verde petróleo oscuro `#115E59` |
 | Principal suave | Menta clara `#DDF5ED` |
-| Barra lateral | Verde petróleo nocturno `#102D2A` |
+| Barra lateral | Superficie del tema activo, con la sección actual destacada en menta |
 | Ingresos | Esmeralda `#168A68` |
 | Gastos | Coral `#C94F5D` |
 | Advertencia | Ámbar `#A26400` |

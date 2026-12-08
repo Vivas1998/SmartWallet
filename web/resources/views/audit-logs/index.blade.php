@@ -8,7 +8,6 @@
         $actionLabels = collect($actions)->mapWithKeys(fn ($action) => [$action => (new \App\Models\AuditLog(['action' => $action]))->actionLabel()]);
     @endphp
     <header class="page-heading"><div class="page-heading__copy"><a class="back-link" href="{{ route('projects.show', $project) }}">← {{ $project->name }}</a><p class="eyebrow">Historial protegido</p><h1 class="page-heading__title">Auditoría</h1><p class="page-heading__intro">Consulta quién cambió cada dato. Este historial no se puede editar ni borrar desde la aplicación.</p></div></header>
-    @include('projects._navigation', ['project' => $project])
 
     <form class="filter-panel" method="get" action="{{ route('audit-logs.index', $project) }}"><div class="filter-panel__grid">
         <div class="field"><label class="field__label" for="audit-member">Persona</label><select class="field__control" id="audit-member" name="member"><option value="">Todas</option>@foreach ($members as $member)<option value="{{ $member->id }}" @selected((string) request('member') === (string) $member->id)>{{ $member->name }}</option>@endforeach</select></div>

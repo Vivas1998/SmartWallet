@@ -60,7 +60,8 @@ final class LoanController extends Controller
     private function form(Project $project, Loan $loan): View
     {
         $accounts = $this->accounts($project);
-        $categories = $project->categories()->where('type', 'expense')->whereNull('archived_at')->orderBy('name')->get();
+        $categories = $project->categories()->where('type', 'expense')->whereNull('archived_at')
+            ->orderBy('position')->orderBy('name')->get();
 
         return view('loans.form', compact('project', 'loan', 'accounts', 'categories'));
     }

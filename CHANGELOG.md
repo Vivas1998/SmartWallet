@@ -3,6 +3,17 @@
 Este documento sigue el formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto utiliza [versionado semántico](https://semver.org/lang/es/).
 
+## [1.4.0] — 2026-12-08
+
+Mejora funcional de navegación y organización de categorías.
+
+- Menú lateral fijo en escritorio y desplegable en móvil. El navegador recuerda los grupos abiertos por usuario y tipo de pantalla. Se mantienen los permisos, el selector de proyectos y los controles de perfil, apariencia y sesión.
+- Los propietarios y administradores pueden reordenar categorías y subcategorías por arrastre o con flechas, plegar las subcategorías y guardar o cancelar varios cambios sin recargar la página.
+- El guardado detecta cambios simultáneos y conserva la propuesta en pantalla si falla. Los selectores respetan el orden del proyecto, incluido el formulario de créditos.
+- Se mantiene el esquema de las 22 migraciones existentes. El DDL sigue siendo compatible.
+
+Comprobado en local con 177 pruebas y 1.776 aserciones. Se revisó la interfaz en Edge con teclado, ratón y entrada táctil simulada.
+
 ## [1.3.8] — 2026-12-07
 
 Ajuste de seguridad. Contenedor de pruebas aislado, límites de recursos y ejecución de Laravel y Vite sin privilegios durante el servicio. Se conserva la configuración del MySQL local. El esquema y sus 22 migraciones siguen vigentes.

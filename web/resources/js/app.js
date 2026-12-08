@@ -1,4 +1,6 @@
 import './loans.js';
+import './navigation.js';
+import './category-order.js';
 
 document.querySelectorAll('[data-project-transfer]').forEach((form) => {
     const frequency = form.elements.frequency;
@@ -49,12 +51,6 @@ document.addEventListener('submit', (event) => {
         event.preventDefault();
     }
 }, true);
-
-document.querySelectorAll('[data-project-switcher]').forEach((switcher) => {
-    switcher.addEventListener('change', () => {
-        if (switcher.value) window.location.assign(switcher.value);
-    });
-});
 
 document.querySelectorAll('[data-project-wizard]').forEach((form) => {
     const panels = [...form.querySelectorAll('[data-wizard-panel]')];

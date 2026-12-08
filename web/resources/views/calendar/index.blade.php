@@ -27,8 +27,6 @@
         @endif
     </header>
 
-    @include('projects._navigation', ['project' => $project])
-
     @if($project->isArchived())
         <div class="alert alert--info" role="note"><p class="alert__title">Proyecto archivado en modo de solo lectura.</p><p>Puedes consultar todo el historial del calendario, pero no modificar sus elementos.</p></div>
     @endif

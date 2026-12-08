@@ -2,15 +2,26 @@
 
 **Nombre:** SmartWallet, definitivo
 **Año objetivo:** 2026; adelantado respecto a la planificación inicial de 2027
-**Versión:** 1.3.8
+**Versión:** 1.4.0
 
 Antes de actualizar un volumen existente, consulta la [configuración privada](SEGURIDAD_LOCAL.md).
-**Estado:** cuatro roles por proyecto integrados y comprobados en desarrollo local
+**Estado:** menú lateral y ordenación de categorías integrados y comprobados en desarrollo local
 **Fecha de cierre de 1.1:** 23 de septiembre de 2026
 **Fecha de cierre de 1.2:** 24 de septiembre de 2026
 **Inicio de la preparación:** 13 de septiembre de 2026
 **Fecha máxima de la versión 1.0:** 31 de diciembre de 2026
 **Presupuesto de desarrollo:** 0 €
+
+## Novedades de 1.4.0
+
+El menú permanece visible en escritorio y se despliega desde la cabecera en
+móvil. En **Organización → Categorías**, los propietarios y administradores
+pueden arrastrar elementos o usar las flechas y pulsar **Guardar orden** una
+sola vez. Consulta el [registro de cambios](CHANGELOG.md#140--2026-12-08).
+
+Al actualizar desde 1.3.8, ajusta `APP_VERSION=1.4.0` en `web/.env` y sigue la
+[guía de actualización](INSTALACION_EN_OTRO_EQUIPO.md). Se mantiene el esquema
+de MySQL y los datos existentes. La actualización no requiere importar el DDL.
 
 ## Criterio de versionado
 

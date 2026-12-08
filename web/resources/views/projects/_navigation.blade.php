@@ -1,106 +1,89 @@
-<div class="project-context">
-    <div class="project-context__identity">
-        <span
-            class="project-context__icon"
-            style="--project-color: {{ $project->color }}"
-            aria-hidden="true"
-        >{{ $project->iconSymbol() }}</span>
-        <div class="project-context__field">
-            <label class="project-context__label" for="project-switcher">Proyecto actual</label>
-            <select class="project-context__select" id="project-switcher" data-project-switcher>
-                @foreach ($projectSwitcherItems as $switcherProject)
-                    <option
-                        value="{{ route('projects.show', $switcherProject) }}"
-                        @selected($switcherProject->is($project))
-                    >{{ $switcherProject->iconSymbol() }} {{ $switcherProject->name }}{{ $switcherProject->isArchived() ? ' (archivado)' : '' }}</option>
-                @endforeach
-            </select>
-        </div>
-    </div>
-    <a class="project-context__all" href="{{ route('dashboard') }}">Ver mis proyectos</a>
-</div>
+<header class="mobile-bar">
+    <button class="sidebar__button" type="button" data-open-navigation aria-controls="navigation-dialog"
+            aria-haspopup="dialog" aria-expanded="false" aria-label="Abrir menú"><x-nav-icon name="menu"/></button>
+    <a class="brand" href="{{ route('dashboard') }}">
+        <img class="brand__mark" src="{{ asset('favicon.svg') }}" width="30" height="30" alt="">
+        <span class="brand__name">{{ config('app.name') }}</span>
+    </a>
+    <button class="sidebar__button" type="button" data-open-navigation="projects" aria-controls="navigation-dialog"
+            aria-haspopup="dialog" aria-expanded="false" aria-label="Cambiar de proyecto"><x-nav-icon name="folder"/></button>
+</header>
+<dialog class="navigation-dialog" id="navigation-dialog" aria-label="Menú de navegación"></dialog>
 
-<nav class="project-nav" aria-label="Secciones del proyecto">
-    <a
-        class="project-nav__link {{ request()->routeIs('projects.show') ? 'project-nav__link--active' : '' }}"
-        href="{{ route('projects.show', $project) }}"
-        @if(request()->routeIs('projects.show')) aria-current="page" @endif
-    >Resumen</a>
-    <a
-        class="project-nav__link {{ request()->routeIs('movements.*', 'project-transfers.*') || request()->routeIs('planned-movements.*') ? 'project-nav__link--active' : '' }}"
-        href="{{ route('movements.index', $project) }}"
-        @if(request()->routeIs('movements.*', 'project-transfers.*') || request()->routeIs('planned-movements.*')) aria-current="page" @endif
-    >Movimientos</a>
-    <a
-        class="project-nav__link {{ request()->routeIs('calendar.*') ? 'project-nav__link--active' : '' }}"
-        href="{{ route('calendar.index', $project) }}"
-        @if(request()->routeIs('calendar.*')) aria-current="page" @endif
-    >Calendario</a>
-    <a
-        class="project-nav__link {{ request()->routeIs('budgets.*') ? 'project-nav__link--active' : '' }}"
-        href="{{ route('budgets.index', $project) }}"
-        @if(request()->routeIs('budgets.*')) aria-current="page" @endif
-    >Presupuesto</a>
-    <a
-        class="project-nav__link {{ request()->routeIs('reports.*') ? 'project-nav__link--active' : '' }}"
-        href="{{ route('reports.monthly', $project) }}"
-        @if(request()->routeIs('reports.*')) aria-current="page" @endif
-    >Informes</a>
-    <a
-        class="project-nav__link {{ request()->routeIs('financial-accounts.*') ? 'project-nav__link--active' : '' }}"
-        href="{{ route('financial-accounts.index', $project) }}"
-        @if(request()->routeIs('financial-accounts.*')) aria-current="page" @endif
-    >Cuentas</a>
-    <a
-        class="project-nav__link {{ request()->routeIs('loans.*') ? 'project-nav__link--active' : '' }}"
-        href="{{ route('loans.index', $project) }}"
-        @if(request()->routeIs('loans.*')) aria-current="page" @endif
-    >Créditos</a>
-    <a
-        class="project-nav__link {{ request()->routeIs('net-worth.*') ? 'project-nav__link--active' : '' }}"
-        href="{{ route('net-worth.show', $project) }}"
-        @if(request()->routeIs('net-worth.*')) aria-current="page" @endif
-    >Patrimonio</a>
-    <a
-        class="project-nav__link {{ request()->routeIs('savings-goals.*') ? 'project-nav__link--active' : '' }}"
-        href="{{ route('savings-goals.index', $project) }}"
-        @if(request()->routeIs('savings-goals.*')) aria-current="page" @endif
-    >Objetivos</a>
-    <a
-        class="project-nav__link {{ request()->routeIs('recurrences.*') ? 'project-nav__link--active' : '' }}"
-        href="{{ route('recurrences.index', $project) }}"
-        @if(request()->routeIs('recurrences.*')) aria-current="page" @endif
-    >Recurrentes</a>
-    <a
-        class="project-nav__link {{ request()->routeIs('categories.*') ? 'project-nav__link--active' : '' }}"
-        href="{{ route('categories.index', $project) }}"
-        @if(request()->routeIs('categories.*')) aria-current="page" @endif
-    >Categorías</a>
-    <a
-        class="project-nav__link {{ request()->routeIs('tags.*') ? 'project-nav__link--active' : '' }}"
-        href="{{ route('tags.index', $project) }}"
-        @if(request()->routeIs('tags.*')) aria-current="page" @endif
-    >Etiquetas</a>
-    <a
-        class="project-nav__link {{ request()->routeIs('custom-fields.*') ? 'project-nav__link--active' : '' }}"
-        href="{{ route('custom-fields.index', $project) }}"
-        @if(request()->routeIs('custom-fields.*')) aria-current="page" @endif
-    >Campos</a>
-    <a
-        class="project-nav__link {{ request()->routeIs('project-members.*') ? 'project-nav__link--active' : '' }}"
-        href="{{ route('project-members.index', $project) }}"
-        @if(request()->routeIs('project-members.*')) aria-current="page" @endif
-    >Miembros</a>
-    @can('viewPrivateDetails', $project)
-    <a
-        class="project-nav__link {{ request()->routeIs('audit-logs.*') || request()->routeIs('movements.trash') ? 'project-nav__link--active' : '' }}"
-        href="{{ route('audit-logs.index', $project) }}"
-        @if(request()->routeIs('audit-logs.*') || request()->routeIs('movements.trash')) aria-current="page" @endif
-    >Historial</a>
-    @endcan
-    <a
-        class="project-nav__link {{ request()->routeIs('projects.settings') || request()->routeIs('projects.update') || request()->routeIs('projects.archive') || request()->routeIs('projects.restore') ? 'project-nav__link--active' : '' }}"
-        href="{{ route('projects.settings', $project) }}"
-        @if(request()->routeIs('projects.settings') || request()->routeIs('projects.update') || request()->routeIs('projects.archive') || request()->routeIs('projects.restore')) aria-current="page" @endif
-    >Configuración</a>
-</nav>
+<aside class="sidebar" aria-label="Navegación principal" data-navigation="{{ auth()->id() }}">
+    <div class="sidebar__header">
+        <a class="brand" href="{{ route('dashboard') }}" aria-label="{{ config('app.name') }}, mis proyectos">
+            <img class="brand__mark" src="{{ asset('favicon.svg') }}" width="34" height="34" alt="">
+            <span class="brand__name">{{ config('app.name') }}</span>
+        </a>
+        <button class="sidebar__button sidebar__close" type="button" data-close-navigation aria-label="Cerrar menú">
+            <x-nav-icon name="close"/>
+        </button>
+    </div>
+
+    <details class="sidebar__picker" data-project-switcher data-popover>
+        <summary class="sidebar__selection">
+            @if ($activeProject)
+                <span class="sidebar__badge" style="--project-color: {{ $activeProject->color }}" aria-hidden="true">{{ $activeProject->iconSymbol() }}</span>
+            @else
+                <x-nav-icon name="folder"/>
+            @endif
+            <span class="sidebar__identity">
+                <small>{{ $activeProject ? 'Proyecto actual' : 'Proyectos' }}</small>
+                <strong>{{ $activeProject?->name ?? 'Elegir proyecto' }}</strong>
+                @if ($activeProject?->isArchived())<small>Archivado</small>@endif
+            </span>
+            <x-nav-icon name="switch"/>
+        </summary>
+        <div class="sidebar__panel">
+            @foreach ($projectSwitcherItems as $item)
+                <a class="sidebar__link" href="{{ route('projects.show', $item) }}">
+                    <span class="sidebar__badge" style="--project-color: {{ $item->color }}" aria-hidden="true">{{ $item->iconSymbol() }}</span>
+                    <span>{{ $item->name }}{{ $item->isArchived() ? ' (archivado)' : '' }}</span>
+                    @if ($item->is($activeProject))<x-nav-icon name="check"/><span class="sr-only">Proyecto actual</span>@endif
+                </a>
+            @endforeach
+            <a class="sidebar__link sidebar__all" href="{{ route('dashboard') }}">Ver mis proyectos</a>
+        </div>
+    </details>
+
+    <nav class="sidebar__nav" aria-label="{{ $activeProject ? 'Secciones del proyecto' : 'Proyectos' }}">
+        @if ($activeProject)
+            @include('projects._navigation-sections')
+        @else
+            <a class="sidebar__link" href="{{ route('dashboard') }}" @if(request()->routeIs('dashboard')) aria-current="page" @endif>
+                <x-nav-icon name="folder"/> Mis proyectos
+            </a>
+            <a class="sidebar__link" href="{{ route('projects.create') }}" @if(request()->routeIs('projects.create')) aria-current="page" @endif>
+                <x-nav-icon name="plus"/> Crear proyecto
+            </a>
+        @endif
+    </nav>
+
+    <div class="sidebar__footer">
+        <a class="sidebar__profile" href="{{ route('profile.show') }}" @if(request()->routeIs('profile.*')) aria-current="page" @endif>
+            <span class="sidebar__avatar" aria-hidden="true">{{ auth()->user()->initials() }}</span>
+            <span class="sidebar__identity"><strong>{{ auth()->user()->name }}</strong><small>Mi perfil</small></span>
+        </a>
+        <details class="sidebar__account" data-popover>
+            <summary class="sidebar__button" aria-label="Apariencia y sesión" title="Apariencia y sesión"><x-nav-icon name="down"/></summary>
+            <div class="sidebar__panel">
+                <form class="theme-switcher" action="{{ route('profile.theme.update') }}" method="post" data-theme-form>
+                    @csrf
+                    @method('patch')
+                    <label for="header-theme-preference">Apariencia</label>
+                    <select class="theme-switcher__select" id="header-theme-preference" name="theme_preference" data-theme-select>
+                        @foreach (\App\Enums\ThemePreference::cases() as $theme)
+                            <option value="{{ $theme->value }}" @selected(auth()->user()->theme_preference === $theme)>{{ $theme->label() }}</option>
+                        @endforeach
+                    </select>
+                    <button class="button button--secondary button--small theme-switcher__submit" type="submit">Aplicar</button>
+                </form>
+                <form action="{{ route('logout') }}" method="post">
+                    @csrf
+                    <button class="button button--quiet" type="submit">Cerrar sesión</button>
+                </form>
+            </div>
+        </details>
+    </div>
+</aside>

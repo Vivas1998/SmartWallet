@@ -12,8 +12,6 @@
         <div class="page-heading__copy"><a class="back-link" href="{{ route('budgets.index', ['project' => $project, 'month' => $month->format('Y-m')]) }}">← Presupuesto</a><p class="eyebrow">Resumen recalculado</p><h1 class="page-heading__title">Cierre mensual</h1><p class="page-heading__intro">Comprueba qué ocurrió en el mes y decide si quieres trasladar parte del sobrante a ahorro o inversión.</p></div>
     </header>
 
-    @include('projects._navigation', ['project' => $project])
-
     <nav class="month-switcher" aria-label="Cambiar mes del cierre">
         <a class="button button--secondary button--small" href="{{ route('budgets.closure', ['project' => $project, 'month' => $month->subMonth()->format('Y-m')]) }}">← Anterior</a>
         <div class="month-switcher__current"><span class="eyebrow">Mes consultado</span><strong>{{ $monthLabel }}</strong></div>

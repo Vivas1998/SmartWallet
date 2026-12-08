@@ -12,7 +12,6 @@
         $incomePoints = $report['months']->values()->map(fn ($item, $index) => (30 + ($index * (600 / 11))).','.round(190 - (($item['income_cents'] / $chartMax) * 150), 2))->implode(' ');
     @endphp
     <header class="page-heading"><div class="page-heading__copy"><a class="back-link" href="{{ route('projects.show', $project) }}">← {{ $project->name }}</a><p class="eyebrow">Análisis financiero</p><h1 class="page-heading__title">Informes</h1><p class="page-heading__intro">Revisa el año natural sin borrar ni reiniciar el historial al cambiar de ejercicio.</p></div></header>
-    @include('projects._navigation', ['project' => $project])
     @include('reports._tabs')
 
     <nav class="month-switcher report-period-switcher" aria-label="Cambiar año del informe"><a class="button button--secondary button--small" href="{{ route('reports.annual', ['project' => $project, 'year' => $year - 1, ...$sharedFilters]) }}">← {{ $year - 1 }}</a><div class="month-switcher__current"><span class="eyebrow">Año natural</span><strong>{{ $year }}</strong></div><a class="button button--secondary button--small" href="{{ route('reports.annual', ['project' => $project, 'year' => $year + 1, ...$sharedFilters]) }}">{{ $year + 1 }} →</a></nav>

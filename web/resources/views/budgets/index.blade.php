@@ -20,8 +20,6 @@
         </div>
     </header>
 
-    @include('projects._navigation', ['project' => $project])
-
     <nav class="month-switcher" aria-label="Cambiar mes">
         <a class="button button--secondary button--small" href="{{ route('budgets.index', ['project' => $project, 'month' => $month->subMonth()->format('Y-m')]) }}">← Anterior</a>
         <div class="month-switcher__current">

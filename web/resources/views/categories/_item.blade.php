@@ -1,8 +1,18 @@
 @php($isUnavailable = $category->isArchived() || ($ancestorArchived ?? false))
 
-<article class="category-item {{ $isUnavailable ? 'category-item--archived' : '' }}">
+<article class="category-item {{ $isUnavailable ? 'category-item--archived' : '' }}"
+    @if ($canManage && ! $isUnavailable) data-order-id="{{ $category->id }}" data-order-group="{{ $category->orderGroup() }}" @endif>
     <div class="category-item__row">
         <div class="category-item__identity">
+            @if ($canManage && ! $isUnavailable)
+                <span class="category-order__handle" data-order-handle aria-hidden="true" title="Arrastrar para cambiar de posición" hidden>
+                    <svg width="20" height="24" viewBox="0 0 20 24" fill="currentColor">
+                        <circle cx="7" cy="5" r="1.8"/><circle cx="13" cy="5" r="1.8"/>
+                        <circle cx="7" cy="12" r="1.8"/><circle cx="13" cy="12" r="1.8"/>
+                        <circle cx="7" cy="19" r="1.8"/><circle cx="13" cy="19" r="1.8"/>
+                    </svg>
+                </span>
+            @endif
             <span
                 class="category-item__icon"
                 style="--category-color: {{ $category->color }}"
@@ -32,16 +42,16 @@
         @if ($canManage && ! ($ancestorArchived ?? false))
             <div class="category-item__actions">
                 @if (! $category->isArchived())
-                    <div class="order-actions" aria-label="Cambiar posición de {{ $category->name }}">
+                    <div class="order-actions" role="group" aria-label="Cambiar posición de {{ $category->name }}">
                         <form action="{{ route('categories.move', [$project, $category]) }}" method="post">
                             @csrf
                             <input name="direction" type="hidden" value="up">
-                            <button class="button button--icon" type="submit" title="Subir">↑</button>
+                            <button class="button button--icon" type="submit" title="Subir" aria-label="Subir {{ $category->name }}" data-order-step="-1">↑</button>
                         </form>
                         <form action="{{ route('categories.move', [$project, $category]) }}" method="post">
                             @csrf
                             <input name="direction" type="hidden" value="down">
-                            <button class="button button--icon" type="submit" title="Bajar">↓</button>
+                            <button class="button button--icon" type="submit" title="Bajar" aria-label="Bajar {{ $category->name }}" data-order-step="1">↓</button>
                         </form>
                     </div>
 
@@ -68,7 +78,7 @@
         @endif
     </div>
 
-    @if ($category->children->isNotEmpty())
+    @if ($category->isMain() && $category->children->isNotEmpty())
         <div class="category-item__children">
             @foreach ($category->children as $child)
                 @include('categories._item', [

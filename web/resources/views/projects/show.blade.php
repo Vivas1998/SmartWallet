@@ -33,8 +33,6 @@
         </div>
     </header>
 
-    @include('projects._navigation', ['project' => $project])
-
     @foreach($loansNeedingAttention as $loan)
         <p class="alert alert--warning" role="status">
             <a class="text-link" href="{{ route('loans.show', [$project, $loan]) }}">{{ $loan->name }}</a>

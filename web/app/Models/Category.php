@@ -48,8 +48,15 @@ class Category extends Model
     public function children(): HasMany
     {
         return $this->hasMany(self::class, 'parent_id')
+            ->orderByRaw('archived_at is not null')
             ->orderBy('position')
-            ->orderBy('name');
+            ->orderBy('name')
+            ->orderBy('id');
+    }
+
+    public function orderGroup(): string
+    {
+        return $this->type->value.'-'.($this->parent_id ?? 0);
     }
 
     public function movements(): HasMany

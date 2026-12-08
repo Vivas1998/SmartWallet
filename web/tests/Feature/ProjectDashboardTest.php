@@ -15,6 +15,7 @@ use App\Models\Project;
 use App\Models\ProjectMember;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Dom\HTMLDocument;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -150,6 +151,62 @@ class ProjectDashboardTest extends TestCase
 
         $this->assertSame(4, $singleProjectQueries);
         $this->assertSame($singleProjectQueries, $multipleProjectQueries);
+    }
+
+    public function test_sidebar_marks_one_section_even_on_nested_pages_and_in_the_trash(): void
+    {
+        $owner = User::factory()->create();
+        $project = $this->projectWithOwner($owner, 'Casa');
+        $this->actingAs($owner);
+
+        foreach ([
+            'movements.create' => 'movements.index',
+            'movements.trash' => 'movements.trash',
+            'reports.annual' => 'reports.monthly',
+            'categories.index' => 'categories.index',
+        ] as $page => $section) {
+            $html = $this->get(route($page, $project))->assertOk()->getContent();
+            $document = HTMLDocument::createFromString($html, LIBXML_NOERROR);
+            $selected = $document->querySelectorAll('.sidebar a[aria-current="page"]');
+            $this->assertCount(1, $selected, $page);
+            $this->assertSame(route($section, $project), $selected->item(0)->getAttribute('href'));
+        }
+    }
+
+    public function test_reader_sidebar_excludes_private_sections(): void
+    {
+        $owner = User::factory()->create();
+        $reader = User::factory()->create();
+        $project = $this->projectWithOwner($owner, 'Casa');
+        ProjectMember::create([
+            'project_id' => $project->id,
+            'user_id' => $reader->id,
+            'role' => ProjectRole::Reader,
+            'added_by_user_id' => $owner->id,
+            'joined_at' => now(),
+        ]);
+
+        $this->actingAs($reader)->get(route('projects.settings', $project))
+            ->assertOk()
+            ->assertSee(route('reports.monthly', $project), false)
+            ->assertDontSee(route('movements.trash', $project), false)
+            ->assertDontSee(route('audit-logs.index', $project), false);
+    }
+
+    public function test_global_pages_offer_project_switching_without_selecting_a_project(): void
+    {
+        $owner = User::factory()->create();
+        $project = $this->projectWithOwner($owner, 'Casa');
+
+        foreach (['dashboard', 'profile.show', 'projects.create'] as $page) {
+            $this->actingAs($owner)->get(route($page))
+                ->assertOk()
+                ->assertSee('Elegir proyecto')
+                ->assertSee(route('projects.show', $project), false)
+                ->assertSee('Abrir menú')
+                ->assertSee('Cerrar sesión')
+                ->assertDontSee('Secciones del proyecto');
+        }
     }
 
     public function test_project_switcher_lists_only_active_memberships_and_marks_archived_projects(): void

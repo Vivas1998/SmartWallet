@@ -18,8 +18,12 @@
 - [1.3.6](CHANGELOG.md#136--2026-12-07) actualiza dependencias y limita los archivos accesibles por Vite.
 - [1.3.7](CHANGELOG.md#137--2026-12-07) reduce el historial al vencer la papelera y protege las exportaciones, confirmaciones y tareas con atrasos.
 - [1.3.8](CHANGELOG.md#138--2026-12-07) separa la red y las dependencias de pruebas y reduce privilegios de los procesos locales.
+- [1.4.0](CHANGELOG.md#140--2026-12-08) incorpora el [menú lateral](FUTURAS_VERSIONES.md#menú-del-proyecto) fijo en escritorio y desplegable en móvil, con selector de proyecto, sección activa y grupos plegables.
+- Desde `1.4.0`, los propietarios y administradores pueden [ordenar categorías y subcategorías](FUTURAS_VERSIONES.md#orden-de-las-categorías) mediante arrastre o flechas, cancelar y guardar varios cambios sin recargar. El servidor detecta conflictos entre editores.
 
 ## Pendientes
+
+### Comprobaciones del despliegue
 
 - [Comprobar los datos al restaurar la VM](../../infraestructura/2026-servidor-pruebas/tutoriales/proxmox/01-SMARTWALLET.md#7-guardar-un-respaldo).
 - Probar la [guía de actualización en Proxmox](../../infraestructura/2026-servidor-pruebas/tutoriales/proxmox/ACTUALIZAR-SMARTWALLET.md) con la siguiente entrega.
@@ -46,7 +50,6 @@ puerto distinto del habitual. Consulta la [guía de actualización](SEGURIDAD_LO
 
 - **[Gestor de inversiones](FUTURAS_VERSIONES.md#gestor-de-inversiones).** Incorporar el seguimiento de la cartera por proyecto, su valoración y sus rendimientos. Quedan por decidir el alcance y la versión.
 - Verificar el correo al registrarse y al cambiarlo. Por ahora se permite el registro abierto. HTTPS se abordará con el despliegue seguro.
-- **Replantear el menú del proyecto.** Valorar cómo organizar el acceso a Resumen, Cuentas, Movimientos, Presupuestos y las demás secciones en móvil y escritorio. Propuesta pendiente de diseño y sin versión asignada.
 - `2.0.0` está planificada para el despliegue seguro, con HTTPS, gestión de secretos, copias, monitorización y doble factor antes del acceso por Internet.
 - Entre las demás candidatas figuran importar CSV, avisar de vencimientos, dividir gastos, gestionar adelantos y reembolsos, sincronizar con el banco y reconocer recibos. La lista completa se conserva en [Mejoras y futuras versiones](FUTURAS_VERSIONES.md#mejoras-candidatas-sin-versión-asignada).
 

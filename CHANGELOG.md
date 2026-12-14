@@ -3,6 +3,20 @@
 Este documento sigue el formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto utiliza [versionado semántico](https://semver.org/lang/es/).
 
+## [1.4.1] — 2026-12-14
+
+Ajuste de interfaz en desarrollo local.
+
+- SweetAlert2 se instala con npm y se sirve desde Vite. Los diálogos muestran la acción, el elemento afectado y sus consecuencias en el tema activo.
+- El foco inicial está en **Cancelar**. Se puede cerrar con Escape o pulsando fuera del diálogo. Se conserva la acción elegida en los formularios con varios botones.
+- Las confirmaciones de éxito aparecen durante cuatro segundos sin mostrar importes. El temporizador se pausa al situar el puntero o el foco en el aviso.
+- Se conservan en la página los errores, las instrucciones de recuperación y los avisos financieros que requieren revisión. Se mantiene la protección al salir con un orden de categorías sin guardar.
+- El DDL sigue siendo compatible con las 22 migraciones existentes.
+
+Comprobado en Docker con 178 pruebas y 1.804 aserciones. Se revisó la
+[interfaz en Edge](FUTURAS_VERSIONES.md#comprobaciones-en-desarrollo)
+con Vite y con los recursos de producción servidos localmente.
+
 ## [1.4.0] — 2026-12-08
 
 Mejora funcional de navegación y organización de categorías.

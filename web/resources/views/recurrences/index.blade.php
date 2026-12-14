@@ -38,7 +38,12 @@
                         <div class="recurrence-card__actions">
                             <a class="button button--secondary button--small" href="{{ route('recurrences.edit', [$project, $recurrence]) }}">Editar futuro</a>
                             @if($recurrence->next_occurrence_on)
-                                <form action="{{ route('recurrences.skip', [$project, $recurrence]) }}" method="post" data-confirm="¿Omitir solo la aparición del {{ $recurrence->next_occurrence_on->format('d/m/Y') }}?">@csrf<button class="button button--quiet button--small" type="submit">Omitir próxima</button></form>
+                                <form action="{{ route('recurrences.skip', [$project, $recurrence]) }}" method="post"
+                                    data-confirm="¿Omitir la próxima aparición de «{{ $recurrence->concept }}»?"
+                                    data-confirm-message="Se omitirá únicamente la fecha del {{ $recurrence->next_occurrence_on->format('d/m/Y') }}. Las demás fechas de la serie se conservarán."
+                                    data-confirm-label="Omitir aparición">
+                                    @csrf<button class="button button--quiet button--small" type="submit">Omitir próxima</button>
+                                </form>
                                 @if($recurrence->paused_at)
                                     <form action="{{ route('recurrences.resume', [$project, $recurrence]) }}" method="post">@csrf<button class="button button--secondary button--small" type="submit">Reanudar</button></form>
                                 @else

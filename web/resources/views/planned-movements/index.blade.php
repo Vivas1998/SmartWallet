@@ -52,7 +52,13 @@
                                     @if($canManage && $plan->status === \App\Enums\PlannedMovementStatus::Pending)
                                         <a class="text-link" href="{{ route('planned-movements.complete', [$project, $plan]) }}">Registrar como realizado</a>
                                         <a class="text-link" href="{{ route('planned-movements.edit', [$project, $plan]) }}">Editar</a>
-                                        <form action="{{ route('planned-movements.cancel', [$project, $plan]) }}" method="post" data-confirm="¿Cancelar esta planificación? Permanecerá visible en el historial.">@csrf<button class="link-button link-button--danger" type="submit">Cancelar</button></form>
+                                        <form action="{{ route('planned-movements.cancel', [$project, $plan]) }}" method="post"
+                                            data-confirm="¿Cancelar «{{ $plan->concept }}»?"
+                                            data-confirm-message="La planificación del {{ $plan->due_on->format('d/m/Y') }} quedará cancelada. Se conservará en el historial del calendario."
+                                            data-confirm-label="Cancelar planificación"
+                                            data-confirm-tone="danger">
+                                            @csrf<button class="link-button link-button--danger" type="submit">Cancelar</button>
+                                        </form>
                                     @elseif($canManage && $plan->movement)
                                         <a class="text-link" href="{{ route('movements.edit', [$project, $plan->movement]) }}">Editar movimiento real</a>
                                     @else

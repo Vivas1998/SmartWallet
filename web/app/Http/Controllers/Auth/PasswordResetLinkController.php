@@ -38,6 +38,6 @@ class PasswordResetLinkController extends Controller
         return back()->with(
             'status',
             'Si existe una cuenta con ese correo, recibirás un enlace para cambiar la contraseña.'
-        );
+        )->with('status_persistent', true);
     }
 }

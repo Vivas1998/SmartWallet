@@ -20,6 +20,7 @@
 - [1.3.8](CHANGELOG.md#138--2026-12-07) separa la red y las dependencias de pruebas y reduce privilegios de los procesos locales.
 - [1.4.0](CHANGELOG.md#140--2026-12-08) incorpora el [menú lateral](FUTURAS_VERSIONES.md#menú-del-proyecto) fijo en escritorio y desplegable en móvil, con selector de proyecto, sección activa y grupos plegables.
 - Desde `1.4.0`, los propietarios y administradores pueden [ordenar categorías y subcategorías](FUTURAS_VERSIONES.md#orden-de-las-categorías) mediante arrastre o flechas, cancelar y guardar varios cambios sin recargar. El servidor detecta conflictos entre editores.
+- [1.4.1](CHANGELOG.md#141--2026-12-14) integra en desarrollo local las [confirmaciones y avisos de SweetAlert2](FUTURAS_VERSIONES.md#alertas-y-confirmaciones-con-sweetalert2). El diálogo identifica la acción, explica sus consecuencias y enfoca **Cancelar**. Los avisos de éxito duran cuatro segundos y omiten importes. Se mantienen los errores y avisos que requieren revisión.
 
 ## Pendientes
 

@@ -74,7 +74,9 @@ class RecurrenceController extends Controller
         $result = $generate->handle();
         $suffix = $result['generated'] > 0 ? ' Se han registrado las primeras apariciones pendientes. Si quedan más, se procesarán automáticamente.' : '';
 
-        return redirect()->route('recurrences.index', $project)->with('status', 'Movimiento recurrente creado.'.$suffix);
+        return redirect()->route('recurrences.index', $project)
+            ->with('status', 'Movimiento recurrente creado.'.$suffix)
+            ->with('status_persistent', $suffix !== '');
     }
 
     public function edit(Project $project, RecurrenceTemplate $recurrence): View
@@ -158,10 +160,12 @@ class RecurrenceController extends Controller
         $detail = $omitted > 0 ? ' Se han omitido '.$omitted.' fecha(s) que transcurrieron durante la pausa.' : '';
 
         if ($recurrence->fresh()->paused_at !== null) {
-            return back()->with('status', 'Se han omitido 100 fechas de la pausa. Pulsa Reanudar de nuevo para continuar.');
+            return back()->with('status', 'Se han omitido 100 fechas de la pausa. Pulsa Reanudar de nuevo para continuar.')
+                ->with('status_persistent', true);
         }
 
-        return back()->with('status', 'Serie reanudada.'.$detail);
+        return back()->with('status', 'Serie reanudada.'.$detail)
+            ->with('status_persistent', $omitted > 0);
     }
 
     public function skip(Request $request, Project $project, RecurrenceTemplate $recurrence, RecordProjectAudit $audit, RecurrenceSchedule $schedule): RedirectResponse

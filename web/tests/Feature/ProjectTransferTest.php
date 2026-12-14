@@ -120,10 +120,15 @@ class ProjectTransferTest extends TestCase
         $this->assertSame(124985, $this->bank->currentBalanceCents());
         $this->assertSame(75015, $this->joint->currentBalanceCents());
         $this->assertSame(2, Movement::where('concept', 'Corregido')->count());
-        $this->patch($url, ['action' => 'trashed'])->assertSessionHasNoErrors();
+        $this->get(route('project-transfers.index', $this->home))->assertOk()
+            ->assertSee('data-confirm="¿Retirar «Corregido» de ambos proyectos?"', false)
+            ->assertSee('value="trashed" formnovalidate', false);
+        $this->patch($url, ['action' => 'trashed'])->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'Los dos movimientos se han enviado a la papelera durante 30 días.');
         $this->assertDatabaseCount('account_entries', 0);
         $this->get(route('movements.trash', $this->personal))->assertOk()->assertSee('Restaurar en ambos proyectos');
-        $this->patch($url, ['action' => 'restored'])->assertSessionHasNoErrors();
+        $this->patch($url, ['action' => 'restored'])->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'Transferencia restaurada en ambos proyectos.');
         $this->assertDatabaseCount('account_entries', 2);
         $this->patch($url, ['action' => 'trashed'])->assertSessionHasNoErrors();
         $this->travel(31)->days();
@@ -141,7 +146,10 @@ class ProjectTransferTest extends TestCase
 
     public function test_month_end_recovery_calendar_and_final_date_are_consistent(): void
     {
-        $this->send(['frequency' => 'monthly', 'ends_on' => '2026-03-31'])->assertSessionHasNoErrors();
+        $this->send(['frequency' => 'monthly', 'ends_on' => '2026-03-31'])->assertSessionHasNoErrors()
+            ->assertSessionHas('status_persistent', true);
+        $this->get(route('project-transfers.index', $this->personal))->assertOk()
+            ->assertSee('Serie creada.')->assertDontSee('data-success-notice', false);
         $series = ProjectTransferSeries::sole();
         $url = route('project-transfers.series', [$this->personal, $series]);
         $this->patch($url, ['action' => 'update', 'amount' => '810', 'concept' => 'Nueva cuota'])->assertSessionHasNoErrors();

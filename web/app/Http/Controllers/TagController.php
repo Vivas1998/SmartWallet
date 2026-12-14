@@ -119,7 +119,7 @@ class TagController extends Controller
             $audit->handle($project, $request->user(), 'tag', $tag->id, 'merged', $before, $tag->fresh()->auditSnapshot());
         });
 
-        return back()->with('status', 'Etiqueta fusionada con «'.$target->name.'» sin duplicar relaciones.');
+        return back()->with('status', 'Etiquetas fusionadas correctamente.');
     }
 
     private function validatedName(Request $request, Project $project, ?Tag $current = null): string

@@ -1,8 +1,10 @@
+@import 'sweetalert2/dist/sweetalert2.css';
 @import './loans.css';
 @import './net-worth.css';
 @import './project-transfers.css';
 @import './navigation.css';
 @import './category-order.css';
+@import './alerts.css';
 
 :root {
     --color-background: light-dark(#f3f8f6, #0d1815);

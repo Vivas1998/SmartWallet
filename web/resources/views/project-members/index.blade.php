@@ -112,7 +112,11 @@
                         @if ($canChange || $canLeave)
                             <div class="member-card__actions">
                                 @if ($canChange)
-                                    <form class="member-card__role-form" action="{{ route('project-members.update', [$project, $membership]) }}" method="post" data-confirm="¿Aplicar este cambio de permisos inmediatamente?">
+                                    <form class="member-card__role-form" action="{{ route('project-members.update', [$project, $membership]) }}" method="post"
+                                        data-confirm="¿Cambiar el rol de «{{ $membership->user->name }}»?"
+                                        data-confirm-message="El rol «:selection» se aplicará de inmediato en este proyecto."
+                                        data-confirm-label="Cambiar rol"
+                                        data-confirm-choice="role">
                                         @csrf
                                         @method('patch')
                                         <label class="sr-only" for="role-{{ $membership->id }}">Rol de {{ $membership->user->name }}</label>
@@ -125,7 +129,10 @@
                                     </form>
                                 @endif
                                 <form action="{{ route('project-members.destroy', [$project, $membership]) }}" method="post"
-                                      data-confirm="{{ $canLeave ? '¿Salir del proyecto? Perderás el acceso hasta que vuelvan a añadirte.' : '¿Retirar el acceso inmediatamente? Se conservará el historial.' }}">
+                                      data-confirm="{{ $canLeave ? '¿Salir de «'.$project->name.'»?' : '¿Retirar el acceso de «'.$membership->user->name.'»?' }}"
+                                      data-confirm-message="{{ $canLeave ? 'Perderás el acceso hasta que vuelvan a añadirte.' : 'Esta persona perderá el acceso al proyecto de inmediato.' }} Se conservará el historial."
+                                      data-confirm-label="{{ $canLeave ? 'Salir del proyecto' : 'Retirar acceso' }}"
+                                      data-confirm-tone="danger">
                                     @csrf
                                     @method('delete')
                                     <button class="button button--danger button--small" type="submit">

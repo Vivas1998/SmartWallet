@@ -1,3 +1,5 @@
+import { notifySuccess } from './alerts.js';
+
 const catalog = document.querySelector('[data-category-order]');
 if (catalog) setupOrdering(catalog);
 
@@ -143,7 +145,8 @@ function setupOrdering(root) {
             original = order;
             syncParentOptions();
             saving = false;
-            refresh('Orden guardado.');
+            refresh();
+            notifySuccess('Orden de categorías guardado.');
         } catch (error) {
             saving = false;
             refresh(error instanceof TypeError || !error.message

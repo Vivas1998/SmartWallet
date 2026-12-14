@@ -129,6 +129,28 @@ class CategoryManagementTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_archive_confirmation_names_the_category_and_counts_only_active_children(): void
+    {
+        [$project, $owner] = $this->projectWithOwner();
+        $main = $this->category($project, $owner, 'Casa "A" & <viajes>');
+        $first = $this->category($project, $owner, 'Gas', parentId: $main->id);
+        $second = $this->category($project, $owner, 'Agua', parentId: $main->id);
+        $url = route('categories.index', $project);
+
+        $this->actingAs($owner)->get($url)->assertOk()
+            ->assertSee('data-confirm="¿Archivar «Casa &quot;A&quot; &amp; &lt;viajes&gt;»?"', false)
+            ->assertSee('ni sus 2 subcategorías activas')
+            ->assertSee('data-confirm-label="Archivar subcategoría"', false);
+
+        $this->post(route('categories.archive', [$project, $first]))->assertRedirect();
+        $this->get($url)->assertOk()->assertSee('ni su subcategoría activa')
+            ->assertSee('data-success-notice', false)->assertSee('Categoría archivada.')
+            ->assertDontSee('¿Archivar «Gas»?');
+        $this->post(route('categories.archive', [$project, $second]))->assertRedirect();
+        $this->get($url)->assertOk()->assertSee('No podrás elegir esta categoría en movimientos nuevos.');
+        $this->get($url)->assertDontSee('data-success-notice', false);
+    }
+
     public function test_an_owner_can_edit_archive_restore_and_reorder_categories(): void
     {
         [$project, $owner] = $this->projectWithOwner();
@@ -292,7 +314,7 @@ class CategoryManagementTest extends TestCase
             if ($role !== null) {
                 $this->addMembership($project, $user, $owner, $role);
                 $this->actingAs($user)->get(route('categories.index', $project))
-                    ->assertOk()->assertDontSee('data-order-save', false);
+                    ->assertOk()->assertDontSee('data-order-save', false)->assertDontSee('data-confirm=', false);
             }
             $this->actingAs($user)->putJson(route('categories.reorder', $project))->assertForbidden();
         }

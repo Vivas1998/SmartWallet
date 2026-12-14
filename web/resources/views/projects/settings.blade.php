@@ -128,7 +128,11 @@
                     <p>Archivado el {{ $project->archived_at->timezone('Europe/Madrid')->format('d/m/Y \a \l\a\s H:i') }}@if($project->archivedBy) por {{ $project->archivedBy->name }}@endif. No se ha eliminado ningún dato.</p>
                     <p class="settings-card__note">Al reactivarlo volverán las acciones de edición. Las apariciones recurrentes vencidas durante el archivado se generarán en la siguiente comprobación y se mostrarán en un aviso.</p>
                     @if ($canRestore)
-                        <form action="{{ route('projects.restore', $project) }}" method="post" data-confirm="¿Reactivar este proyecto? Volverá a admitir movimientos y cambios.">
+                        <form action="{{ route('projects.restore', $project) }}" method="post"
+                            data-confirm="¿Reactivar «{{ $project->name }}»?"
+                            data-confirm-message="El proyecto volverá a admitir cambios. Las recurrencias vencidas durante el archivado se procesarán en la próxima comprobación."
+                            data-confirm-label="Reactivar proyecto"
+                            data-confirm-tone="info">
                             @csrf
                             <button class="button button--primary" type="submit">Reactivar proyecto</button>
                         </form>
@@ -137,7 +141,10 @@
                     <p>Archivar conserva movimientos, cuentas, presupuestos e informes, pero bloquea cualquier cambio para todos sus miembros.</p>
                     <p class="settings-card__note">La generación de movimientos recurrentes quedará suspendida mientras esté archivado. SmartWallet no permite eliminar proyectos definitivamente en la versión actual.</p>
                     @if ($canArchive)
-                        <form action="{{ route('projects.archive', $project) }}" method="post" data-confirm="¿Archivar este proyecto? Quedará en modo de solo lectura para todos los miembros.">
+                        <form action="{{ route('projects.archive', $project) }}" method="post"
+                            data-confirm="¿Archivar «{{ $project->name }}»?"
+                            data-confirm-message="Todos los miembros podrán consultar los datos, pero el proyecto quedará en modo de solo lectura y se suspenderán las recurrencias hasta que lo reactives."
+                            data-confirm-label="Archivar proyecto">
                             @csrf
                             <button class="button button--danger-quiet" type="submit">Archivar proyecto</button>
                         </form>

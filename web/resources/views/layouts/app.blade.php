@@ -14,9 +14,7 @@
             @include('projects._navigation', ['activeProject' => request()->route('project')])
 
             <main class="app-shell__main" id="main-content" tabindex="-1">
-                @if (session('status'))
-                    <div class="alert alert--success" role="status">{{ session('status') }}</div>
-                @endif
+                @include('layouts._status')
 
                 @if ($errors->any())
                     <div class="alert alert--error" role="alert">

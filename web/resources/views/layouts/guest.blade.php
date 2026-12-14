@@ -19,9 +19,7 @@
             </header>
 
             <main class="auth-shell__main" id="main-content" tabindex="-1">
-                @if (session('status'))
-                    <div class="alert alert--success" role="status">{{ session('status') }}</div>
-                @endif
+                @include('layouts._status')
 
                 @yield('content')
             </main>

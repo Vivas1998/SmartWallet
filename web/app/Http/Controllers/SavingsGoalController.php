@@ -108,7 +108,8 @@ class SavingsGoalController extends Controller
 
         $detail = $pausedSeries > 0 ? ' También se han pausado '.$pausedSeries.' serie(s) vinculada(s).' : '';
 
-        return back()->with('status', 'Objetivo archivado. Su progreso y sus movimientos se conservan.'.$detail);
+        return back()->with('status', 'Objetivo archivado. Su progreso y sus movimientos se conservan.'.$detail)
+            ->with('status_persistent', $pausedSeries > 0);
     }
 
     public function contribute(Request $request, Project $project, SavingsGoal $goal, CustomFieldValues $customFields): View

@@ -67,7 +67,8 @@ final class ProjectTransferController extends Controller
         $month = $repeat ? $today : CarbonImmutable::parse($data['start_on'], 'Europe/Madrid');
 
         return redirect()->route('project-transfers.index', ['project' => $project, 'from' => $month->startOfMonth()->toDateString(), 'to' => $month->endOfMonth()->toDateString()])
-            ->with('status', $repeat ? "Serie creada. Se han registrado {$count} transferencias en ambos proyectos. Si quedan fechas vencidas, se procesarán automáticamente." : 'Transferencia registrada en los dos proyectos.');
+            ->with('status', $repeat ? "Serie creada. Se han registrado {$count} transferencias en ambos proyectos. Si quedan fechas vencidas, se procesarán automáticamente." : 'Transferencia registrada en los dos proyectos.')
+            ->with('status_persistent', $repeat);
     }
 
     public function change(Request $request, Project $project, Movement $movement, ProjectTransfers $ledger): RedirectResponse
@@ -77,7 +78,11 @@ final class ProjectTransferController extends Controller
         $action = $request->validate(['action' => 'required|in:updated,trashed,restored'])['action'];
         $ledger->change($movement, $request->user(), $action, $action === 'updated' ? $this->details($request) : []);
 
-        return back()->with('status', 'Transferencia actualizada en ambos proyectos.');
+        return back()->with('status', match ($action) {
+            'trashed' => 'Los dos movimientos se han enviado a la papelera durante 30 días.',
+            'restored' => 'Transferencia restaurada en ambos proyectos.',
+            default => 'Transferencia actualizada en ambos proyectos.',
+        });
     }
 
     public function series(Request $request, Project $project, int $series, ScheduleProjectTransfers $schedule): RedirectResponse

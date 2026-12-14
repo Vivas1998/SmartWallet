@@ -113,6 +113,59 @@ el guardado único, la persistencia en los selectores, un fallo de red y la edic
 simultánea en dos pestañas. Las [pruebas de Laravel](web/tests/Feature/CategoryManagementTest.php)
 cubren permisos, jerarquía, aislamiento y conservación de los datos financieros.
 
+## Versión 1.4.1 en desarrollo local
+
+### Alertas y confirmaciones con SweetAlert2
+
+Las doce decisiones de interfaz se aprobaron el 14 de diciembre de 2026.
+Así se confirma el archivado de una categoría con dos subcategorías activas.
+
+> **¿Archivar «Alimentación»?**
+>
+> No podrás elegir esta categoría ni sus 2 subcategorías activas en
+> movimientos nuevos. Los movimientos anteriores conservarán su clasificación.
+> Podrás reactivarla más adelante.
+>
+> **Cancelar** · **Archivar categoría**
+
+El texto se adapta al número de subcategorías activas y al nivel de la
+categoría. Los nombres se muestran como texto y los botones identifican la
+acción. Los avisos de precaución usan ámbar, las acciones destructivas
+usan rojo y la reactivación de proyectos usa azul.
+
+| Situación | Comportamiento integrado |
+|---|---|
+| Decisión que requiere confirmación | El diálogo centra la atención en la acción y sus consecuencias. El foco inicial está en **Cancelar**. Solo la confirmación explícita envía el formulario. |
+| Operación sencilla completada | Tras la respuesta del servidor aparece un aviso verde sin importes durante 4 segundos, arriba a la derecha en escritorio y centrado en móvil. Tiene barra de tiempo, pausa con puntero o foco y cierre manual. |
+| Error de validación, posible duplicado o aviso que requiere revisión | Permanece visible junto a los datos afectados con las opciones para corregir, revisar o continuar. |
+| Salida con cambios de orden sin guardar | Se conserva la protección del navegador al cerrar o recargar la pestaña. |
+
+El [componente común](web/resources/js/alerts.js) atiende las confirmaciones
+de 12 plantillas y las transferencias recurrentes con fechas vencidas.
+Los [estilos](web/resources/css/alerts.css) utilizan los colores del tema
+activo. La opción de movimiento reducido desactiva las animaciones y oculta
+la barra animada. Sin JavaScript se conserva el mensaje de éxito en la página.
+
+#### Comprobaciones en desarrollo
+
+En Docker se comprobaron las migraciones, el formato de PHP, la compilación,
+la suite en MySQL de pruebas y el acceso HTTP. Las pruebas de
+[categorías](web/tests/Feature/CategoryManagementTest.php),
+[transferencias](web/tests/Feature/ProjectTransferTest.php) y
+[recuperación de acceso](web/tests/Feature/AuthenticationTest.php) cubren
+el contenido de los avisos, permisos y mensajes persistentes.
+
+En Edge con datos ficticios se comprobó la cancelación con botón, Escape
+y clic fuera, el retorno del foco, el doble clic, los temas claro y oscuro,
+el zoom al 200 %, una pantalla simulada de 360 px y el movimiento reducido.
+Se probó el guardado de orden sin recarga y el reintento tras cancelar
+la salida con cambios pendientes.
+
+Se verificaron el archivado y la reactivación, la eliminación de un campo
+vacío y la papelera de movimientos. En transferencias entre proyectos
+se comprobaron las fechas vencidas y las acciones separadas de actualizar
+y retirar los dos apuntes, incluso con un importe de edición vacío.
+
 ## Seguimiento de seguridad
 
 La [revisión de seguridad](FUNCIONES.md#revisión-de-seguridad) de 1.3.3
@@ -209,3 +262,4 @@ candidatas anteriores mantienen su propia planificación.
 | 07-12-2026 | Se planifica la versión 1.4.0 con el rediseño del menú, el arrastre de categorías y el guardado conjunto sin recargas. | Facilitar la navegación y evitar guardar cada cambio de posición por separado. |
 | 07-12-2026 | Se integra el menú lateral en desarrollo para 1.4.0. | Mantener accesibles las secciones al desplazarse y aprovechar el ancho del móvil. |
 | 08-12-2026 | Se integran el arrastre y el guardado conjunto de categorías para 1.4.0. | Permitir varios cambios sin recargas y evitar sobrescribir el trabajo de otro usuario. |
+| 14-12-2026 | Se aprueban las 12 decisiones de la 1.4.1 y se comprueba SweetAlert2 en desarrollo local. | Unificar confirmaciones y avisos conservando visibles los mensajes que requieren atención. |

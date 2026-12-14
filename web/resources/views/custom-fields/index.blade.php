@@ -53,7 +53,13 @@
                         @if ($definition->isArchived())
                             <div class="custom-field-definition__actions">
                                 <form action="{{ route('custom-fields.restore', [$project, $definition]) }}" method="post">@csrf<button class="button button--secondary button--small" type="submit">Reactivar</button></form>
-                                @if ($definition->values_count === 0)<form action="{{ route('custom-fields.destroy', [$project, $definition]) }}" method="post" data-confirm="¿Eliminar definitivamente este campo vacío?">@csrf @method('delete')<button class="button button--danger-quiet button--small" type="submit">Eliminar</button></form>@endif
+                                @if ($definition->values_count === 0)<form action="{{ route('custom-fields.destroy', [$project, $definition]) }}" method="post"
+                                    data-confirm="¿Eliminar «{{ $definition->name }}»?"
+                                    data-confirm-message="El campo está vacío. Se eliminará definitivamente del proyecto. Esta acción es irreversible."
+                                    data-confirm-label="Eliminar definitivamente"
+                                    data-confirm-tone="danger">
+                                    @csrf @method('delete')<button class="button button--danger-quiet button--small" type="submit">Eliminar</button>
+                                </form>@endif
                             </div>
                         @else
                             <details class="custom-field-definition__editor">
@@ -71,7 +77,13 @@
                                 <form action="{{ route('custom-fields.move', [$project, $definition]) }}" method="post">@csrf<input type="hidden" name="direction" value="up"><button class="button button--quiet button--small" type="submit" aria-label="Subir {{ $definition->name }}">↑</button></form>
                                 <form action="{{ route('custom-fields.move', [$project, $definition]) }}" method="post">@csrf<input type="hidden" name="direction" value="down"><button class="button button--quiet button--small" type="submit" aria-label="Bajar {{ $definition->name }}">↓</button></form>
                                 <form action="{{ route('custom-fields.archive', [$project, $definition]) }}" method="post">@csrf<button class="button button--secondary button--small" type="submit">Archivar</button></form>
-                                @if ($definition->values_count === 0)<form action="{{ route('custom-fields.destroy', [$project, $definition]) }}" method="post" data-confirm="¿Eliminar definitivamente este campo vacío?">@csrf @method('delete')<button class="button button--danger-quiet button--small" type="submit">Eliminar</button></form>@endif
+                                @if ($definition->values_count === 0)<form action="{{ route('custom-fields.destroy', [$project, $definition]) }}" method="post"
+                                    data-confirm="¿Eliminar «{{ $definition->name }}»?"
+                                    data-confirm-message="El campo está vacío. Se eliminará definitivamente del proyecto. Esta acción es irreversible."
+                                    data-confirm-label="Eliminar definitivamente"
+                                    data-confirm-tone="danger">
+                                    @csrf @method('delete')<button class="button button--danger-quiet button--small" type="submit">Eliminar</button>
+                                </form>@endif
                             </div>
                         @endif
                     @endif

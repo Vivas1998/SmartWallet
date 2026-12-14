@@ -1,4 +1,7 @@
-@php($isUnavailable = $category->isArchived() || ($ancestorArchived ?? false))
+@php
+    $isUnavailable = $category->isArchived() || ($ancestorArchived ?? false);
+    $activeChildren = $category->isMain() ? $category->children->whereNull('archived_at')->count() : 0;
+@endphp
 
 <article class="category-item {{ $isUnavailable ? 'category-item--archived' : '' }}"
     @if ($canManage && ! $isUnavailable) data-order-id="{{ $category->id }}" data-order-group="{{ $category->orderGroup() }}" @endif>
@@ -33,7 +36,7 @@
                 <p class="category-item__meta">
                     {{ $category->isMain() ? 'Categoría principal' : 'Subcategoría' }}
                     @if ($category->isMain())
-                        · {{ $category->children->whereNull('archived_at')->count() }} activas
+                        · {{ $activeChildren }} activas
                     @endif
                 </p>
             </div>
@@ -60,10 +63,21 @@
                         href="{{ route('categories.edit', [$project, $category]) }}"
                     >Editar</a>
 
+                    @php
+                        $archiveMessage = match ($activeChildren) {
+                            0 => $category->isMain()
+                                ? 'No podrás elegir esta categoría en movimientos nuevos.'
+                                : 'No podrás elegir esta subcategoría en movimientos nuevos.',
+                            1 => 'No podrás elegir esta categoría ni su subcategoría activa en movimientos nuevos.',
+                            default => "No podrás elegir esta categoría ni sus {$activeChildren} subcategorías activas en movimientos nuevos.",
+                        };
+                    @endphp
                     <form
                         action="{{ route('categories.archive', [$project, $category]) }}"
                         method="post"
-                        data-confirm="La categoría dejará de estar disponible para nuevos movimientos, pero conservará su historial."
+                        data-confirm="¿Archivar «{{ $category->name }}»?"
+                        data-confirm-message="{{ $archiveMessage }} Los movimientos anteriores conservarán su clasificación. Podrás reactivarla más adelante."
+                        data-confirm-label="{{ $category->isMain() ? 'Archivar categoría' : 'Archivar subcategoría' }}"
                     >
                         @csrf
                         <button class="button button--quiet button--small" type="submit">Archivar</button>

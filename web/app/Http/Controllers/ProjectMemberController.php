@@ -44,10 +44,10 @@ class ProjectMemberController extends Controller
             'role' => ['sometimes', 'required', Rule::enum(ProjectRole::class)->only(ProjectRole::assignable())],
         ]);
         $role = ProjectRole::from($validated['role'] ?? ProjectRole::Member->value);
-        $member = $add->handle($project, $request->user(), $validated['email'], $role);
+        $add->handle($project, $request->user(), $validated['email'], $role);
 
         return redirect()->route('project-members.index', $project)
-            ->with('status', $member->user->name.' ya forma parte del proyecto como '.mb_strtolower($role->label()).'.');
+            ->with('status', 'Miembro añadido al proyecto como '.mb_strtolower($role->label()).'.');
     }
 
     public function update(Request $request, Project $project, int $membership, UpdateProjectMemberRole $update): RedirectResponse

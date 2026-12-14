@@ -140,6 +140,8 @@ class AuthenticationTest extends TestCase
 
         $known->assertSessionHas('status');
         $unknown->assertSessionHas('status', $known->getSession()->get('status'));
+        $this->get('/contrasena/olvidada')->assertOk()
+            ->assertSee('recibirás un enlace')->assertDontSee('data-success-notice', false);
         Notification::assertSentTo($user, ResetPasswordNotification::class);
     }
 

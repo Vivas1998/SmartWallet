@@ -2,15 +2,31 @@
 
 **Nombre:** SmartWallet, definitivo
 **Año objetivo:** 2026; adelantado respecto a la planificación inicial de 2027
-**Versión:** 1.4.0
+**Versión:** 1.4.1
 
 Antes de actualizar un volumen existente, consulta la [configuración privada](SEGURIDAD_LOCAL.md).
-**Estado:** menú lateral y ordenación de categorías integrados y comprobados en desarrollo local
+**Estado:** alertas y confirmaciones integradas en desarrollo local
 **Fecha de cierre de 1.1:** 23 de septiembre de 2026
 **Fecha de cierre de 1.2:** 24 de septiembre de 2026
 **Inicio de la preparación:** 13 de septiembre de 2026
 **Fecha máxima de la versión 1.0:** 31 de diciembre de 2026
 **Presupuesto de desarrollo:** 0 €
+
+## Novedades de 1.4.1
+
+Las confirmaciones de [SweetAlert2](FUTURAS_VERSIONES.md#alertas-y-confirmaciones-con-sweetalert2)
+identifican el elemento afectado y explican las consecuencias. **Cancelar**
+recibe el foco inicial. Las operaciones correctas muestran un aviso de cuatro
+segundos sin importes. Los errores y los avisos que requieren revisión
+permanecen en la página.
+
+Al actualizar desde 1.4.0, ajusta `APP_VERSION=1.4.1` en `web/.env` y sigue la
+[guía de actualización](INSTALACION_EN_OTRO_EQUIPO.md). En Docker Compose,
+el arranque del servicio `node` instala las dependencias de `package-lock.json`.
+Si sirves los recursos compilados, vuelve a ejecutar `npm ci --ignore-scripts`
+y `npm run build` en `web` con Node 24. SweetAlert2 se sirve con los recursos
+locales de la aplicación. La estructura de MySQL se mantiene y puedes
+conservar el volumen existente.
 
 ## Novedades de 1.4.0
 
@@ -19,9 +35,7 @@ móvil. En **Organización → Categorías**, los propietarios y administradores
 pueden arrastrar elementos o usar las flechas y pulsar **Guardar orden** una
 sola vez. Consulta el [registro de cambios](CHANGELOG.md#140--2026-12-08).
 
-Al actualizar desde 1.3.8, ajusta `APP_VERSION=1.4.0` en `web/.env` y sigue la
-[guía de actualización](INSTALACION_EN_OTRO_EQUIPO.md). Se mantiene el esquema
-de MySQL y los datos existentes. La actualización no requiere importar el DDL.
+El paso desde 1.3.8 conserva el esquema y los datos de MySQL.
 
 ## Criterio de versionado
 

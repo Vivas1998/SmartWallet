@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Actions\Reports;
 
+use App\Actions\Advances\AdvanceBalances;
 use App\Enums\MovementType;
 use App\Models\Project;
 use Carbon\CarbonInterface;
 
 final class BuildProjectMonthSummary
 {
+    public function __construct(private AdvanceBalances $advances) {}
+
     /** @return array{expense_gross_cents: int, refund_cents: int, expense_cents: int, income_cents: int} */
     public function handle(Project $project, CarbonInterface $month): array
     {
@@ -25,7 +28,7 @@ final class BuildProjectMonthSummary
                 COALESCE(SUM(CASE WHEN type = '{$refund}' THEN amount_cents ELSE 0 END), 0) as refund_cents,
                 COALESCE(SUM(CASE WHEN type = '{$income}' THEN COALESCE(budget_amount_cents, amount_cents) ELSE 0 END), 0) as income_cents")
             ->first();
-        $expenseGrossCents = (int) ($row?->expense_gross_cents ?? 0);
+        $expenseGrossCents = (int) ($row?->expense_gross_cents ?? 0) + $this->advances->additionalBudgetExpense($project, $month);
         $refundCents = (int) ($row?->refund_cents ?? 0);
 
         return [

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Projects;
 
+use App\Actions\Advances\AdvanceBalances;
 use App\Enums\MovementType;
 use App\Models\BudgetTemplate;
 use App\Models\MonthlyBudget;
@@ -12,9 +13,12 @@ use App\Models\Project;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Query\JoinClause;
+use Illuminate\Support\Facades\DB;
 
 final class BuildProjectCardBudgetSummaries
 {
+    public function __construct(private AdvanceBalances $advances) {}
+
     /**
      * @param  Collection<int, Project>  $projects
      * @return array<int, array{
@@ -48,12 +52,7 @@ final class BuildProjectCardBudgetSummaries
 
         $templates = $this->latestTemplates($activeProjectIds, $monthDate);
         $previousBudgets = $this->latestPreviousBudgets($activeProjectIds, $monthDate);
-        $expenses = $this->monthlyExpenses(
-            $projectIds,
-            $monthDate,
-            $monthStart->copy()->endOfMonth()->toDateString(),
-        );
-
+        $expenses = $this->monthlyExpenses($projectIds, $monthStart);
         $summaries = [];
 
         foreach ($projects as $project) {
@@ -63,9 +62,7 @@ final class BuildProjectCardBudgetSummaries
                 $budget = $templates->get($project->id) ?? $previousBudgets->get($project->id);
             }
 
-            $expense = $expenses->get($project->id);
-            $expenseCents = (int) ($expense?->expense_gross_cents ?? 0)
-                - (int) ($expense?->refund_cents ?? 0);
+            $expenseCents = (int) ($expenses[$project->id] ?? 0);
             $budgetCents = (int) ($budget?->total_limit_cents ?? 0);
             $hasBudget = $budget !== null;
             $percentage = $this->percentage($budgetCents, $expenseCents);
@@ -131,21 +128,28 @@ final class BuildProjectCardBudgetSummaries
     }
 
     /** @param list<int|string> $projectIds */
-    private function monthlyExpenses(array $projectIds, string $monthStart, string $monthEnd): Collection
+    private function monthlyExpenses(array $projectIds, CarbonInterface $monthStart): array
     {
-        return Movement::query()
+        $expenses = Movement::query()
             ->whereIn('project_id', $projectIds)
             ->whereNull('trashed_at')
-            ->whereBetween('occurred_on', [$monthStart, $monthEnd])
+            ->whereBetween('occurred_on', [$monthStart->toDateString(), $monthStart->copy()->endOfMonth()->toDateString()])
+            ->toBase()
             ->select('project_id')
             ->selectRaw(
-                'COALESCE(SUM(CASE WHEN type = ? THEN COALESCE(budget_amount_cents, amount_cents) ELSE 0 END), 0) as expense_gross_cents,
-                COALESCE(SUM(CASE WHEN type = ? THEN amount_cents ELSE 0 END), 0) as refund_cents',
+                'SUM(CASE WHEN type = ? THEN COALESCE(budget_amount_cents, amount_cents)
+                    WHEN type = ? THEN -amount_cents ELSE 0 END) as expense_cents',
                 [MovementType::Expense->value, MovementType::Refund->value],
             )
-            ->groupBy('project_id')
-            ->get()
-            ->keyBy('project_id');
+            ->groupBy('project_id');
+        $charges = $this->advances->charges($projectIds, $monthStart, $monthStart)
+            ->selectRaw('op.project_id, SUM(op.amount_cents) as expense_cents')
+            ->groupBy('op.project_id');
+
+        // Conservar también los proyectos con imputaciones y sin movimientos en el mes.
+        return DB::query()->fromSub($expenses->unionAll($charges), 'totals')
+            ->selectRaw('project_id, SUM(expense_cents) as total_cents')->groupBy('project_id')
+            ->pluck('total_cents', 'project_id')->all();
     }
 
     private function percentage(int $budgetCents, int $expenseCents): int

@@ -80,6 +80,43 @@ transferencias. La página de miembros se revisó a 360, 720 y 1440 px en ambos
 temas. Esta validación es específica de la versión. La revisión general de
 seguridad sigue pendiente.
 
+## Adelantos de la 1.5.0
+
+| Acción en un proyecto activo | Propietario | Administrador | Miembro | Lector |
+|---|:---:|:---:|:---:|:---:|
+| Consultar resumen, fichas, pagos e importes aplicados | Sí | Sí | Sí | Sí |
+| Añadir una persona o entidad externa | Sí | Sí | Sí | No |
+| Registrar o corregir un adelanto al crear o editar un gasto | Sí | Sí | Sí | No |
+| Cambiar la persona o quitar el adelanto sin compensaciones vigentes | Sí | Sí | Sí | No |
+| Registrar un reembolso o vincular parte o todo un ingreso | Sí | Sí | Sí | No |
+| Consultar el vínculo entre el gasto y el cobro | Sí | Sí | Sí | Sí |
+| Consultar el reparto, la diferencia y los pagos de una aportación | Sí | Sí | Sí | Sí |
+| Compensar una aportación con uno o varios adelantos | Sí | Sí | Sí | No |
+| Registrar un pago total o parcial de la diferencia | Sí | Sí | Sí | No |
+| Elegir la imputación de una aportación o asumir un gasto propio | Sí | Sí | Sí | No |
+| Consultar los pendientes al cierre y las imputaciones de presupuesto | Sí | Sí | Sí | Sí |
+| Incluir o excluir los adelantos en la vista personal de Patrimonio | Sí | Sí | Sí | Sí |
+| Filtrar movimientos por persona y estado del gasto | Sí | Sí | Sí | Sí |
+| Consultar el historial privado de adelantos y exportar movimientos filtrados | Sí | Sí | Sí | No |
+| Revisar y confirmar una anulación o desvinculación en una ficha activa | Sí | Sí | Sí | No |
+| Cambiar el nombre, archivar o reactivar la ficha | Sí | Sí | No | No |
+
+Las referencias externas solo agrupan adelantos. No conceden acceso al proyecto.
+El [bloque 2](REQUISITOS_1_5.md#bloque-2-adelantos-y-fichas) aplica la comprobación
+en el servidor. En un proyecto archivado se conserva únicamente la consulta.
+El [bloque 4](REQUISITOS_1_5.md#bloque-4-reembolsos-e-ingresos-vinculados)
+vuelve a comprobar los permisos al guardar. Una ficha archivada debe reactivarse
+antes de registrar un cobro, una compensación o un pago. El [bloque 5](REQUISITOS_1_5.md#bloque-5-aportaciones-y-gasto-propio)
+mantiene la gestión de aportaciones dentro de los permisos de movimientos.
+Elegir el mes y la categoría de un gasto no permite modificar los límites del presupuesto.
+En el [bloque 6](REQUISITOS_1_5.md#bloque-6-presupuestos-cierres-informes-y-patrimonio)
+cualquier participante de un proyecto activo puede cambiar su propia preferencia.
+Se guarda para ese usuario y proyecto. Al archivar el proyecto se conserva la consulta.
+El [bloque 7](REQUISITOS_1_5.md#bloque-7-historial-y-anulaciones) comprueba de nuevo los
+permisos al confirmar una anulación. Restaurar un gasto de una ficha archivada recupera el
+pendiente y mantiene la ficha archivada. Solo el propietario o un administrador pueden
+reactivarla para continuar con las compensaciones.
+
 ## Referencias del código
 
 - [Política del proyecto](web/app/Policies/ProjectPolicy.php) y [roles actuales](web/app/Enums/ProjectRole.php).

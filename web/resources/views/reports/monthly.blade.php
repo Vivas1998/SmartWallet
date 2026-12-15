@@ -35,6 +35,7 @@
         </div>
     </section>
 
+    @include('reports._advances')
     @include('reports._categories', ['detailBase' => $detailBase])
     @include('reports._special_operations')
 @endsection

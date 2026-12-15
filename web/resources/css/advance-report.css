@@ -1,0 +1,105 @@
+.advance-report,
+.worth-advances {
+    display: grid;
+    gap: 18px;
+    min-width: 0;
+    padding: clamp(18px, 2.4vw, 28px);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-medium);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-soft);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+.advance-report { margin-block: 24px; }
+.advance-report :is(p, dl, dd) { margin: 0; }
+#advance-report-title,
+#advance-entries,
+#advance-charges { scroll-margin-block: 85px; }
+.advance-report__heading,
+.advance-events__row,
+.worth-advances__form,
+.worth-advances__pending {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 18px;
+}
+.advance-report__heading h2 { margin: 4px 0 0; }
+.advance-report__balance {
+    display: grid;
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.6fr);
+    border-radius: var(--radius-medium);
+    background: var(--color-surface-subtle);
+    border: 1px solid var(--color-border);
+    overflow: hidden;
+}
+.advance-report__pending {
+    display: grid;
+    align-content: center;
+    gap: 4px;
+    padding: 22px 24px;
+    color: #d3f5e8;
+    background: linear-gradient(120deg, #0b5047, #116f60);
+    font-size: .92rem;
+    font-weight: 600;
+}
+.advance-report__pending strong { font-size: clamp(1.45rem, 2.3vw, 2rem); color: white; letter-spacing: -.03em; }
+.advance-report__pending small { font-size: .83rem; }
+.advance-report__breakdown,
+.advance-report__cash,
+.worth-advances__totals {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+.advance-report__breakdown { padding: 18px 24px; }
+.advance-report__cash { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.advance-report__cash div + div,
+.worth-advances__totals div + div { border-left: 1px solid var(--color-border); padding-left: 18px; }
+.advance-report dt, .worth-advances dt { font-size: .87rem; color: var(--color-text-soft); }
+.advance-report dd, .worth-advances dd { font-size: 1.07rem; font-weight: 730; padding-top: 3px; }
+.advance-report__note, .worth-advances__copy p, .worth-advances__form small {
+    color: var(--color-text-soft);
+    font-size: .89rem;
+    line-height: 1.55;
+}
+.advance-report__details, .worth-advances__form { border-top: 1px solid var(--color-border); padding-top: 16px; }
+.advance-report summary { color: var(--color-primary-dark); cursor: pointer; font-weight: 700; }
+.advance-report details[open] summary, .advance-report--charges[open] summary { margin-bottom: 12px; }
+.advance-report--charges { display: block; }
+.advance-events { margin: 12px 0 0; padding: 0; list-style: none; }
+.advance-events li + li { border-top: 1px solid var(--color-border); }
+.advance-events__row { padding: 12px 6px; color: var(--color-primary-dark); text-decoration: none; font-weight: 650; }
+.advance-events__row small { display: block; color: var(--color-text-soft); font-weight: 500; margin-bottom: 4px; }
+.advance-events__row:hover { background: var(--color-surface-subtle); }
+.advance-events__row:hover > span > span, .advance-report__months a:hover { text-decoration: underline; }
+.advance-report__months { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 8px; }
+.advance-report__months a {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: space-between;
+    padding: 12px;
+    border-radius: var(--radius-small);
+    background: var(--color-primary-soft);
+    color: var(--color-primary-dark);
+    text-decoration: none;
+    font-size: .9rem;
+}
+.worth-advances { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.worth-advances__copy p { padding-top: 6px; }
+.worth-advances__pending { gap: 10px; }
+.worth-advances__pending strong { font-size: 1.28rem; color: var(--color-primary-dark); }
+.worth-advances__totals, .worth-advances__form { grid-column: 1 / -1; }
+.worth-advances__totals { padding: 16px; border-radius: var(--radius-small); background: var(--color-surface-subtle); }
+@media (max-width: 760px) {
+    .advance-report__balance, .advance-report__cash, .worth-advances, .worth-advances__totals { grid-template-columns: minmax(0, 1fr); }
+    .advance-report__breakdown { padding: 16px; gap: 14px; }
+    .advance-report__pending { padding: 16px; }
+    .advance-report__cash, .worth-advances__totals { gap: 10px; }
+    .advance-report__cash div, .worth-advances__totals div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 8px; }
+    .advance-report__cash div + div, .worth-advances__totals div + div { border-left: none; padding-left: 0; }
+    .worth-advances__form button { width: 100%; }
+}

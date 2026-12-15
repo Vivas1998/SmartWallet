@@ -697,7 +697,8 @@ No quedan decisiones de marca pendientes para la versión 1.0.
 ## REL-006 — Alcance previsto de 1.2.0 y reserva de 2.0.0
 
 - **Fecha:** 23 de septiembre de 2026.
-- **Estado:** aceptada e implementada en `1.2.0`.
+- **Estado:** implementada en `1.2.0`. La reserva de `2.0.0` se sustituyó el
+  13 de diciembre de 2026 según [REL-007](#rel-007--plan-de-entregas-de-smartwallet).
 - **Decisión:** dedicar `1.2.0` al tema oscuro, el presupuesto restante por
   proyecto en `Mis proyectos`, los límites por subcategoría y los campos
   personalizados. Reservar `2.0.0` para el despliegue fuera del equipo local y
@@ -757,3 +758,23 @@ No quedan decisiones de marca pendientes para la versión 1.0.
   utilicen.
 - **Motivo:** ofrecer flexibilidad por proyecto y ejemplos comprensibles sin
   imponer datos, columnas físicas ni pérdida de información histórica.
+
+## REL-007 — Plan de entregas de SmartWallet
+
+El 13 de diciembre de 2026 se acordó avanzar por versiones desde la 1.4.1
+hasta la 1.9.0. Se revisará cada bloque antes de desarrollarlo. La
+[hoja de ruta](FUTURAS_VERSIONES.md#plan-de-entregas) recoge el orden.
+
+La 2.0.0 iniciará el [gestor de inversiones](INVERSIONES_PROPUESTA.md)
+con la cartera y la migración del Excel. El bloque de seguridad y despliegue
+queda aplazado hasta nuevo aviso. Las antiguas propuestas 2.6.0 a 2.16.0
+se conservan para revisar su utilidad antes de asignarles versión.
+
+## Adelantos y compensaciones de la 1.5.0
+
+El 14 de diciembre de 2026 se confirmaron los [permisos y las reglas de
+corrección](REQUISITOS_1_5.md#decisiones-del-14-de-diciembre-de-2026). Cada
+usuario elegirá por proyecto si incluye los pendientes en Patrimonio. Se
+admiten correcciones de meses anteriores y se protegen los movimientos con
+compensaciones activas. La actualización conserva los datos existentes
+mediante una migración incremental.

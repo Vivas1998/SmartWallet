@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Actions\Advances\AdvanceBalances;
 use App\Actions\Audit\RecordProjectAudit;
 use App\Actions\Budgets\ResolveMonthlyBudget;
 use App\Enums\CategoryType;
@@ -23,7 +24,7 @@ use Illuminate\View\View;
 
 class BudgetController extends Controller
 {
-    public function index(Request $request, Project $project, ResolveMonthlyBudget $resolveBudget): View
+    public function index(Request $request, Project $project, ResolveMonthlyBudget $resolveBudget, AdvanceBalances $advances): View
     {
         $this->authorize('view', $project);
         $month = $this->monthFrom($request->query('month'));
@@ -54,12 +55,15 @@ class BudgetController extends Controller
             ->groupBy('category_id', 'subcategory_id')
             ->get();
 
+        $charges = $advances->charges([$project->id], $month, $month)
+            ->selectRaw('op.category_id, op.subcategory_id, SUM(op.amount_cents) as total_cents')
+            ->groupBy('op.category_id', 'op.subcategory_id')->get();
         $spentByCategory = collect();
         $spentBySubcategory = collect();
         $spentWithoutSubcategory = collect();
         $spentCents = 0;
 
-        foreach ($spentRows as $row) {
+        foreach ($spentRows->concat($charges) as $row) {
             $value = (int) $row->total_cents;
             $spentCents += $value;
 
@@ -88,6 +92,7 @@ class BudgetController extends Controller
             'spentBySubcategory' => $spentBySubcategory,
             'spentWithoutSubcategory' => $spentWithoutSubcategory,
             'spentCents' => $spentCents,
+            'advanceCharges' => (int) $charges->sum('total_cents'),
             'remainingCents' => $budget->total_limit_cents - $spentCents,
             'canManage' => $request->user()->can('manageBudgets', $project),
         ]);

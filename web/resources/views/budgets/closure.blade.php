@@ -36,6 +36,8 @@
         </div>
     </section>
 
+    @include('reports._advances', ['report' => $summary, 'closure' => true])
+
     <section class="content-section" aria-labelledby="closure-accounts-title">
         <div class="section-heading"><div><p class="eyebrow">Dinero real</p><h2 class="section-heading__title" id="closure-accounts-title">Saldos al finalizar el mes</h2></div><a class="text-link" href="{{ route('financial-accounts.index', $project) }}">Ver saldos actuales</a></div>
         @if($accountsAtClose->isEmpty())

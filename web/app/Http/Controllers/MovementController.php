@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Actions\Advances\AdvanceLedger;
+use App\Actions\Advances\AdvanceMovementFilters;
+use App\Actions\Advances\AdvanceMovementRules;
+use App\Actions\Advances\ExpenseAdvanceInput;
 use App\Actions\Audit\RecordProjectAudit;
 use App\Actions\Budgets\BuildMonthlyClosure;
 use App\Actions\CustomFields\ApplyCustomFieldFilters;
 use App\Actions\Movements\RebuildMovementEntries;
+use App\Actions\Reports\BuildAdvanceReport;
 use App\Actions\SavingsGoals\SyncGoalAllocation;
 use App\Enums\CategoryType;
 use App\Enums\FinancialAccountType;
@@ -31,10 +36,11 @@ use Illuminate\View\View;
 
 class MovementController extends Controller
 {
-    public function index(Request $request, Project $project, ApplyCustomFieldFilters $customFieldFilters): View
+    public function index(Request $request, Project $project, ApplyCustomFieldFilters $customFieldFilters, BuildAdvanceReport $advances): View
     {
         $this->authorize('view', $project);
-        $request->validate([
+        $filters = $request->validate([
+            ...AdvanceMovementFilters::rules($project),
             'from' => ['nullable', 'date', 'required_with:to'],
             'to' => ['nullable', 'date', 'required_with:from', 'after_or_equal:from'],
         ]);
@@ -46,9 +52,12 @@ class MovementController extends Controller
 
         $movementQuery = $project->movements()->getQuery()
             ->with(['category', 'subcategory', 'account', 'destinationAccount', 'paidBy', 'originalMovement', 'plannedMovement', 'tags', 'customFieldValues.definition'])
+            ->with(['advance' => fn ($q) => $q->with(['party', 'activeAllocations.operation.movement'])->withSum('activeAllocations as applied_cents', 'amount_cents')])
+            ->with(['advanceOperations' => fn ($q) => $q->whereNull('voided_at')->with(['party', 'allocations.advance.movement'])])
             ->withSum(['refunds as refunded_cents' => fn ($query) => $query->whereNull('trashed_at')], 'amount_cents')
             ->whereNull('trashed_at')
             ->whereBetween('occurred_on', [$rangeStart->toDateString(), $rangeEnd->toDateString()])
+            ->when($request->filled('movement'), fn ($q) => $q->whereKey($request->integer('movement')))
             ->when(in_array($request->query('type'), $typeValues, true), fn ($query) => $query->where('type', $request->query('type')))
             ->when($request->filled('account'), fn ($query) => $query->where(fn ($accounts) => $accounts
                 ->where('financial_account_id', $request->integer('account'))
@@ -57,8 +66,21 @@ class MovementController extends Controller
             ->when($request->filled('member'), fn ($query) => $query->where('paid_by_user_id', $request->integer('member')))
             ->when($request->filled('tag'), fn ($query) => $query->whereHas('tags', fn ($tags) => $tags->whereKey($request->integer('tag'))))
             ->when($request->filled('search'), fn ($query) => $query->where('concept', 'like', '%'.trim((string) $request->query('search')).'%'));
+        AdvanceMovementFilters::apply($movementQuery, $filters);
         $customFieldFilters->handle($request, $project, $movementQuery);
+        $hasCustomFilters = collect($request->input('custom_filters', []))->flatten()->contains(fn ($value) => filled($value));
         $movements = $movementQuery->latest('occurred_on')->latest('id')->paginate(30)->withQueryString();
+        $charges = null;
+        if (! $hasCustomFilters && ! $request->anyFilled(['movement', 'account', 'tag', 'search', 'advance_state'])
+            && (! $request->filled('type') || $request->query('type') === MovementType::Expense->value)
+            && $rangeStart->day === 1 && $rangeEnd->isLastOfMonth()) {
+            $charges = $advances->charges($project, $rangeStart, $rangeEnd, [
+                'category' => $request->integer('category'), 'member' => $request->integer('member'),
+            ])->join('advance_parties as party', 'party.id', '=', 'op.party_id')
+                ->when($filters['advance_party'] ?? null, fn ($q, $party) => $q->where('op.party_id', $party))
+                ->addSelect('party.name as party_name')->orderByDesc('op.budget_month')->orderByDesc('op.id')
+                ->simplePaginate(8, pageName: 'imputaciones')->withQueryString();
+        }
 
         return view('movements.index', [
             'project' => $project,
@@ -67,6 +89,10 @@ class MovementController extends Controller
             'rangeStart' => $rangeStart,
             'rangeEnd' => $rangeEnd,
             'movements' => $movements,
+            'advanceCharges' => $charges,
+            'advanceParties' => $project->advanceParties()->orderBy('name')->get(),
+            'advanceStates' => AdvanceMovementFilters::STATES,
+            'hasCustomFilters' => $hasCustomFilters,
             'categories' => $project->categories()->whereNull('parent_id')->orderByRaw('archived_at is not null')->orderBy('position')->get(),
             'accounts' => $project->financialAccounts()->orderByRaw('archived_at is not null')->orderBy('position')->get(),
             'members' => $project->activeMembers()->orderBy('name')->get(),
@@ -86,10 +112,11 @@ class MovementController extends Controller
         ], $this->selectorData($project)));
     }
 
-    public function store(Request $request, Project $project, RebuildMovementEntries $entries, RecordProjectAudit $audit, CustomFieldValues $customFields): RedirectResponse
+    public function store(Request $request, Project $project, RebuildMovementEntries $entries, RecordProjectAudit $audit, CustomFieldValues $customFields, AdvanceLedger $advances): RedirectResponse
     {
         $this->authorize('recordMovements', $project);
         [$validated, $type, $amountCents, $occurredOn, $category, $subcategory, $account, $paidBy] = $this->validatedStandardMovement($request, $project);
+        $advanceInput = ExpenseAdvanceInput::from($request, $type, $amountCents);
         $tagIds = $this->validatedTagIds($request, $project);
         $customValues = $customFields->validate($request, $project, $type);
         $duplicate = $this->possibleDuplicate($project, $category, $subcategory, $occurredOn, $amountCents);
@@ -98,7 +125,11 @@ class MovementController extends Controller
             return $this->duplicateResponse($duplicate);
         }
 
-        DB::transaction(function () use ($project, $request, $validated, $type, $amountCents, $occurredOn, $category, $subcategory, $account, $paidBy, $tagIds, $customValues, $entries, $audit, $customFields): void {
+        DB::transaction(function () use ($project, $request, $validated, $type, $amountCents, $occurredOn, $category, $subcategory, $account, $paidBy, $tagIds, $customValues, $entries, $audit, $customFields, $advances, $advanceInput): void {
+            if ($advanceInput?->amountCents) {
+                $project = Project::query()->lockForUpdate()->findOrFail($project->id);
+                $this->authorize('recordMovements', $project);
+            }
             $movement = Movement::create([
                 'project_id' => $project->id,
                 'type' => $type,
@@ -114,6 +145,7 @@ class MovementController extends Controller
                 'created_by_user_id' => $request->user()->id,
                 'updated_by_user_id' => $request->user()->id,
             ]);
+            $advances->syncExpense($project, $request->user(), $movement, $advanceInput);
             $movement->tags()->sync($tagIds);
             $customFields->sync($movement, $customValues);
             $entries->handle($movement);
@@ -196,12 +228,14 @@ class MovementController extends Controller
         $this->authorize('recordMovements', $project);
         $this->ensureMovement($project, $movement);
         $this->ensureRefundableExpense($movement);
-        [$validated, $amountCents, $occurredOn] = $this->validatedRefund($request, $movement);
+        [$validated, $amountCents, $occurredOn] = $this->validatedRefund($request);
         $tagIds = $this->validatedTagIds($request, $project);
         $customValues = $customFields->validate($request, $project, MovementType::Refund);
 
         DB::transaction(function () use ($request, $project, $movement, $validated, $amountCents, $occurredOn, $tagIds, $customValues, $entries, $audit, $customFields): void {
-            $this->ensureMovement($project, Movement::query()->lockForUpdate()->findOrFail($movement->id));
+            $movement = Movement::query()->lockForUpdate()->findOrFail($movement->id);
+            $this->ensureMovement($project, $movement);
+            $this->checkRefundLimit($movement, $amountCents, $occurredOn);
             $refund = Movement::create([
                 'project_id' => $project->id,
                 'type' => MovementType::Refund,
@@ -228,10 +262,14 @@ class MovementController extends Controller
             ->with('status', 'Devolución registrada. El gasto neto y el presupuesto se han actualizado.');
     }
 
-    public function edit(Request $request, Project $project, Movement $movement, CustomFieldValues $customFields): View
+    public function edit(Request $request, Project $project, Movement $movement, CustomFieldValues $customFields): View|RedirectResponse
     {
         $this->authorize('recordMovements', $project);
         $this->ensureActiveMovement($project, $movement);
+        if ($movement->advanceOperations()->whereNull('voided_at')->exists()) {
+            return to_route('movements.index', [$project, 'month' => $movement->occurred_on->format('Y-m')])
+                ->withErrors(['movement' => 'Desvincula o anula primero la operación de Adelantos.']);
+        }
 
         if (in_array($movement->type, [MovementType::Transfer, MovementType::InvestmentContribution], true)) {
             $movement->load(['goalAllocation.savingsGoal.account', 'leftoverAllocation', 'tags']);
@@ -269,7 +307,7 @@ class MovementController extends Controller
         ], $this->selectorData($project, $movement, $customFields)));
     }
 
-    public function update(Request $request, Project $project, Movement $movement, RebuildMovementEntries $entries, SyncGoalAllocation $goalAllocation, RecordProjectAudit $audit, BuildMonthlyClosure $closures, CustomFieldValues $customFields): RedirectResponse
+    public function update(Request $request, Project $project, Movement $movement, RebuildMovementEntries $entries, SyncGoalAllocation $goalAllocation, RecordProjectAudit $audit, BuildMonthlyClosure $closures, CustomFieldValues $customFields, AdvanceLedger $advances): RedirectResponse
     {
         $this->authorize('recordMovements', $project);
         $this->ensureActiveMovement($project, $movement);
@@ -282,6 +320,7 @@ class MovementController extends Controller
         }
 
         [$validated, $type, $amountCents, $occurredOn, $category, $subcategory, $account, $paidBy] = $this->validatedStandardMovement($request, $project, $movement);
+        $advanceInput = ExpenseAdvanceInput::from($request, $type, $amountCents);
         $tagIds = $this->validatedTagIds($request, $project, $movement);
         $customValues = $customFields->validate($request, $project, $type);
         $duplicate = $this->possibleDuplicate($project, $category, $subcategory, $occurredOn, $amountCents, $movement);
@@ -289,17 +328,22 @@ class MovementController extends Controller
             return $this->duplicateResponse($duplicate);
         }
 
-        $refundedCents = (int) $movement->refunds()->whereNull('trashed_at')->sum('amount_cents');
-        if ($refundedCents > $amountCents) {
-            throw ValidationException::withMessages(['amount' => 'El gasto no puede quedar por debajo de sus devoluciones activas ('.number_format($refundedCents / 100, 2, ',', '.').' €).']);
-        }
-        $firstRefundDate = $movement->refunds()->whereNull('trashed_at')->min('occurred_on');
-        if ($firstRefundDate !== null && $occurredOn->toDateString() > $firstRefundDate) {
-            throw ValidationException::withMessages(['occurred_on' => 'La fecha del gasto no puede ser posterior a una devolución vinculada.']);
-        }
+        DB::transaction(function () use ($request, $project, $movement, $validated, $type, $amountCents, $occurredOn, $category, $subcategory, $account, $paidBy, $tagIds, $customValues, $entries, $audit, $customFields, $advances, $advanceInput): void {
+            $project = Project::query()->lockForUpdate()->findOrFail($project->id);
+            $this->authorize('recordMovements', $project);
+            $movement = Movement::query()->lockForUpdate()->findOrFail($movement->id);
+            $this->ensureActiveMovement($project, $movement);
+            app(AdvanceMovementRules::class)->ensureEditable($movement, $occurredOn);
 
-        DB::transaction(function () use ($request, $project, $movement, $validated, $type, $amountCents, $occurredOn, $category, $subcategory, $account, $paidBy, $tagIds, $customValues, $entries, $audit, $customFields): void {
-            $this->ensureMovement($project, Movement::query()->lockForUpdate()->findOrFail($movement->id));
+            $refundedCents = (int) $movement->refunds()->whereNull('trashed_at')->sum('amount_cents');
+            if ($refundedCents > $amountCents) {
+                throw ValidationException::withMessages(['amount' => 'El gasto no puede quedar por debajo de sus devoluciones activas ('.number_format($refundedCents / 100, 2, ',', '.').' €).']);
+            }
+            $firstRefundDate = $movement->refunds()->whereNull('trashed_at')->min('occurred_on');
+            if ($firstRefundDate !== null && $occurredOn->toDateString() > $firstRefundDate) {
+                throw ValidationException::withMessages(['occurred_on' => 'La fecha del gasto no puede ser posterior a una devolución vinculada.']);
+            }
+
             $before = $movement->auditSnapshot();
             $movement->update([
                 'type' => $type,
@@ -314,9 +358,13 @@ class MovementController extends Controller
                 'show_in_calendar' => $request->boolean('show_in_calendar'),
                 'updated_by_user_id' => $request->user()->id,
             ]);
+            $changesEntry = $movement->wasChanged(['amount_cents', 'occurred_on', 'financial_account_id']);
+            $advances->syncExpense($project, $request->user(), $movement, $advanceInput);
             $movement->tags()->sync($tagIds);
             $customFields->sync($movement, $customValues);
-            $entries->handle($movement->fresh());
+            if ($changesEntry) {
+                $entries->handle($movement->fresh());
+            }
             $audit->handle($project, $request->user(), 'movement', $movement->id, 'updated', $before, $movement->fresh()->auditSnapshot());
 
             foreach ($movement->refunds()->whereNull('trashed_at')->get() as $refund) {
@@ -328,7 +376,9 @@ class MovementController extends Controller
                     'paid_by_user_id' => $paidBy->id,
                     'updated_by_user_id' => $request->user()->id,
                 ]);
-                $entries->handle($refund->fresh());
+                if ($refund->wasChanged('financial_account_id')) {
+                    $entries->handle($refund->fresh());
+                }
                 $audit->handle($project, $request->user(), 'movement', $refund->id, 'updated_from_original', $refundBefore, $refund->fresh()->auditSnapshot());
             }
         });
@@ -340,12 +390,17 @@ class MovementController extends Controller
     {
         $this->authorize('recordMovements', $project);
         $this->ensureActiveMovement($project, $movement);
-        if ($movement->refunds()->whereNull('trashed_at')->exists()) {
-            throw ValidationException::withMessages(['movement' => 'Envía primero a la papelera las devoluciones vinculadas a este gasto.']);
-        }
 
         DB::transaction(function () use ($request, $project, $movement, $entries, $audit): void {
-            $this->ensureMovement($project, Movement::query()->lockForUpdate()->findOrFail($movement->id));
+            // Mismo orden de bloqueo que al cobrar, vincular y editar el gasto.
+            $project = Project::query()->lockForUpdate()->findOrFail($project->id);
+            $this->authorize('recordMovements', $project);
+            $movement = Movement::query()->lockForUpdate()->findOrFail($movement->id);
+            $this->ensureActiveMovement($project, $movement);
+            if ($movement->refunds()->whereNull('trashed_at')->exists()) {
+                throw ValidationException::withMessages(['movement' => 'Envía primero a la papelera las devoluciones vinculadas a este gasto.']);
+            }
+            app(AdvanceMovementRules::class)->ensureTrashable($movement);
             $before = $movement->auditSnapshot();
             $movement->update([
                 'trashed_at' => now(),
@@ -365,6 +420,7 @@ class MovementController extends Controller
         $this->authorize('viewPrivateDetails', $project);
 
         $movements = $project->movements()->with(['account', 'destinationAccount', 'category', 'deletedBy', 'tags'])
+            ->with(['advance.party', 'cancelledAdvanceEntries'])
             ->whereNotNull('trashed_at')->orderBy('purge_at')->paginate(30);
         $otherProjects = auth()->user()->projects()->get()->filter(fn ($p) => ! $p->is($project) && auth()->user()->can('recordMovements', $p));
         $restorablePairs = Movement::whereIn('project_id', $otherProjects->modelKeys())
@@ -381,19 +437,30 @@ class MovementController extends Controller
     {
         $this->authorize('recordMovements', $project);
         $this->ensureMovement($project, $movement);
-        if ($movement->trashed_at === null) {
-            return back();
-        }
-        if ($movement->purge_at === null || $movement->purge_at->isPast()) {
-            throw ValidationException::withMessages(['movement' => 'El plazo de restauración de este movimiento ya ha terminado.']);
-        }
-        if ($movement->type === MovementType::Refund && ($movement->originalMovement === null || $movement->originalMovement->trashed_at !== null)) {
-            throw ValidationException::withMessages(['movement' => 'Restaura primero el gasto original de esta devolución.']);
-        }
 
         DB::transaction(function () use ($request, $project, $movement, $entries, $audit): void {
-            $this->ensureMovement($project, Movement::query()->lockForUpdate()->findOrFail($movement->id));
+            $project = Project::query()->lockForUpdate()->findOrFail($project->id);
+            $this->authorize('recordMovements', $project);
+            $movement = Movement::query()->lockForUpdate()->findOrFail($movement->id);
+            $this->ensureMovement($project, $movement);
+            if ($movement->trashed_at === null) {
+                return;
+            }
+            if (! $movement->purge_at || $movement->purge_at->lte(now())) {
+                throw ValidationException::withMessages(['movement' => 'El plazo de restauración de este movimiento ya ha terminado.']);
+            }
+            if ($movement->cancelledAdvanceEntries()->exists()) {
+                throw ValidationException::withMessages(['movement' => 'El apunte anulado no se restaura por separado. Registra el cobro o el pago desde Adelantos.']);
+            }
             $before = $movement->auditSnapshot();
+            if ($movement->type === MovementType::Refund) {
+                $original = $movement->originalMovement()->lockForUpdate()->firstOrFail();
+                if ($original->trashed_at) {
+                    throw ValidationException::withMessages(['movement' => 'Restaura primero el gasto original de esta devolución.']);
+                }
+                $this->checkRefundLimit($original, $movement->amount_cents, $movement->occurred_on->toImmutable(), $movement);
+                $movement->fill($original->only(['financial_account_id', 'category_id', 'subcategory_id', 'paid_by_user_id']));
+            }
             $movement->update([
                 'trashed_at' => null,
                 'purge_at' => null,
@@ -444,14 +511,15 @@ class MovementController extends Controller
 
     private function updateRefund(Request $request, Project $project, Movement $movement, RebuildMovementEntries $entries, RecordProjectAudit $audit, CustomFieldValues $customFields): RedirectResponse
     {
-        $original = $movement->originalMovement;
-        abort_if($original === null, 404);
-        [$validated, $amountCents, $occurredOn] = $this->validatedRefund($request, $original, $movement);
+        [$validated, $amountCents, $occurredOn] = $this->validatedRefund($request);
         $tagIds = $this->validatedTagIds($request, $project, $movement);
         $customValues = $customFields->validate($request, $project, MovementType::Refund);
 
         DB::transaction(function () use ($request, $project, $movement, $validated, $amountCents, $occurredOn, $tagIds, $customValues, $entries, $audit, $customFields): void {
-            $this->ensureMovement($project, Movement::query()->lockForUpdate()->findOrFail($movement->id));
+            $movement = Movement::query()->lockForUpdate()->findOrFail($movement->id);
+            $this->ensureActiveMovement($project, $movement);
+            $original = $movement->originalMovement()->lockForUpdate()->firstOrFail();
+            $this->checkRefundLimit($original, $amountCents, $occurredOn, $movement);
             $before = $movement->auditSnapshot();
             $movement->update([
                 'amount_cents' => $amountCents,
@@ -475,7 +543,7 @@ class MovementController extends Controller
     {
         $validated = $request->validate([
             'type' => ['required', Rule::in([MovementType::Expense->value, MovementType::Income->value])],
-            'amount' => ['required', 'regex:/^(?:(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{1,2})?|\d+(?:\.\d{1,2})?)$/'],
+            'amount' => ['bail', 'required', Money::POSITIVE_AMOUNT_RULE],
             'occurred_on' => ['required', 'date'],
             'concept' => ['required', 'string', 'max:180'],
             'category_id' => ['required', 'integer'],
@@ -588,7 +656,7 @@ class MovementController extends Controller
     }
 
     /** @return array{array<string,mixed>, int, CarbonImmutable} */
-    private function validatedRefund(Request $request, Movement $original, ?Movement $current = null): array
+    private function validatedRefund(Request $request): array
     {
         $validated = $request->validate([
             'amount' => ['required', 'regex:/^(?:(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{1,2})?|\d+(?:\.\d{1,2})?)$/'],
@@ -604,15 +672,20 @@ class MovementController extends Controller
         if ($amountCents <= 0) {
             throw ValidationException::withMessages(['amount' => 'El importe debe ser mayor que cero.']);
         }
+
+        return [$validated, $amountCents, $occurredOn];
+    }
+
+    private function checkRefundLimit(Movement $original, int $amountCents, CarbonImmutable $occurredOn, ?Movement $current = null): void
+    {
+        $this->ensureRefundableExpense($original);
         if ($occurredOn->toDateString() < $original->occurred_on->toDateString()) {
             throw ValidationException::withMessages(['occurred_on' => 'La devolución no puede ser anterior al gasto original.']);
         }
         $otherRefunded = (int) $original->refunds()->whereNull('trashed_at')->when($current !== null, fn ($query) => $query->whereKeyNot($current->id))->sum('amount_cents');
-        if ($otherRefunded + $amountCents > $original->amount_cents) {
+        if ($otherRefunded + $amountCents > ($original->budget_amount_cents ?? $original->amount_cents)) {
             throw ValidationException::withMessages(['amount' => 'Las devoluciones no pueden superar el importe pendiente del gasto.']);
         }
-
-        return [$validated, $amountCents, $occurredOn];
     }
 
     private function mainCategory(Project $project, int $categoryId, CategoryType $type, ?int $currentId = null): Category
@@ -694,7 +767,15 @@ class MovementController extends Controller
     /** @return array<string, mixed> */
     private function selectorData(Project $project, ?Movement $current = null, ?CustomFieldValues $customFields = null): array
     {
+        $advance = $current?->advance;
+
         return [
+            'advance' => $advance,
+            'appliedCents' => $advance ? (int) $advance->activeAllocations()->sum('amount_cents') : 0,
+            'refundedCents' => $current ? (int) $current->refunds()->whereNull('trashed_at')->sum('amount_cents') : 0,
+            'advanceParties' => $project->advanceParties()
+                ->where(fn ($query) => $query->whereNull('archived_at')->when($advance, fn ($q) => $q->orWhereKey($advance->party_id)))
+                ->orderBy('name')->get(['id', 'name', 'archived_at']),
             'categories' => $project->categories()->whereNull('parent_id')
                 ->where(fn ($query) => $query->whereNull('archived_at')->when($current?->category_id, fn ($q, $id) => $q->orWhereKey($id)))
                 ->with(['children' => fn ($query) => $query->where(fn ($children) => $children->whereNull('archived_at')->when($current?->subcategory_id, fn ($q, $id) => $q->orWhereKey($id)))])

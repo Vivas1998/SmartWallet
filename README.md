@@ -2,15 +2,33 @@
 
 **Nombre:** SmartWallet, definitivo
 **Año objetivo:** 2026; adelantado respecto a la planificación inicial de 2027
-**Versión:** 1.4.1
+**Versión:** 1.5.0
+**Estado:** integrada y comprobada en desarrollo local, pendiente de publicación
 
 Antes de actualizar un volumen existente, consulta la [configuración privada](SEGURIDAD_LOCAL.md).
-**Estado:** alertas y confirmaciones integradas en desarrollo local
 **Fecha de cierre de 1.1:** 23 de septiembre de 2026
 **Fecha de cierre de 1.2:** 24 de septiembre de 2026
 **Inicio de la preparación:** 13 de septiembre de 2026
 **Fecha máxima de la versión 1.0:** 31 de diciembre de 2026
 **Presupuesto de desarrollo:** 0 €
+
+## Novedades de 1.5.0
+
+Al crear o editar un gasto, marca **He adelantado dinero** e indica la persona
+o entidad y cuánto esperas recuperar. El pago completo sale de tu cuenta.
+Solo tu parte consume presupuesto. Puedes corregir también compras de otros meses.
+
+En **Finanzas → Adelantos**, abre la ficha y pulsa **Compensar**. Puedes
+registrar un reembolso, vincular un ingreso ya registrado, descontar una
+aportación a la cuenta común o asumir una parte como gasto propio. Si adelantaste
+80 € para una cuota de 100 €, los 20 € restantes salen de la cuenta cuando
+registres su pago. En **Patrimonio** puedes incluir los adelantos pendientes
+solo en tu vista del proyecto.
+
+Consulta los [ejemplos con importes](REQUISITOS_1_5.md#casos-de-uso-y-resultados-esperados)
+y los [resultados de aceptación](ACEPTACION_1_5.md). Para actualizar, conserva
+el volumen y los dos archivos de entorno. La [guía de actualización](INSTALACION_EN_OTRO_EQUIPO.md#7-actualizar-smartwallet-en-ese-equipo)
+explica cómo aplicar la migración que añade las cinco tablas de adelantos.
 
 ## Novedades de 1.4.1
 
@@ -20,13 +38,8 @@ recibe el foco inicial. Las operaciones correctas muestran un aviso de cuatro
 segundos sin importes. Los errores y los avisos que requieren revisión
 permanecen en la página.
 
-Al actualizar desde 1.4.0, ajusta `APP_VERSION=1.4.1` en `web/.env` y sigue la
-[guía de actualización](INSTALACION_EN_OTRO_EQUIPO.md). En Docker Compose,
-el arranque del servicio `node` instala las dependencias de `package-lock.json`.
-Si sirves los recursos compilados, vuelve a ejecutar `npm ci --ignore-scripts`
-y `npm run build` en `web` con Node 24. SweetAlert2 se sirve con los recursos
-locales de la aplicación. La estructura de MySQL se mantiene y puedes
-conservar el volumen existente.
+SweetAlert2 se sirve con los recursos locales de la aplicación. La actualización
+de 1.4.0 a 1.4.1 conservó la estructura de MySQL.
 
 ## Novedades de 1.4.0
 
@@ -129,20 +142,24 @@ en [Instalación local](INSTALACION_LOCAL.md). La preparación de Windows, trasl
 del código y migración opcional de datos a otra máquina están en
 [Instalación en otro equipo](INSTALACION_EN_OTRO_EQUIPO.md).
 
-Las pruebas se ejecutan con .\\scripts\\test.ps1. El lanzador y PHPUnit
-comprueban que el entorno sea testing y que el nombre de la base termine en
-_test. Si no se cumplen ambas condiciones, cancelan la ejecución antes de
+Las pruebas se ejecutan con `.\scripts\test.ps1`. El lanzador y PHPUnit
+comprueban que el entorno sea `testing` y que el nombre de la base termine en
+`_test`. Si no se cumplen ambas condiciones, cancelan la ejecución antes de
 modificar datos.
 
 ## Próximo hito
 
-Están disponibles la [gestión de créditos y amortizaciones](CREDITOS_1_3.md)
-y la [calculadora de patrimonio](PATRIMONIO_1_3_1.md). En desarrollo local se han
-añadido las [transferencias entre proyectos](TRANSFERENCIAS_ENTRE_PROYECTOS.md).
-La versión 1.3.3 incorpora los [cuatro roles](ROLES_Y_PERMISOS.md).
-Los ajustes 1.3.4 a 1.3.8 refuerzan el acceso, el historial y el aislamiento local. Consulta la [guía de actualización](SEGURIDAD_LOCAL.md) y las [comprobaciones pendientes en el servidor](FUNCIONES.md#revisión-de-seguridad).
+Tras publicar la 1.5.0, el siguiente paso del [plan de entregas](FUTURAS_VERSIONES.md#plan-de-entregas)
+es revisar la 1.6.0 de Movimientos. Incluye favoritos, edición masiva,
+borradores y búsquedas o filtros guardados.
 
 ## Implementado hasta ahora
+
+Están disponibles la [gestión de créditos y amortizaciones](CREDITOS_1_3.md),
+la [calculadora de patrimonio](PATRIMONIO_1_3_1.md) y las
+[transferencias entre proyectos](TRANSFERENCIAS_ENTRE_PROYECTOS.md).
+La versión 1.3.3 incorpora los [cuatro roles](ROLES_Y_PERMISOS.md).
+Los ajustes 1.3.4 a 1.3.8 refuerzan el acceso, el historial y el aislamiento local. Consulta la [guía de actualización](SEGURIDAD_LOCAL.md) y las [comprobaciones pendientes en el servidor](FUNCIONES.md#revisión-de-seguridad).
 
 - Registro, inicio y cierre de sesión, recordatorio de sesión y recuperación de
   contraseña sin revelar si una cuenta existe.
@@ -319,15 +336,17 @@ Los ajustes 1.3.4 a 1.3.8 refuerzan el acceso, el historial y el aislamiento loc
   cinco años, saldos y recorrido completo para exportación CSV.
 - Generador de datos de desarrollo compatible con el correo normalizado y con una
   contraseña de demostración que respeta la longitud mínima.
-- Migraciones aplicadas en la base persistente de desarrollo.
-- 158 pruebas automáticas, con 1610 comprobaciones, ejecutadas exclusivamente contra
-  `smartwallet_test`.
+- La [aceptación de la 1.5.0](ACEPTACION_1_5.md) verificó las 23 migraciones
+  en MySQL temporal y la conservación de los datos de prueba al actualizar.
+  La suite superó 233 pruebas con 2.934 comprobaciones en `smartwallet_test`.
 
 ## Documentación
 
 - [Requisitos aprobados](REQUISITOS.md)
 - [Requisitos de la versión 1.1](REQUISITOS_1_1.md)
 - [Requisitos de la versión 1.2](REQUISITOS_1_2.md)
+- [Adelantos y compensaciones de la versión 1.5.0](REQUISITOS_1_5.md)
+- [Inventario de funciones](FUNCIONES.md)
 - [Experiencia de usuario](EXPERIENCIA_USUARIO.md)
 - [Sistema de diseño](SISTEMA_DISENO.md)
 - [Modelo de datos propuesto](MODELO_DATOS.md)
@@ -345,6 +364,7 @@ Los ajustes 1.3.4 a 1.3.8 refuerzan el acceso, el historial y el aislamiento loc
 - [Preparación de la liberación 1.1](LIBERACION_1_1.md)
 - [Matriz de aceptación de 1.2](ACEPTACION_1_2.md)
 - [Preparación de la liberación 1.2](LIBERACION_1_2.md)
+- [Aceptación local y comprobación del DDL de 1.5.0](ACEPTACION_1_5.md)
 - [Registro de cambios](CHANGELOG.md)
 - [Registro de decisiones](DECISIONES.md)
 - [Mejoras y futuras versiones](FUTURAS_VERSIONES.md)

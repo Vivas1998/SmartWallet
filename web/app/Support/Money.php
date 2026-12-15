@@ -8,6 +8,8 @@ use InvalidArgumentException;
 
 final class Money
 {
+    public const POSITIVE_AMOUNT_RULE = 'regex:/^(?:\d{1,3}(?:\.\d{3}){1,4}(?:,\d{1,2})?|\d{1,15}(?:[,.]\d{1,2})?)$/D';
+
     public static function toCents(string $value): int
     {
         $value = str_replace([' ', "\u{00A0}"], '', trim($value));

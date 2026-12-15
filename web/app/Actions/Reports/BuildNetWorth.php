@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Actions\Reports;
 
+use App\Actions\Advances\AdvanceBalances;
 use App\Enums\FinancialAccountType;
 use App\Models\Project;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -16,6 +18,7 @@ final class BuildNetWorth
         'savings' => 'Ahorro',
         'investments' => 'Inversiones · capital aportado',
         'card_credit' => 'Tarjetas con saldo a favor',
+        'advances' => 'Adelantos por recuperar',
     ];
 
     private const NEGATIVE = [
@@ -25,18 +28,20 @@ final class BuildNetWorth
         'negative_investments' => 'Inversiones con aportación neta negativa',
     ];
 
+    public function __construct(private AdvanceBalances $advances) {}
+
     /**
-     * Read bank entries and loan principal in the same MySQL snapshot. A payment
-     * changes both, and mixing two snapshots would temporarily count it twice.
+     * Leer cuentas, créditos y adelantos en la misma instantánea. Un cobro reduce
+     * el pendiente al mismo tiempo que aumenta la cuenta.
      *
      * @return array<string, mixed>
      */
-    public function handle(Project $project, bool $includeArchived = false): array
+    public function handle(Project $project, bool $includeArchived = false, ?User $viewer = null): array
     {
         $today = CarbonImmutable::today($project->timezone ?: 'Europe/Madrid');
         $date = $today->toDateString();
 
-        [$accounts, $loans] = DB::transaction(fn () => [
+        [$accounts, $loans, $pending, $includeAdvances] = DB::transaction(fn () => [
             $project->financialAccounts()
                 ->withSum(['entries as entries_total' => fn ($entries) => $entries
                     ->where('project_id', $project->id)
@@ -45,6 +50,8 @@ final class BuildNetWorth
             $project->loans()->where('remaining_cents', '>', 0)
                 ->where('started_on', '<=', $date)->orderBy('name')
                 ->get(['id', 'name', 'remaining_cents']),
+            $this->advances->outstanding($project, $today),
+            $viewer && $this->advances->includedInNetWorth($project, $viewer),
         ]);
 
         $groups = array_fill_keys(array_keys(self::POSITIVE + self::NEGATIVE), []);
@@ -86,6 +93,9 @@ final class BuildNetWorth
             $groups['loans'][] = ['name' => $loan->name, 'amount' => $loan->remaining_cents, 'loan_id' => $loan->id];
         }
 
+        if ($includeAdvances && $pending > 0) {
+            $groups['advances'][] = ['name' => 'Pendiente de recuperar', 'amount' => $pending];
+        }
         $groups = array_filter($groups);
         $totals = array_map(fn (array $items): int => array_sum(array_column($items, 'amount')), $groups);
         $positive = array_sum(array_intersect_key($totals, self::POSITIVE));
@@ -101,6 +111,9 @@ final class BuildNetWorth
             'positive_cents' => $positive,
             'negative_cents' => $negative,
             'net_cents' => $positive - $negative,
+            'without_advances_cents' => $positive - $negative - ($includeAdvances ? $pending : 0),
+            'pending_cents' => $pending,
+            'includeAdvances' => $includeAdvances,
             'archivedCount' => $archivedCount,
             'includeArchived' => $includeArchived,
             'futureCount' => $futureCount,

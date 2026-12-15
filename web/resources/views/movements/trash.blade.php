@@ -11,7 +11,11 @@
         <div class="movement-table-wrap"><table class="movement-table"><thead><tr><th>Movimiento</th><th>Cuenta</th><th>Retirado por</th><th>Eliminación definitiva</th><th class="movement-table__amount">Importe</th><th>Acción</th></tr></thead><tbody>
             @foreach ($movements as $movement)
                 <tr><td data-label="Movimiento"><strong>{{ $movement->concept }}</strong><small>{{ $movement->typeLabel() }} · {{ $movement->occurred_on->format('d/m/Y') }}</small></td><td data-label="Cuenta">{{ $movement->account?->name }}@if ($movement->destinationAccount) → {{ $movement->destinationAccount->name }}@endif</td><td data-label="Retirado por">{{ $movement->deletedBy?->name ?? 'Sistema' }}</td><td data-label="Eliminación definitiva"><strong>{{ $movement->purge_at?->format('d/m/Y H:i') }}</strong><small>{{ $movement->purge_at?->diffForHumans() }}</small></td><td class="movement-table__amount" data-label="Importe">{{ $movement->formattedAmount() }}</td><td data-label="Acción">@can('recordMovements', $project)
-                    @if($movement->transfer_pair)
+                    @if ($movement->cancelledAdvanceEntries->isNotEmpty())
+                        <small>Operación anulada. Vuelve a registrarla desde
+                            <a class="text-link" href="{{ route('advances.show', [$project, $movement->cancelledAdvanceEntries->first()->party_id]) }}">Adelantos</a>.
+                        </small>
+                    @elseif($movement->transfer_pair)
                         @if($restorablePairs->contains($movement->transfer_pair))
                             <form method="post" action="{{ route('project-transfers.change', [$project, $movement]) }}">
                                 @csrf @method('patch')
@@ -21,7 +25,14 @@
                             Se necesita acceso a ambos proyectos.
                         @endif
                     @else
-                    <form action="{{ route('movements.restore', [$project, $movement]) }}" method="post">@csrf<button class="button button--secondary button--small" type="submit">Restaurar</button></form>@endif @endcan</td></tr>
+                        @if ($movement->advance)
+                            <small>{{ $movement->advance->party->name }} · Se recuperará el pendiente de {{ number_format($movement->advance->amount_cents / 100, 2, ',', '.') }} €.</small>
+                            @if ($movement->advance->party->archived_at)
+                                <small>La ficha seguirá archivada. Reactívala cuando quieras compensar el gasto.</small>
+                            @endif
+                        @endif
+                        <form action="{{ route('movements.restore', [$project, $movement]) }}" method="post">@csrf<button class="button button--secondary button--small" type="submit">Restaurar</button></form>
+                    @endif @endcan</td></tr>
             @endforeach
         </tbody></table></div>
         {{ $movements->links() }}

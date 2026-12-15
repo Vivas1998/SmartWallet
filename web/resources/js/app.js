@@ -1,4 +1,8 @@
 import './loans.js';
+import './advances.js';
+import './expense-advance.js';
+import './advance-collection.js';
+import './advance-settlement.js';
 import './navigation.js';
 import './alerts.js';
 import './category-order.js';

@@ -168,7 +168,7 @@ final class BuildMonthlyCalendar
                 paidByUserId: $movement->paid_by_user_id,
                 movementId: $movement->id,
                 tagIds: $movement->tags->modelKeys(),
-            ))
+            ) + ['budget_cents' => $movement->budget_amount_cents])
             ->all();
     }
 
@@ -214,7 +214,7 @@ final class BuildMonthlyCalendar
                     plannedMovementId: $planned->id,
                     punctuality: $this->punctuality($planned->due_on->toDateString(), $effectiveOn),
                     tagIds: $planned->tags->modelKeys(),
-                );
+                ) + ['budget_cents' => $movement?->budget_amount_cents];
             })
             ->all();
     }
@@ -312,7 +312,7 @@ final class BuildMonthlyCalendar
             recurrenceOccurrenceId: $occurrence->id,
             punctuality: $this->punctuality($occurrence->scheduled_on->toDateString(), $effectiveOn),
             tagIds: $template->tags->modelKeys(),
-        );
+        ) + ['budget_cents' => $completed ? $movement?->budget_amount_cents : null];
     }
 
     /** @return array<string, mixed> */

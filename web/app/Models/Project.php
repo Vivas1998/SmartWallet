@@ -65,6 +65,26 @@ class Project extends Model
             ->withTimestamps();
     }
 
+    public function advanceParties(): HasMany
+    {
+        return $this->hasMany(AdvanceParty::class);
+    }
+
+    public function advances(): HasMany
+    {
+        return $this->hasMany(Advance::class);
+    }
+
+    public function advanceOperations(): HasMany
+    {
+        return $this->hasMany(AdvanceOperation::class);
+    }
+
+    public function advancePreferences(): HasMany
+    {
+        return $this->hasMany(AdvancePreference::class);
+    }
+
     public function loans(): HasMany
     {
         return $this->hasMany(Loan::class);

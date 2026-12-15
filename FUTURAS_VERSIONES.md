@@ -1,7 +1,29 @@
 # Mejoras y futuras versiones
 
-**Creado:** 13 de septiembre de 2026
-**Estado:** lista de evolución; no implica fecha de entrega
+Creado el 13 de septiembre de 2026. Plan revisado el 15 de diciembre de 2026.
+
+## Plan de entregas
+
+La versión publicada es la [1.4.0](CHANGELOG.md#140--2026-12-08). La
+[1.4.1](CHANGELOG.md#141--2026-12-14) y la [1.5.0](ACEPTACION_1_5.md) están
+integradas y comprobadas en desarrollo local.
+Se trabaja en la serie 1.x, una entrega cada vez. Antes de programar cada
+bloque se revisarán su comportamiento y sus pruebas. Las versiones indican
+el orden previsto, sin fechas de entrega.
+
+| Versión | Contenido | Situación |
+|---|---|---|
+| 1.4.1 | [Alertas y confirmaciones con SweetAlert2](#alertas-y-confirmaciones-con-sweetalert2) | Comprobada en desarrollo local |
+| 1.5.0 | [Adelantos y compensaciones](REQUISITOS_1_5.md) | [Ocho bloques comprobados en desarrollo local](ACEPTACION_1_5.md) |
+| 1.6.0 | Movimientos avanzados. Favoritos, edición masiva, borradores y filtros guardados (2, 4, 5 y 18) | Planificada |
+| 1.7.0 | Presupuestos avanzados. Fondos para gastos anuales y presupuestos de eventos o viajes (9 y 10) | Planificada |
+| 1.8.0 | Estadísticas. Comparaciones parciales, explicación del gasto, indicadores y diferencias entre saldo y presupuesto (13, 14, 16 y 20) | Planificada |
+| 1.9.0 | Panel personalizable, evolución del patrimonio y simulación de cambios económicos (17, 12 y 11) | Planificada |
+
+Las [13 mejoras seleccionadas](#mejoras-elegidas-para-próximas-versiones)
+conservan sus identificadores originales. El [gestor de inversiones](#gestor-de-inversiones)
+abrirá la serie 2.x al terminar los bloques anteriores. El [despliegue seguro](#seguridad-y-despliegue)
+queda aplazado hasta nuevo aviso.
 
 ## Versión 1.1 publicada
 
@@ -166,6 +188,43 @@ vacío y la papelera de movimientos. En transferencias entre proyectos
 se comprobaron las fechas vencidas y las acciones separadas de actualizar
 y retirar los dos apuntes, incluso con un importe de edición vacío.
 
+## Versión 1.5.0 comprobada en local — Adelantos y compensaciones
+
+El 13 de diciembre de 2026 se aprobaron las doce funciones de esta mejora.
+El [documento de requisitos de la 1.5.0](REQUISITOS_1_5.md) recoge los flujos,
+los ejemplos con importes y las pruebas realizadas. El 14 de diciembre se cerraron
+las [decisiones sobre permisos, patrimonio, meses anteriores y papelera](REQUISITOS_1_5.md#decisiones-del-14-de-diciembre-de-2026).
+El bloque 1 incluye la migración incremental y las reglas internas. El [bloque 2](REQUISITOS_1_5.md#bloque-2-adelantos-y-fichas)
+incorpora la consulta de Adelantos y la gestión de personas y entidades.
+El [bloque 3](REQUISITOS_1_5.md#bloque-3-adelantos-en-movimientos) incorpora adelantos
+totales y parciales al crear o editar un gasto. El [bloque 4](REQUISITOS_1_5.md#bloque-4-reembolsos-e-ingresos-vinculados)
+permite registrar reembolsos y vincular ingresos existentes. El [bloque 5](REQUISITOS_1_5.md#bloque-5-aportaciones-y-gasto-propio)
+incluye el reparto de aportaciones, el pago de diferencias y el gasto asumido.
+El [bloque 6](REQUISITOS_1_5.md#bloque-6-presupuestos-cierres-informes-y-patrimonio)
+integra estos datos en presupuestos, cierres, informes y Patrimonio. El [bloque 7](REQUISITOS_1_5.md#bloque-7-historial-y-anulaciones)
+incorpora las anulaciones, los filtros y el historial, y completa los permisos, la edición y la papelera.
+El [bloque 8](ACEPTACION_1_5.md) cerró las pruebas de aceptación, accesibilidad,
+actualización e instalación con el DDL en un entorno temporal.
+
+### Adelantos y reembolsos de terceros
+
+1. Añadir **Finanzas → Adelantos** con los importes pendientes por proyecto.
+2. Crear personas y entidades externas sin darles acceso a SmartWallet.
+3. Marcar un pago como adelanto total o parcial y separar la parte propia.
+4. Registrar reembolsos totales o parciales en la cuenta que recibe el dinero.
+5. Vincular un ingreso ya registrado sin duplicar el abono.
+6. Compensar una aportación pendiente sin movimiento bancario.
+7. Calcular la diferencia y registrar su pago cuando se produzca.
+8. Aplicar varios adelantos por antigüedad o selección manual.
+9. Configurar el consumo de presupuesto y permitir asumir un resto como gasto propio.
+10. Incluir opcionalmente los adelantos pendientes en el patrimonio.
+11. Consultar el historial, filtrar y anular compensaciones.
+12. Reflejar las operaciones y los pendientes en los informes mensuales y anuales.
+
+Los [casos de uso](REQUISITOS_1_5.md#casos-de-uso-y-resultados-esperados)
+incluyen el antivirus de 55 €, la aportación de 100 € con adelantos de 120 €,
+80 € o 100 €, y la compensación de cuatro compras en una sola operación.
+
 ## Seguimiento de seguridad
 
 La [revisión de seguridad](FUNCIONES.md#revisión-de-seguridad) de 1.3.3
@@ -176,12 +235,84 @@ se realizó en desarrollo local. Los ajustes 1.3.4 a 1.3.8 incluyen correcciones
 - Mantener el registro abierto por ahora. Incorporar la verificación del correo al registrarse y al cambiar de dirección en una versión futura.
 - Aplazar HTTPS hasta la revisión del despliegue. Mantener el acceso limitado a redes de confianza mientras se use HTTP.
 
-## Mejoras candidatas sin versión asignada
+## Mejoras elegidas para próximas versiones
+
+Selección del 13/12/2026. El [plan de entregas](#plan-de-entregas) distribuye
+estas 13 mejoras entre la 1.6.0 y la 1.9.0. El alcance detallado de cada
+bloque se revisará antes de comenzar su implementación.
+
+| N.º | Mejora | Comportamiento previsto |
+|---:|---|---|
+| 2 | Movimientos favoritos | Guardar movimientos frecuentes sin periodicidad fija. Precargar cuenta, concepto, categoría, subcategoría y demás campos para revisar el importe y confirmar. |
+| 4 | Edición masiva de movimientos | Seleccionar varios registros y cambiar en conjunto la clasificación, etiquetas, cuenta, pagador o campos personalizados. Mostrar los cambios antes de aplicarlos. |
+| 5 | Borradores de movimientos | Guardar datos incompletos y terminar de registrarlos después. Hasta la confirmación, excluirlos de saldos, presupuestos e informes de operaciones reales. |
+| 9 | Fondos para gastos anuales | Reservar cada mes una parte de un gasto periódico. Por ejemplo, reservar 40 € al mes para un seguro de 480 €. Registrar el pago bancario en su fecha real sin duplicar el consumo presupuestario. |
+| 10 | Presupuestos para eventos y viajes | Fijar fechas, etiqueta y límites por categoría dentro del proyecto. Comparar lo previsto y lo gastado durante el evento, incluso si abarca varios meses, contando cada pago una sola vez. |
+| 11 | Simulador de cambios económicos | Probar cambios de sueldo, gastos, alquiler, compras o aportaciones y comparar su impacto mensual y anual en el ahorro sin alterar los datos reales. |
+| 12 | Evolución histórica del patrimonio | Consultar por fecha las cuentas, inversiones, deudas y adelantos incluidos. Mostrar la evolución, los máximos y mínimos y el cambio mensual y anual por proyecto. |
+| 13 | Comparación hasta el mismo día del mes | Comparar, por ejemplo, los días 1 a 13 de diciembre con los días 1 a 13 de meses anteriores. Mostrar la diferencia en euros y porcentaje y aclarar los periodos comparados. |
+| 14 | Explicación de los cambios en el gasto | Identificar las categorías y operaciones que explican el aumento o descenso. Distinguir cambios en la frecuencia de compra y en el importe medio mediante cálculos locales. |
+| 16 | Indicadores financieros personales | Consultar tasas de ahorro e inversión, cuotas respecto a ingresos, peso de gastos fijos, gasto diario y por compra, meses de gastos cubiertos y días sin gasto. Definir objetivos y ver su evolución. |
+| 17 | Panel principal personalizable | Permitir que cada usuario elija, oculte y ordene los bloques del resumen de cada proyecto sin modificar el panel del resto de miembros. |
+| 18 | Filtros guardados y búsquedas favoritas | Reutilizar combinaciones de filtros y periodos relativos, como los últimos 30 días o el año actual, aplicando los permisos vigentes en cada consulta. |
+| 20 | Diferencias entre saldo y presupuesto | [¿Dónde se ha ido mi dinero?](#dónde-se-ha-ido-mi-dinero) permitirá distinguir los movimientos de dinero del consumo del presupuesto y consultar los apuntes que explican cada importe. |
+
+### Dónde se ha ido mi dinero
+
+La mejora 20 explicará cómo se pasa del saldo inicial al final y qué
+operaciones han consumido presupuesto. Cada fila permitirá abrir los
+movimientos correspondientes del proyecto y periodo seleccionados.
+
+Ejemplo de un proyecto personal con una aportación a otro proyecto y un
+adelanto íntegramente recuperable. La columna bancaria refleja la cuenta
+corriente de origen.
+
+| Operación | Variación de la cuenta | Presupuesto consumido |
+|---|---:|---:|
+| Nómina | +2.000 € | 0 € |
+| Gastos personales | −450 € | 450 € |
+| Aportación al proyecto común | −800 € | 0 € |
+| Aportación a inversiones | −100 € | 0 € |
+| Adelanto a otra persona | −55 € | 0 € |
+| **Total** | **+595 €** | **450 €** |
+
+De los 1.405 € que salieron de la cuenta, 955 € corresponden a la aportación
+común, la inversión y el adelanto. Los 450 € restantes consumen presupuesto.
+Si se consultan varias cuentas del mismo proyecto, las transferencias entre
+las cuentas seleccionadas se compensarán en la variación conjunta.
+
+## Serie 2.x tras la 1.9.0
 
 ### Gestor de inversiones
 
-Pendiente para una versión futura. El alcance y la prioridad se decidirán
-antes de implementarlo.
+El [gestor de inversiones](INVERSIONES_PROPUESTA.md) sustituirá por completo
+al Excel tras migrar y verificar los datos. Se podrá activar de forma
+independiente en cada proyecto. La antigua propuesta 2.1.0 pasa a la
+2.0.0. Se propone desplazar también un puesto las siguientes cuatro
+entregas de interés, conservando el orden para revisarlas por separado.
+
+| Versión prevista | Bloque | Alcance |
+|---|---|---|
+| 2.0.0 | Cartera y migración del Excel | Activación por proyecto, brókeres, activos, compras, ventas, comisiones, efectivo, coste medio e importación con comprobación del historial. |
+| 2.1.0 | Cotizaciones y rentabilidad | Precios automáticos y manuales, valoración, rendimiento, cierres históricos e integración con el patrimonio. |
+| 2.2.0 | Rebalanceo y alertas | Pesos objetivo, propuestas de compra y venta, avisos por precio y revisión de la reserva táctica. |
+| 2.3.0 | Planificación a largo plazo | Planes alternativos con plazos libres, aportaciones y comparación entre proyecciones y resultados reales. |
+| 2.4.0 | Importación general de movimientos | Plantilla CSV, vista previa, detección de duplicados y categorización automática modificable. Es independiente de la migración del Excel de inversiones. |
+
+### Criterios para sustituir el Excel
+
+- Recuperar el historial desde el inicio. Registrar compras y ventas, fecha,
+  unidades, precio, comisiones y si la compra fue automática o manual.
+- Actualizar automáticamente las cotizaciones y consultar su histórico, el
+  precio medio de compra, las posiciones y la evolución de la cartera.
+- Definir avisos por activo al alcanzar un objetivo superior o un límite
+  inferior de pérdida (*stop loss*). Mostrar el precio y la hora observados.
+- Calcular el rebalanceo con propuestas de compra y venta y reglas editables.
+  Los avisos y las propuestas quedan separados de las órdenes en el bróker.
+- Crear, editar y comparar planes alternativos con plazos elegidos por el
+  usuario. El plan a 30 años será una opción entre otras.
+- Revisar por separado las funciones que siguen en pruebas en el Excel,
+  en particular los cierres diarios y el control de la reserva táctica.
 
 Actualmente, [Patrimonio](PATRIMONIO_1_3_1.md) calcula el capital registrado
 en cada cuenta de inversión a partir del saldo inicial, las aportaciones y las
@@ -193,32 +324,51 @@ operaciones, el gestor mostraría una ganancia de 120 €. Al integrar la valora
 en Patrimonio, esa cartera contaría una sola vez por 1.120 €. La variación de
 valor tampoco consumiría presupuesto ni generaría un ingreso en efectivo.
 
-Queda por decidir qué activos admitir, cómo registrar compras, ventas,
-dividendos y comisiones, qué evolución histórica mostrar y si las valoraciones
-se introducirán a mano o se podrán actualizar mediante cotizaciones externas.
+Queda por concretar el método de importación, los activos y brókeres admitidos,
+las reglas de valoración, los dividendos y el origen de las cotizaciones.
 
-### Otras mejoras
+## Mejoras candidatas sin versión asignada
 
-- Avisos de facturas y vencimientos.
-- Importación CSV mediante plantilla propia y detección de duplicados.
-- Categorización automática siempre modificable.
-- División de gastos, cálculo de deudas y liquidaciones entre miembros.
-- Estudiar los adelantos y reembolsos parciales, incluida la compensación de
-  una aportación pendiente cuando no hay un nuevo movimiento de dinero.
-- Conexión y sincronización bancaria automática.
-- Fotografías de recibos y reconocimiento OCR.
-- Varias monedas y conversión de divisas.
-- Conciliación bancaria.
-- Predicciones y proyecciones financieras.
-- Informes PDF y Excel.
-- Notificaciones por correo, navegador o móvil.
-- Aplicación instalable y funcionamiento sin conexión.
-- API, webhooks e integraciones externas.
-- Otros permisos personalizados más allá de la revisión de roles de la serie 1.3.
-- Aprobación de gastos.
-- Funciones fiscales y gestión de suscripciones.
+### Propuestas aplazadas
 
-## Versión 2.0.0 planificada — Seguridad y despliegue
+El 13/12/2026 se decidió conservar estas siete posibilidades fuera de la
+selección para próximas versiones.
+
+| N.º | Mejora | Posible uso |
+|---:|---|---|
+| 1 | Desglosar un gasto en varias categorías | Repartir el importe de un solo pago entre varias categorías, con posibles devoluciones parciales por concepto. |
+| 3 | Duplicar movimientos | Abrir una copia editable de un movimiento anterior y confirmarla con nuevos datos. |
+| 6 | Pagos combinados | Distribuir una compra entre efectivo, tarjeta y otras cuentas con un solo gasto presupuestario. |
+| 7 | Presupuesto diario disponible | Dividir el presupuesto restante entre los días que quedan y ofrecer una segunda cifra descontando los pagos pendientes. |
+| 8 | Redistribución de presupuestos entre categorías | Mover parte de un límite a otra categoría sin cambiar el presupuesto global, conservando el historial. |
+| 15 | Estadísticas por establecimiento | Registrar el comercio y comparar frecuencia, gasto total e importe medio por establecimiento. |
+| 19 | Saldo histórico de las cuentas | Mostrar el saldo después de cada operación y consultar cuánto había en una cuenta en una fecha concreta. |
+
+### Bloques por revisar
+
+Estas once ideas quedan fuera del plan de entregas hasta evaluar si son
+necesarias. La primera columna identifica la propuesta original y no
+reserva números de versión.
+
+| Referencia anterior | Funciones por valorar |
+|---|---|
+| 2.6.0 | Facturas, vencimientos, suscripciones y notificaciones por correo, navegador o móvil. |
+| 2.7.0 | Informes personalizados PDF y Excel y comparaciones avanzadas. |
+| 2.8.0 | División de gastos, deudas y liquidaciones entre miembros. |
+| 2.9.0 | Permisos personalizados y aprobación de gastos. |
+| 2.10.0 | Fotografías de recibos, almacenamiento y reconocimiento OCR. |
+| 2.11.0 | Varias monedas, tipos de cambio y conversión de divisas. |
+| 2.12.0 | Previsiones financieras a partir del historial. |
+| 2.13.0 | Aplicación instalable, funcionamiento sin conexión y sincronización. |
+| 2.14.0 | API, webhooks e integraciones externas. |
+| 2.15.0 | Conexión, sincronización y conciliación bancaria. |
+| 2.16.0 | Clasificación fiscal e informes de apoyo. |
+
+## Seguridad y despliegue
+
+Bloque aplazado hasta nuevo aviso, sin versión asignada. Se mantienen
+las comprobaciones de las instalaciones actuales y la corrección de fallos
+de seguridad en las versiones que corresponda.
 
 - Completar el despliegue seguro de SmartWallet en el homelab a partir de la
   instalación de pruebas.
@@ -233,13 +383,10 @@ se introducirán a mano o se podrán actualizar mediante cotizaciones externas.
   verificado, límites de reintentos, códigos de un solo uso, caducidad breve y un
   método alternativo de recuperación.
 
-La versión 2.0.0 sigue reservada para seguridad y despliegue. Las mejoras
-candidatas anteriores mantienen su propia planificación.
-
 ## Normas de esta lista
 
-- Una mejora no entra en una versión hasta definir requisitos y criterios de
-  aceptación.
+- El plan indica el orden de trabajo. Antes de implementar una mejora se
+  revisan sus requisitos y criterios de aceptación.
 - La prioridad se decidirá con la experiencia de uso de la versión estable.
 - Las mejoras no deben romper el aislamiento entre proyectos ni la exactitud del
   historial financiero.
@@ -262,4 +409,19 @@ candidatas anteriores mantienen su propia planificación.
 | 07-12-2026 | Se planifica la versión 1.4.0 con el rediseño del menú, el arrastre de categorías y el guardado conjunto sin recargas. | Facilitar la navegación y evitar guardar cada cambio de posición por separado. |
 | 07-12-2026 | Se integra el menú lateral en desarrollo para 1.4.0. | Mantener accesibles las secciones al desplazarse y aprovechar el ancho del móvil. |
 | 08-12-2026 | Se integran el arrastre y el guardado conjunto de categorías para 1.4.0. | Permitir varios cambios sin recargas y evitar sobrescribir el trabajo de otro usuario. |
+| 13-12-2026 | Se apuntan las alertas y confirmaciones con SweetAlert2 sin asignarles versión. | Unificar los avisos, empezando por el archivado de categorías. |
+| 13-12-2026 | Se concreta la propuesta de adelantos y cobros vinculados. | Distinguir el gasto propio del dinero pendiente de recuperar, incluso entre meses. |
+| 13-12-2026 | Se aprueban las [12 funciones de la versión 1.5.0](REQUISITOS_1_5.md). | Planificar los adelantos y las compensaciones de aportaciones para su desarrollo posterior. |
+| 13-12-2026 | Se eligen 12 mejoras para próximas versiones, se aplazan 7 y queda una por decidir. | Conservar la selección original sin asignar versiones todavía. |
+| 13-12-2026 | Se amplía la propuesta de inversiones con el seguimiento del Excel, el rebalanceo y el plan plurianual. | Conservar el historial y distinguir operaciones confirmadas, simulaciones y funciones en pruebas. |
+| 13-12-2026 | Se acepta la mejora 20. Quedan 13 elegidas y 7 aplazadas. | Explicar la diferencia entre las salidas bancarias y el consumo de presupuesto. |
+| 13-12-2026 | Se confirma la sustitución del Excel por un módulo opcional por proyecto. | Incorporar cotizaciones automáticas, avisos de salida, rebalanceo con compras y ventas y planes de duración libre. |
+| 13-12-2026 | Se organiza la serie 1.x hasta 1.9.0 y comienza la revisión de 1.4.1. La cartera pasa a 2.0.0 y el despliegue seguro queda aplazado. | Trabajar por bloques y revisar la utilidad de las propuestas originales 2.6.0 a 2.16.0 antes de reservar versiones. |
 | 14-12-2026 | Se aprueban las 12 decisiones de la 1.4.1 y se comprueba SweetAlert2 en desarrollo local. | Unificar confirmaciones y avisos conservando visibles los mensajes que requieren atención. |
+| 14-12-2026 | Se comprueba el [bloque 1 de la 1.5.0](REQUISITOS_1_5.md#bloque-1-comprobado-en-mysql-aislado). | Probar el cambio de esquema con datos ficticios y conservar las bases existentes. |
+| 14-12-2026 | Se comprueba el [bloque 2 de la 1.5.0](REQUISITOS_1_5.md#bloque-2-adelantos-y-fichas). | Consultar saldos por persona o entidad y conservar las fichas archivadas. |
+| 14-12-2026 | Se comprueba el [bloque 3 de la 1.5.0](REQUISITOS_1_5.md#bloque-3-adelantos-en-movimientos). | Separar la parte propia de un pago y el adelanto, también al corregir meses anteriores. |
+| 14-12-2026 | Se comprueban los [cobros](REQUISITOS_1_5.md#bloque-4-reembolsos-e-ingresos-vinculados) y las [aportaciones](REQUISITOS_1_5.md#bloque-5-aportaciones-y-gasto-propio) de la 1.5.0. | Recuperar dinero, compensar cuotas y asumir parte de un gasto. |
+| 14-12-2026 | Se comprueba el [bloque 6 de la 1.5.0](REQUISITOS_1_5.md#bloque-6-presupuestos-cierres-informes-y-patrimonio). | Separar el gasto personal, los pagos reales y el pendiente de recuperar en cada periodo. |
+| 15-12-2026 | Se comprueba el [bloque 7 de la 1.5.0](REQUISITOS_1_5.md#bloque-7-historial-y-anulaciones). | Revisar el efecto de cada corrección, conservar los pagos independientes y consultar el historial. |
+| 15-12-2026 | Se completa la [aceptación local de la 1.5.0](ACEPTACION_1_5.md). | Verificar los casos de uso, la accesibilidad y la equivalencia del DDL con la instalación limpia y la actualización desde 1.4.1. |

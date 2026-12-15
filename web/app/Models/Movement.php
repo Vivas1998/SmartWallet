@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\AdvanceOperationKind;
 use App\Enums\MovementType;
 use App\Support\CustomFieldValues;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -61,6 +62,22 @@ class Movement extends Model
     public function destinationAccount(): BelongsTo
     {
         return $this->belongsTo(FinancialAccount::class, 'destination_account_id');
+    }
+
+    public function advance(): HasOne
+    {
+        return $this->hasOne(Advance::class);
+    }
+
+    public function advanceOperations(): HasMany
+    {
+        return $this->hasMany(AdvanceOperation::class);
+    }
+
+    public function cancelledAdvanceEntries(): HasMany
+    {
+        return $this->advanceOperations()->whereNotNull('voided_at')
+            ->whereIn('kind', [AdvanceOperationKind::Reimbursement, AdvanceOperationKind::DifferencePayment]);
     }
 
     public function originalMovement(): BelongsTo
@@ -134,6 +151,10 @@ class Movement extends Model
             return $this->transfer_side === 'sent' ? 'Transferencia enviada a otro proyecto' : 'Transferencia recibida de otro proyecto';
         }
 
+        if (! $this->loan_id && $this->type === MovementType::Income && $this->budget_amount_cents !== null && $this->budget_amount_cents < $this->amount_cents) {
+            return $this->budget_amount_cents === 0 ? 'Reembolso de adelanto' : 'Ingreso con reembolso';
+        }
+
         return $this->loan_id ? Loan::PAYMENT_TYPES[$this->loan_kind].' de crédito' : $this->type->label();
     }
 
@@ -150,6 +171,7 @@ class Movement extends Model
             ...($this->transfer_pair ? $this->only(['transfer_side', 'transfer_series_id']) : []),
             ...($this->loan_id ? $this->only(['loan_id', 'loan_kind', 'loan_due_on', 'principal_cents', 'interest_cents', 'fee_cents', 'budget_amount_cents']) : []),
             'amount_cents' => $this->amount_cents,
+            ...($this->loan_id === null && $this->budget_amount_cents !== null ? $this->only('budget_amount_cents') : []),
             'occurred_on' => $this->occurred_on->toDateString(),
             'concept' => $this->concept,
             'category_id' => $this->category_id,

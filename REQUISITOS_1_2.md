@@ -13,8 +13,9 @@ SmartWallet 1.2.0 será una mejora funcional de la experiencia local y abarcará
 3. límites presupuestarios para subcategorías;
 4. campos personalizados configurables por proyecto.
 
-El despliegue en homelab y su seguridad asociada quedan fuera de este alcance y
-se reservan para 2.0.0.
+El despliegue en homelab y su seguridad asociada quedan fuera de este alcance.
+La reserva original de 2.0.0 para ese bloque se revisó el 13 de diciembre de
+2026 en el [plan de entregas](FUTURAS_VERSIONES.md#plan-de-entregas).
 
 ## 2. Tema y accesibilidad
 

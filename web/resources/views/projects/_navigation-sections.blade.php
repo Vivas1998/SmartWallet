@@ -11,6 +11,7 @@
         'finance' => ['Finanzas', [
             ['Cuentas', 'bank', 'financial-accounts.index'],
             ['Créditos', 'card', 'loans.index'],
+            ['Adelantos', 'advances', 'advances.index'],
             ['Patrimonio', 'wealth', 'net-worth.show'],
             ['Objetivos', 'target', 'savings-goals.index'],
         ]],

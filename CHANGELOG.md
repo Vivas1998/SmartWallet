@@ -3,6 +3,20 @@
 Este documento sigue el formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto utiliza [versionado semántico](https://semver.org/lang/es/).
 
+## [1.5.0] — 2026-12-15
+
+Mejora funcional de adelantos y compensaciones, comprobada en desarrollo local.
+
+- **Finanzas → Adelantos** agrupa los pagos por persona o entidad externa. Los gastos admiten adelantos totales, parciales y correcciones de meses anteriores.
+- Se puede registrar un reembolso, vincular parte de un ingreso existente o asumir un importe como gasto propio.
+- Las aportaciones admiten reparto por antigüedad o manual, pago posterior de diferencias e imputación opcional al presupuesto de un mes y una categoría.
+- Los informes, el resumen, los presupuestos, los cierres y el calendario distinguen los pagos del gasto propio. Cada usuario decide si incluye el pendiente en su patrimonio por proyecto.
+- Se incorporan filtros, exportación CSV, historial de operaciones y revisión antes de anular o desvincular. Las operaciones activas protegen los movimientos relacionados frente a ediciones y borrados incompatibles.
+- La migración incremental añade cinco tablas. El DDL para una instalación vacía incluye las 40 tablas y las 23 migraciones.
+
+La [aceptación local](ACEPTACION_1_5.md) incluye 233 pruebas con 2.934 comprobaciones,
+la actualización desde 1.4.1 con datos ficticios y los recorridos en Edge.
+
 ## [1.4.1] — 2026-12-14
 
 Ajuste de interfaz en desarrollo local.

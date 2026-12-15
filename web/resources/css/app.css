@@ -1,5 +1,11 @@
 @import 'sweetalert2/dist/sweetalert2.css';
 @import './loans.css';
+@import './advances.css';
+@import './expense-advance.css';
+@import './advance-collection.css';
+@import './advance-settlement.css';
+@import './advance-report.css';
+@import './advance-history.css';
 @import './net-worth.css';
 @import './project-transfers.css';
 @import './navigation.css';

@@ -103,7 +103,7 @@ class ProjectController extends Controller
         $summary = $monthlySummary->handle($project, $month);
 
         $project->load('activeMembers');
-        $worth = $netWorth->handle($project);
+        $worth = $netWorth->handle($project, viewer: $request->user());
 
         $recentMovements = $project->movements()
             ->with(['category', 'subcategory', 'account'])

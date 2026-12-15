@@ -8,6 +8,7 @@
 - [1.2.1](CHANGELOG.md#121--2026-12-04) incorpora el icono con la S en las pestañas, favoritos, accesos directos y cabeceras, incluidos el inicio de sesión y el registro.
 - [1.2.2](CHANGELOG.md#122--2026-12-04) oculta las cuentas archivadas en el panel y permite mostrarlas u ocultarlas desde `Cuentas`. Los propietarios pueden reactivarlas con su historial.
 - El 04/12/2026 Pablo confirmó que `1.2.0` funciona en la VM 100 del MSI. Se comprobó el [acceso desde el sobremesa y el móvil y la persistencia en MySQL tras reiniciar](../../infraestructura/2026-servidor-pruebas/tutoriales/proxmox/01-SMARTWALLET.md#6-probar-la-web-y-la-persistencia).
+- El 12/12/2026 Pablo confirmó la instalación de `1.4.0` en la VM 100. Desde Windows se verificó que [la página de acceso volvió a responder HTTP 200](../../PROBLEMAS_Y_SOLUCIONES.md#p-025--smartwallet-rechaza-el-servidor).
 - La [VM que aloja SmartWallet y MySQL](../../infraestructura/2026-servidor-pruebas/tutoriales/proxmox/01-SMARTWALLET.md#7-guardar-un-respaldo) cuenta con una copia manual y respaldos programados para los domingos. Pablo confirmó que la primera copia automática se completó correctamente el 06/12/2026.
 - El [bloque de créditos de 1.3.0](CREDITOS_1_3.md) incluye cuotas manuales y automáticas, vinculación de gastos, calendario, presupuesto, liquidaciones y simulaciones. Se comprobó en Docker local y se subió a GitHub como [avance de desarrollo](https://github.com/Vivas1998/SmartWallet/commit/0299ede726fe9d02e1cc5493f8a174e651146e80).
 - [1.3.1](PATRIMONIO_1_3_1.md) añade la calculadora de patrimonio por proyecto, comprobada en desarrollo local. El resumen enlaza al desglose de cuentas, inversiones, tarjetas y capital pendiente. Las cuentas archivadas con saldo pueden incluirse en la consulta.
@@ -21,13 +22,26 @@
 - [1.4.0](CHANGELOG.md#140--2026-12-08) incorpora el [menú lateral](FUTURAS_VERSIONES.md#menú-del-proyecto) fijo en escritorio y desplegable en móvil, con selector de proyecto, sección activa y grupos plegables.
 - Desde `1.4.0`, los propietarios y administradores pueden [ordenar categorías y subcategorías](FUTURAS_VERSIONES.md#orden-de-las-categorías) mediante arrastre o flechas, cancelar y guardar varios cambios sin recargar. El servidor detecta conflictos entre editores.
 - [1.4.1](CHANGELOG.md#141--2026-12-14) integra en desarrollo local las [confirmaciones y avisos de SweetAlert2](FUTURAS_VERSIONES.md#alertas-y-confirmaciones-con-sweetalert2). El diálogo identifica la acción, explica sus consecuencias y enfoca **Cancelar**. Los avisos de éxito duran cuatro segundos y omiten importes. Se mantienen los errores y avisos que requieren revisión.
+- [1.5.0 · Adelantos y compensaciones](CHANGELOG.md#150--2026-12-15) permite registrar la parte adelantada de un gasto, corregir meses anteriores y consultar fichas de personas o entidades. Admite reembolsos, vinculación de ingresos, aportaciones con reparto automático o manual, pago de diferencias y gasto asumido.
+- La [1.5.0](REQUISITOS_1_5.md) distingue pagos, gasto propio y pendientes en presupuestos, resumen, calendario, cierres e informes. Incluye la preferencia personal de patrimonio, filtros y CSV, historial de operaciones, anulaciones y protección de la edición y la papelera. [Ocho bloques comprobados en desarrollo local](ACEPTACION_1_5.md), incluida la migración desde 1.4.1.
 
 ## Pendientes
+
+### Versiones 1.6.0 a 1.9.0
+
+El [plan de entregas](FUTURAS_VERSIONES.md#plan-de-entregas) distribuye las
+[13 mejoras elegidas](FUTURAS_VERSIONES.md#mejoras-elegidas-para-próximas-versiones)
+en cuatro bloques que se revisarán e implementarán por orden.
+
+- **1.6.0 · Movimientos.** Favoritos, edición masiva, borradores y filtros o búsquedas guardados.
+- **1.7.0 · Presupuestos.** Fondos para gastos anuales y presupuestos de eventos y viajes.
+- **1.8.0 · Estadísticas.** Comparaciones hasta el mismo día, explicación del gasto, indicadores personales y [diferencias entre saldo y presupuesto](FUTURAS_VERSIONES.md#dónde-se-ha-ido-mi-dinero).
+- **1.9.0 · Personalización y simulación.** Panel por usuario y proyecto, evolución del patrimonio y simulador de cambios económicos.
 
 ### Comprobaciones del despliegue
 
 - [Comprobar los datos al restaurar la VM](../../infraestructura/2026-servidor-pruebas/tutoriales/proxmox/01-SMARTWALLET.md#7-guardar-un-respaldo).
-- Probar la [guía de actualización en Proxmox](../../infraestructura/2026-servidor-pruebas/tutoriales/proxmox/ACTUALIZAR-SMARTWALLET.md) con la siguiente entrega.
+- Registrar las [comprobaciones posteriores a la actualización a 1.4.0](../../infraestructura/2026-servidor-pruebas/tutoriales/proxmox/ACTUALIZAR-SMARTWALLET.md#6-comprobar-la-actualización) en Proxmox, incluidos los datos, el móvil y el planificador.
 
 ### Revisión de seguridad
 
@@ -44,14 +58,20 @@ puerto distinto del habitual. Consulta la [guía de actualización](SEGURIDAD_LO
 - Validar en la VM la actualización, el dominio de recuperación, las claves y permisos efectivos de MySQL, el acceso desde la red y la restauración aislada. La [guía local](SEGURIDAD_LOCAL.md) describe las diferencias de entorno.
 - Revisar las cuentas de demostración y registros previos. Evaluar la vista previa del historial ya purgado antes de aplicar su reducción irreversible.
 - Comprobar las exportaciones en Excel y LibreOffice y la revocación en navegadores reales. Mantener las auditorías periódicas de dependencias.
-- Validar los cambios antes de ampliar el acceso. Mantener separadas las
-  mejoras de despliegue previstas para 2.0.0.
+- Validar los cambios antes de ampliar el acceso. Las mejoras de despliegue
+  quedan aplazadas hasta nuevo aviso.
 
 ## Para una versión futura
 
-- **[Gestor de inversiones](FUTURAS_VERSIONES.md#gestor-de-inversiones).** Incorporar el seguimiento de la cartera por proyecto, su valoración y sus rendimientos. Quedan por decidir el alcance y la versión.
-- Verificar el correo al registrarse y al cambiarlo. Por ahora se permite el registro abierto. HTTPS se abordará con el despliegue seguro.
-- `2.0.0` está planificada para el despliegue seguro, con HTTPS, gestión de secretos, copias, monitorización y doble factor antes del acceso por Internet.
-- Entre las demás candidatas figuran importar CSV, avisar de vencimientos, dividir gastos, gestionar adelantos y reembolsos, sincronizar con el banco y reconocer recibos. La lista completa se conserva en [Mejoras y futuras versiones](FUTURAS_VERSIONES.md#mejoras-candidatas-sin-versión-asignada).
+### Serie 2.x
+
+- **2.0.0 · [Gestor de inversiones](INVERSIONES_PROPUESTA.md).** Tras la 1.9.0 comenzará el módulo opcional por proyecto con la cartera, compras, ventas, efectivo, coste medio y migración del historial del Excel.
+- **[Continuación propuesta](FUTURAS_VERSIONES.md#gestor-de-inversiones).** Cotizaciones y rentabilidad (2.1.0), rebalanceo y alertas de salida (2.2.0) y planes alternativos de duración libre (2.3.0). Completar la sustitución del Excel tras comprobar el ciclo completo.
+- **2.4.0 propuesta · Importación general.** Plantilla CSV, vista previa, detección de duplicados y categorización automática modificable.
+
+### Sin versión asignada
+
+- [Seguridad y despliegue](FUTURAS_VERSIONES.md#seguridad-y-despliegue) aplazados hasta nuevo aviso. Se conservan la verificación del correo al registrarse y cambiarlo, HTTPS, gestión de secretos, copias cifradas, restauración, monitorización y doble factor antes de abrir el acceso por Internet.
+- Los [11 bloques de la propuesta original 2.6.0 a 2.16.0](FUTURAS_VERSIONES.md#bloques-por-revisar) quedan pendientes de valorar. Se mantienen aparte las [7 ideas aplazadas](FUTURAS_VERSIONES.md#propuestas-aplazadas).
 
 [Registro de entregas](CHANGELOG.md) · [Aceptación de 1.2.0](ACEPTACION_1_2.md)

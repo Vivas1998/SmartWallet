@@ -4,7 +4,7 @@
 @section('title', ($editing ? 'Editar devolución' : 'Nueva devolución').' en '.$project->name)
 
 @section('content')
-    @php($availableCents = $original->amount_cents - ($editing ? (int) $original->refunds()->whereNull('trashed_at')->whereKeyNot($movement->id)->sum('amount_cents') : $refundedCents))
+    @php($availableCents = ($original->budget_amount_cents ?? $original->amount_cents) - ($editing ? (int) $original->refunds()->whereNull('trashed_at')->whereKeyNot($movement->id)->sum('amount_cents') : $refundedCents))
     <header class="page-heading page-heading--compact"><div class="page-heading__copy"><a class="back-link" href="{{ route('movements.index', $project) }}">← Movimientos</a><p class="eyebrow">{{ $project->name }}</p><h1 class="page-heading__title">{{ $editing ? 'Editar devolución' : 'Registrar devolución' }}</h1><p class="page-heading__intro">Devuelve saldo a la cuenta y reduce el gasto neto de la categoría y del presupuesto.</p></div></header>
 
     <article class="linked-movement">

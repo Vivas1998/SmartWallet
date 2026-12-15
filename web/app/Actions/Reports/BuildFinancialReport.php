@@ -12,14 +12,25 @@ use App\Models\Project;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 final class BuildFinancialReport
 {
+    public function __construct(private BuildAdvanceReport $advances) {}
+
     /** @param array<string, int|null> $filters @return array<string, mixed> */
     public function month(Project $project, CarbonImmutable $month, array $filters = [], bool $withCategories = true): array
     {
+        return DB::transaction(fn () => $this->monthly($project, $month, $filters, $withCategories));
+    }
+
+    private function monthly(Project $project, CarbonImmutable $month, array $filters, bool $withCategories): array
+    {
         $month = $month->startOfMonth();
-        $stats = $this->aggregate($this->movements($project, $month, $month->endOfMonth(), $filters));
+        $payments = $this->movements($project, $month->endOfMonth(), $filters);
+        $advances = $this->advances->handle($project, $payments, $month, $month->endOfMonth(), $filters);
+        $base = $payments->where('movements.occurred_on', '>=', $month->toDateString());
+        $stats = $this->withAdvances($this->aggregate($base), $advances['summary']);
         $budget = $this->budgetSeries($project, [$month])[$month->format('Y-m')];
 
         return [
@@ -31,7 +42,7 @@ final class BuildFinancialReport
             'budget_cents' => $budget,
             'actual_budget_cents' => $budget,
             'remaining_cents' => $budget - $stats['expense_cents'],
-            'categories' => $withCategories ? $this->categories($this->movements($project, $month, $month->endOfMonth(), $filters)) : collect(),
+            'categories' => $withCategories ? $this->categories($base, $advances['categories']) : collect(),
             'planned' => $month->isAfter(CarbonImmutable::now('Europe/Madrid')->startOfMonth()),
         ];
     }
@@ -39,17 +50,24 @@ final class BuildFinancialReport
     /** @param array<string, int|null> $filters @return array<string, mixed> */
     public function year(Project $project, int $year, array $filters = [], bool $withCategories = true, bool $withMonths = true): array
     {
+        return DB::transaction(fn () => $this->annual($project, $year, $filters, $withCategories, $withMonths));
+    }
+
+    private function annual(Project $project, int $year, array $filters, bool $withCategories, bool $withMonths): array
+    {
         $start = CarbonImmutable::create($year, 1, 1, 0, 0, 0, 'Europe/Madrid');
         $end = $start->endOfYear();
-        $base = $this->movements($project, $start, $end, $filters);
-        $stats = $this->aggregate($base);
+        $payments = $this->movements($project, $end, $filters);
+        $advances = $this->advances->handle($project, $payments, $start, $end, $filters);
+        $base = $payments->where('movements.occurred_on', '>=', $start->toDateString());
+        $stats = $this->withAdvances($this->aggregate($base), $advances['summary']);
         $monthDates = collect(range(1, 12))->map(fn (int $number): CarbonImmutable => $start->month($number));
         $budgets = $this->budgetSeries($project, $monthDates->all());
         $now = CarbonImmutable::now('Europe/Madrid')->startOfMonth();
         $monthStats = $withMonths ? $this->aggregateByMonth($base) : collect();
-        $months = $monthDates->map(function (CarbonImmutable $month) use ($budgets, $monthStats, $now): array {
+        $months = $monthDates->map(function (CarbonImmutable $month) use ($budgets, $monthStats, $now, $advances): array {
             $key = $month->format('Y-m');
-            $values = $monthStats->get($key, $this->emptyStats());
+            $values = $this->withAdvances($monthStats->get($key, $this->emptyStats()), $advances['months'][$key]);
             $budget = $budgets[$key];
 
             return [
@@ -74,18 +92,38 @@ final class BuildFinancialReport
             'actual_budget_cents' => $actualBudget,
             'remaining_cents' => $actualBudget - $stats['expense_cents'],
             'months' => $months,
-            'categories' => $withCategories ? $this->categories($base) : collect(),
+            'categories' => $withCategories ? $this->categories($base, $advances['categories']) : collect(),
             'planned' => $start->isAfter($now->endOfYear()),
         ];
     }
 
+    public function advanceDetails(Project $project, array $report, array $filters)
+    {
+        if (! array_sum($report['advances'])) {
+            return null;
+        }
+
+        return $this->advances->details($project, $this->movements($project, $report['end'], $filters),
+            $report['start'], $report['end'], $filters)->simplePaginate(8, pageName: 'adelantos')->withQueryString();
+    }
+
+    private function withAdvances(array $stats, array $advances): array
+    {
+        $stats['advances'] = $advances;
+        $stats['expense_gross_cents'] += $advances['charged'];
+        $stats['expense_cents'] += $advances['charged'];
+        $stats['balance_cents'] -= $advances['charged'];
+
+        return $stats;
+    }
+
     /** @param array<string, int|null> $filters */
-    private function movements(Project $project, CarbonImmutable $start, CarbonImmutable $end, array $filters): Builder
+    private function movements(Project $project, CarbonImmutable $end, array $filters): Builder
     {
         return Movement::query()
             ->where('movements.project_id', $project->id)
             ->whereNull('movements.trashed_at')
-            ->whereBetween('movements.occurred_on', [$start->toDateString(), $end->toDateString()])
+            ->where('movements.occurred_on', '<=', $end->toDateString())
             ->when($filters['account'] ?? null, fn (Builder $query, int $id) => $query->where(fn (Builder $accounts) => $accounts->where('movements.financial_account_id', $id)->orWhere('movements.destination_account_id', $id)))
             ->when($filters['category'] ?? null, fn (Builder $query, int $id) => $query->where('movements.category_id', $id))
             ->when($filters['member'] ?? null, fn (Builder $query, int $id) => $query->where('movements.paid_by_user_id', $id))
@@ -128,6 +166,8 @@ final class BuildFinancialReport
         $withdrawal = GoalAllocationDirection::Withdrawal->value;
 
         return "COUNT(movements.id) as movement_count,
+            COALESCE(SUM(CASE WHEN movements.type = '{$expense}' THEN movements.amount_cents ELSE 0 END), 0) as paid_cents,
+            COALESCE(SUM(CASE WHEN movements.type IN ('{$income}', '{$refund}') THEN movements.amount_cents ELSE 0 END), 0) as received_cash_cents,
             COALESCE(SUM(movements.principal_cents), 0) as principal_cents,
             COALESCE(SUM(movements.interest_cents), 0) as interest_cents,
             COALESCE(SUM(movements.fee_cents), 0) as fee_cents,
@@ -154,6 +194,8 @@ final class BuildFinancialReport
         $income = (int) ($row?->income_cents ?? 0);
 
         return [
+            'paid_cents' => (int) ($row?->paid_cents ?? 0),
+            'received_cash_cents' => (int) ($row?->received_cash_cents ?? 0),
             'principal_cents' => (int) ($row?->principal_cents ?? 0),
             'interest_cents' => (int) ($row?->interest_cents ?? 0),
             'fee_cents' => (int) ($row?->fee_cents ?? 0),
@@ -176,26 +218,37 @@ final class BuildFinancialReport
     }
 
     /** @return Collection<int, array<string, mixed>> */
-    private function categories(Builder $query)
+    private function categories(Builder $query, array $charges): Collection
     {
         $expense = MovementType::Expense->value;
         $refund = MovementType::Refund->value;
 
-        return (clone $query)->whereIn('movements.type', [$expense, $refund])
+        $rows = (clone $query)->whereIn('movements.type', [$expense, $refund])
             ->leftJoin('categories as report_category', 'movements.category_id', '=', 'report_category.id')
             ->toBase()->selectRaw("movements.category_id, COALESCE(report_category.name, 'Sin categoría') as name, COALESCE(report_category.color, '#718096') as color,
                 SUM(CASE WHEN movements.type = '{$expense}' THEN COALESCE(movements.budget_amount_cents, movements.amount_cents) ELSE 0 END) as gross_cents,
                 SUM(CASE WHEN movements.type = '{$refund}' THEN movements.amount_cents ELSE 0 END) as refund_cents,
                 SUM(CASE WHEN movements.type = '{$expense}' THEN COALESCE(movements.budget_amount_cents, movements.amount_cents) WHEN movements.type = '{$refund}' THEN -movements.amount_cents ELSE 0 END) as expense_cents")
             ->groupBy('movements.category_id', 'report_category.name', 'report_category.color')
-            ->orderByDesc('expense_cents')->get()->map(fn (object $row): array => [
+            ->get()->map(fn (object $row): array => [
                 'category_id' => $row->category_id === null ? null : (int) $row->category_id,
                 'name' => $row->name,
                 'color' => $row->color,
                 'gross_cents' => (int) $row->gross_cents,
                 'refund_cents' => (int) $row->refund_cents,
                 'expense_cents' => (int) $row->expense_cents,
-            ]);
+            ])->keyBy('category_id');
+        foreach ($charges as $id => $charge) {
+            $existing = $rows->get($id);
+            if ($existing) {
+                foreach (['gross_cents', 'refund_cents', 'expense_cents'] as $field) {
+                    $charge[$field] += $existing[$field];
+                }
+            }
+            $rows->put($id, $charge);
+        }
+
+        return $rows->filter(fn ($row) => $row['gross_cents'] || $row['refund_cents'])->sortByDesc('expense_cents')->values();
     }
 
     /** @param list<CarbonImmutable> $months @return array<string, int> */

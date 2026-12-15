@@ -21,10 +21,13 @@ class ReportController extends Controller
         $month = CarbonImmutable::createFromFormat('Y-m-d', ($validated['month'] ?? now('Europe/Madrid')->format('Y-m')).'-01', 'Europe/Madrid');
         $filters = $this->filters($validated);
 
+        $report = $reports->month($project, $month, $filters);
+
         return view('reports.monthly', [
             ...$this->viewData($project, $filters),
             'month' => $month,
-            'report' => $reports->month($project, $month, $filters),
+            'report' => $report,
+            'advanceDetails' => $reports->advanceDetails($project, $report, $filters),
             'previous' => $reports->month($project, $month->subMonth(), $filters, false),
             'lastYear' => $reports->month($project, $month->subYear(), $filters, false),
         ]);
@@ -37,10 +40,13 @@ class ReportController extends Controller
         $year = (int) ($validated['year'] ?? now('Europe/Madrid')->year);
         $filters = $this->filters($validated);
 
+        $report = $reports->year($project, $year, $filters);
+
         return view('reports.annual', [
             ...$this->viewData($project, $filters),
             'year' => $year,
-            'report' => $reports->year($project, $year, $filters),
+            'report' => $report,
+            'advanceDetails' => $reports->advanceDetails($project, $report, $filters),
         ]);
     }
 

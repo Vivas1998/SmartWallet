@@ -93,6 +93,11 @@ class ProjectPolicy
         return $this->administers($user, $project);
     }
 
+    public function manageAdvanceParties(User $user, Project $project): bool
+    {
+        return $this->update($user, $project);
+    }
+
     public function recordMovements(User $user, Project $project): bool
     {
         return ! $project->isArchived() && $this->viewPrivateDetails($user, $project);

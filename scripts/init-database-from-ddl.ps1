@@ -4,7 +4,7 @@ $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $ddlPath = Join-Path $projectRoot 'web\database\ddl\smartwallet.mysql.sql'
 & (Join-Path $PSScriptRoot 'prepare-local.ps1')
-$expectedMigrations = 22
+$expectedMigrations = 23
 $previousLocation = Get-Location
 
 try {

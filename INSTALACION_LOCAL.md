@@ -50,7 +50,7 @@ del primer arranque y nunca sobre una base que ya contenga tablas:
 
 El inicializador arranca únicamente MySQL, se niega a continuar si encuentra una
 base utilizada, importa `web/database/ddl/smartwallet.mysql.sql` y verifica las
-22 migraciones. El DDL contiene toda la estructura, índices, claves foráneas e
+23 migraciones. El DDL contiene toda la estructura, índices, claves foráneas e
 historial técnico de migraciones, pero no usuarios ni datos financieros.
 
 Después abre [http://localhost:8010/registro](http://localhost:8010/registro) y
@@ -80,6 +80,22 @@ SMARTWALLET_MAILPIT_PORT=8026
 
 El entorno comunica automáticamente el puerto elegido a Laravel y Vite, también
 cuando se utiliza uno distinto del predeterminado.
+
+## Actualizar a 1.5.0 con datos existentes
+
+Sigue la [guía de actualización](INSTALACION_EN_OTRO_EQUIPO.md#7-actualizar-smartwallet-en-ese-equipo)
+para guardar una copia y conservar los archivos de entorno y el volumen de MySQL.
+En `web/.env` ajusta `APP_VERSION=1.5.0`. El arranque normal aplica la migración
+de adelantos. Usa el inicializador DDL exclusivamente en instalaciones vacías.
+
+```powershell
+.\scripts\start.ps1
+docker compose exec -T app php artisan migrate:status
+```
+
+Busca `2026_12_14_000100_create_advance_tables` con estado `Ran`. Comprueba
+el saldo de una cuenta conocida y abre **Finanzas → Adelantos**. Una ficha de
+adelantos solo aparece cuando la creas. Los gastos anteriores conservan su importe.
 
 ## Arrancar, detener y consultar el estado
 

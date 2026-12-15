@@ -1,7 +1,8 @@
 -- SmartWallet: estructura limpia de base de datos
 -- Motor objetivo: MySQL 8.4 LTS
--- Generado el 5 de diciembre de 2026 desde 22 migraciones Laravel.
--- Compatible hasta SmartWallet 1.4.1. Se conserva el esquema de 1.3.3.
+-- SmartWallet 1.5.0. Esquema de 23 migraciones a 15 de diciembre de 2026.
+-- Solo para instalaciones vacías.
+-- Para actualizar desde 1.4.1 se utiliza la migración incremental de Laravel.
 -- No contiene seeders, usuarios de ejemplo ni datos de negocio.
 -- Los únicos INSERT registran el historial técnico de migraciones aplicado.
 -- Es deliberadamente no destructivo: no contiene DROP TABLE.
@@ -722,6 +723,111 @@ CREATE TABLE `users` (
   UNIQUE KEY `users_email_normalized_unique` (`email_normalized`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE `advance_parties` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `project_id` bigint unsigned NOT NULL,
+  `name` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `archived_at` timestamp NULL DEFAULT NULL,
+  `created_by_user_id` bigint unsigned NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `advance_parties_project_id_name_unique` (`project_id`,`name`),
+  UNIQUE KEY `advance_parties_id_project_id_unique` (`id`,`project_id`),
+  KEY `advance_parties_created_by_user_id_foreign` (`created_by_user_id`),
+  CONSTRAINT `advance_parties_created_by_user_id_foreign` FOREIGN KEY (`created_by_user_id`) REFERENCES `users` (`id`),
+  CONSTRAINT `advance_parties_project_id_foreign` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `advances` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `project_id` bigint unsigned NOT NULL,
+  `party_id` bigint unsigned NOT NULL,
+  `movement_id` bigint unsigned NOT NULL,
+  `amount_cents` bigint unsigned NOT NULL,
+  `created_by_user_id` bigint unsigned NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `advances_id_party_id_unique` (`id`,`party_id`),
+  UNIQUE KEY `advances_movement_id_unique` (`movement_id`),
+  KEY `advances_party_id_project_id_foreign` (`party_id`,`project_id`),
+  KEY `advances_created_by_user_id_foreign` (`created_by_user_id`),
+  KEY `advances_project_id_party_id_index` (`project_id`,`party_id`),
+  CONSTRAINT `advances_created_by_user_id_foreign` FOREIGN KEY (`created_by_user_id`) REFERENCES `users` (`id`),
+  CONSTRAINT `advances_movement_id_foreign` FOREIGN KEY (`movement_id`) REFERENCES `movements` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `advances_party_id_project_id_foreign` FOREIGN KEY (`party_id`, `project_id`) REFERENCES `advance_parties` (`id`, `project_id`),
+  CONSTRAINT `advances_positive` CHECK ((`amount_cents` > 0))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `advance_operations` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `project_id` bigint unsigned NOT NULL,
+  `party_id` bigint unsigned NOT NULL,
+  `kind` enum('reimbursement','linked_income','contribution','difference_payment','assumed_expense') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `request_id` char(36) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `movement_id` bigint unsigned DEFAULT NULL,
+  `contribution_id` bigint unsigned DEFAULT NULL,
+  `occurred_on` date NOT NULL,
+  `concept` varchar(180) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `amount_cents` bigint unsigned NOT NULL,
+  `budget_month` date DEFAULT NULL,
+  `category_id` bigint unsigned DEFAULT NULL,
+  `subcategory_id` bigint unsigned DEFAULT NULL,
+  `created_by_user_id` bigint unsigned NOT NULL,
+  `voided_at` timestamp NULL DEFAULT NULL,
+  `voided_by_user_id` bigint unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `advance_operations_project_id_request_id_unique` (`project_id`,`request_id`),
+  UNIQUE KEY `advance_operations_id_party_id_unique` (`id`,`party_id`),
+  KEY `advance_operations_party_id_project_id_foreign` (`party_id`,`project_id`),
+  KEY `advance_operations_movement_id_foreign` (`movement_id`),
+  KEY `advance_operations_category_id_foreign` (`category_id`),
+  KEY `advance_operations_subcategory_id_foreign` (`subcategory_id`),
+  KEY `advance_operations_created_by_user_id_foreign` (`created_by_user_id`),
+  KEY `advance_operations_voided_by_user_id_foreign` (`voided_by_user_id`),
+  KEY `advance_payment_parent` (`contribution_id`,`party_id`),
+  KEY `advance_operations_project_id_occurred_on_index` (`project_id`,`occurred_on`),
+  KEY `advance_operations_project_id_budget_month_index` (`project_id`,`budget_month`),
+  CONSTRAINT `advance_operations_category_id_foreign` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`),
+  CONSTRAINT `advance_operations_created_by_user_id_foreign` FOREIGN KEY (`created_by_user_id`) REFERENCES `users` (`id`),
+  CONSTRAINT `advance_operations_movement_id_foreign` FOREIGN KEY (`movement_id`) REFERENCES `movements` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `advance_operations_party_id_project_id_foreign` FOREIGN KEY (`party_id`, `project_id`) REFERENCES `advance_parties` (`id`, `project_id`),
+  CONSTRAINT `advance_operations_subcategory_id_foreign` FOREIGN KEY (`subcategory_id`) REFERENCES `categories` (`id`),
+  CONSTRAINT `advance_operations_voided_by_user_id_foreign` FOREIGN KEY (`voided_by_user_id`) REFERENCES `users` (`id`),
+  CONSTRAINT `advance_payment_parent` FOREIGN KEY (`contribution_id`, `party_id`) REFERENCES `advance_operations` (`id`, `party_id`),
+  CONSTRAINT `advance_operations_positive` CHECK ((`amount_cents` > 0))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `advance_allocations` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `party_id` bigint unsigned NOT NULL,
+  `advance_id` bigint unsigned NOT NULL,
+  `operation_id` bigint unsigned NOT NULL,
+  `amount_cents` bigint unsigned NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `advance_allocations_operation_id_advance_id_unique` (`operation_id`,`advance_id`),
+  KEY `advance_allocations_advance_id_party_id_foreign` (`advance_id`,`party_id`),
+  KEY `advance_allocations_operation_id_party_id_foreign` (`operation_id`,`party_id`),
+  CONSTRAINT `advance_allocations_advance_id_party_id_foreign` FOREIGN KEY (`advance_id`, `party_id`) REFERENCES `advances` (`id`, `party_id`) ON DELETE CASCADE,
+  CONSTRAINT `advance_allocations_operation_id_party_id_foreign` FOREIGN KEY (`operation_id`, `party_id`) REFERENCES `advance_operations` (`id`, `party_id`),
+  CONSTRAINT `advance_allocations_positive` CHECK ((`amount_cents` > 0))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `advance_preferences` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `project_id` bigint unsigned NOT NULL,
+  `user_id` bigint unsigned NOT NULL,
+  `include_in_net_worth` tinyint(1) NOT NULL DEFAULT '0',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `advance_preferences_project_id_user_id_unique` (`project_id`,`user_id`),
+  CONSTRAINT `advance_preferences_project_id_user_id_foreign` FOREIGN KEY (`project_id`, `user_id`) REFERENCES `project_members` (`project_id`, `user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO `migrations` (`migration`, `batch`) VALUES
   ('0001_01_01_000000_create_users_table', 1),
   ('0001_01_01_000001_create_cache_table', 1),
@@ -744,6 +850,7 @@ INSERT INTO `migrations` (`migration`, `batch`) VALUES
   ('2026_09_24_000100_create_custom_fields_tables', 1),
   ('2026_12_04_000100_create_loans', 1),
   ('2026_12_05_000100_create_project_transfers', 1),
-  ('2026_12_05_000200_expand_project_roles', 1);
+  ('2026_12_05_000200_expand_project_roles', 1),
+  ('2026_12_14_000100_create_advance_tables', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

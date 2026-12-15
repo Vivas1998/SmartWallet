@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Actions\Advances\AdvanceMovementFilters;
 use App\Actions\CustomFields\ApplyCustomFieldFilters;
 use App\Enums\MovementType;
 use App\Models\Movement;
@@ -22,6 +23,7 @@ class MovementExportController extends Controller
         $this->authorize('viewPrivateDetails', $project);
         $validated = $request->validate([
             'scope' => ['required', Rule::in(['filtered', 'all'])],
+            ...AdvanceMovementFilters::rules($project),
             'month' => ['nullable', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/'],
             'type' => ['nullable', Rule::enum(MovementType::class)],
             'account' => ['nullable', 'integer'],
@@ -42,6 +44,7 @@ class MovementExportController extends Controller
             $to = isset($validated['to']) ? CarbonImmutable::parse($validated['to'], 'Europe/Madrid') : $month->endOfMonth();
             $query->whereBetween('occurred_on', [$from->toDateString(), $to->toDateString()]);
             $this->applyFilters($query, $validated);
+            AdvanceMovementFilters::apply($query, $validated);
             $customFieldFilters->handle($request, $project, $query);
             $suffix = isset($validated['from']) ? $from->format('Y-m-d').'-'.$to->format('Y-m-d').'-filtrado' : $month->format('Y-m').'-filtrado';
         }

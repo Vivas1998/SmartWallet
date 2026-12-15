@@ -42,6 +42,31 @@
             </div>
         </section>
 
+        <section class="worth-advances" aria-labelledby="worth-advances">
+            <div class="worth-advances__copy">
+                <h2 id="worth-advances">Adelantos por recuperar</h2>
+                <p>Este dinero aún no está disponible en tus cuentas. <a class="text-link" href="{{ route('advances.index', $project) }}">Ver adelantos</a></p>
+            </div>
+            <div class="worth-advances__pending">
+                <strong>{{ $money($worth['pending_cents']) }}</strong>
+                <span class="badge {{ $worth['includeAdvances'] ? 'badge--success' : 'badge--muted' }}">{{ $worth['includeAdvances'] ? 'Incluidos' : 'Excluidos' }}</span>
+            </div>
+            <dl class="worth-advances__totals">
+                <div><dt>Patrimonio sin adelantos</dt><dd>{{ $money($worth['without_advances_cents']) }}</dd></div>
+                <div><dt>Patrimonio con adelantos</dt><dd>{{ $money($worth['without_advances_cents'] + $worth['pending_cents']) }}</dd></div>
+            </dl>
+            @if (! $project->isArchived())
+                <form class="worth-advances__form" method="post" action="{{ route('net-worth.advances', $project) }}">
+                    @csrf
+                    @method('PATCH')
+                    <input type="hidden" name="archived" value="{{ (int) $worth['includeArchived'] }}">
+                    <input type="hidden" name="include_advances" value="{{ (int) ! $worth['includeAdvances'] }}">
+                    <small>Solo cambia tu vista de este proyecto y su resumen.</small>
+                    <button class="button button--secondary" type="submit">{{ $worth['includeAdvances'] ? 'Excluir de mi patrimonio' : 'Incluir en mi patrimonio' }}</button>
+                </form>
+            @endif
+        </section>
+
         @if($worth['archivedCount'])
             <div class="net-worth__scope">
                 <p>Hay {{ $worth['archivedCount'] }} {{ $worth['archivedCount'] === 1 ? 'cuenta archivada con saldo' : 'cuentas archivadas con saldo' }}.
@@ -67,7 +92,9 @@
                                 @foreach($worth['groups'][$group] as $item)
                                     <div class="net-worth__line">
                                         <dt>
-                                            @if(isset($item['loan_id']))
+                                            @if ($group === 'advances')
+                                                <a class="text-link" href="{{ route('advances.index', $project) }}">{{ $item['name'] }}</a>
+                                            @elseif(isset($item['loan_id']))
                                                 <a class="text-link" href="{{ route('loans.show', [$project, $item['loan_id']]) }}">{{ $item['name'] }}</a>
                                             @else
                                                 {{ $item['name'] }}

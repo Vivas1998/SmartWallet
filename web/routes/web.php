@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\AdvanceCollectionController;
+use App\Http\Controllers\AdvanceController;
+use App\Http\Controllers\AdvanceOperationController;
+use App\Http\Controllers\AdvanceSettlementController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
@@ -115,7 +119,27 @@ Route::middleware(['auth', 'throttle:180,1,private'])->group(function (): void {
         Route::post('/{loan}/deshacer', 'undo')->name('undo');
     });
 
+    Route::prefix('/proyectos/{project}/adelantos')->name('advances.')->controller(AdvanceController::class)->group(function (): void {
+        Route::get('/', 'index')->name('index');
+        Route::post('/personas', 'store')->name('store');
+        Route::get('/personas/{party}', 'show')->name('show');
+        Route::patch('/personas/{party}', 'update')->name('update');
+        Route::post('/personas/{party}/archivar', 'archive')->name('archive');
+        Route::post('/personas/{party}/reactivar', 'restore')->name('restore');
+        Route::get('/historial', [AdvanceOperationController::class, 'history'])->name('history');
+        Route::get('/operaciones/{operation}/anular', [AdvanceOperationController::class, 'review'])->whereNumber('operation')->name('review');
+        Route::post('/operaciones/{operation}/anular', [AdvanceOperationController::class, 'cancel'])->whereNumber('operation')->name('cancel');
+        Route::get('/gastos/{advance}/compensar', [AdvanceCollectionController::class, 'create'])->whereNumber('advance')->name('collect');
+        Route::post('/gastos/{advance}/compensar', [AdvanceCollectionController::class, 'store'])->whereNumber('advance')->name('collect.store');
+        Route::get('/gastos/{advance}/compensar/{method}', [AdvanceSettlementController::class, 'create'])
+            ->whereNumber('advance')->whereIn('method', ['aportacion', 'asumir'])->name('settle');
+        Route::post('/gastos/{advance}/compensar/{method}', [AdvanceSettlementController::class, 'store'])
+            ->whereNumber('advance')->whereIn('method', ['aportacion', 'asumir'])->name('settle.store');
+        Route::get('/aportaciones/{contribution}/pagar', [AdvanceSettlementController::class, 'payment'])->whereNumber('contribution')->name('payment');
+        Route::post('/aportaciones/{contribution}/pagar', [AdvanceSettlementController::class, 'pay'])->whereNumber('contribution')->name('payment.store');
+    });
     Route::get('/proyectos/{project}/patrimonio', NetWorthController::class)->name('net-worth.show');
+    Route::patch('/proyectos/{project}/patrimonio/adelantos', [NetWorthController::class, 'advances'])->name('net-worth.advances');
     Route::get('/proyectos/{project}/cuentas', [FinancialAccountController::class, 'index'])
         ->name('financial-accounts.index');
     Route::post('/proyectos/{project}/cuentas', [FinancialAccountController::class, 'store'])

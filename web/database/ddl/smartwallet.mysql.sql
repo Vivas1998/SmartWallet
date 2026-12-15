@@ -1,6 +1,6 @@
 -- SmartWallet: estructura limpia de base de datos
 -- Motor objetivo: MySQL 8.4 LTS
--- SmartWallet 1.5.0. Esquema de 23 migraciones a 15 de diciembre de 2026.
+-- SmartWallet 1.5.1. Mismo esquema de 23 migraciones que en 1.5.0.
 -- Solo para instalaciones vacías.
 -- Para actualizar desde 1.4.1 se utiliza la migración incremental de Laravel.
 -- No contiene seeders, usuarios de ejemplo ni datos de negocio.

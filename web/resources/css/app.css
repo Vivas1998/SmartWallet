@@ -2150,10 +2150,12 @@ select {
 .movement-table td { padding: 15px; border-top: 1px solid var(--color-border); font-size: 0.88rem; vertical-align: middle; }
 .movement-table td small { display: block; color: var(--color-text-soft); }
 .movement-table__amount { text-align: right !important; font-weight: 850; white-space: nowrap; }
+.movement-table__values { display: block; font-variant-numeric: tabular-nums; }
+.movement-table__balance { margin-top: 3px; font-size: 0.78rem; font-weight: 500; line-height: 1.35; }
 .movement-table__amount--expense { color: var(--color-expense-strong); }
 .movement-table__amount--income { color: var(--color-income-strong); }
 .movement-table__amount--refund { color: var(--color-refund-strong); }
-.movement-table__amount--transfer { color: var(--color-transfer-strong); }
+.movement-table__amount--transfer { color: var(--color-transfer); }
 .movement-table__amount--investment_contribution { color: var(--color-investment-strong); }
 
 .movement-type {
@@ -2637,6 +2639,9 @@ select {
     .movement-table td { display: flex; justify-content: space-between; gap: 18px; padding: 7px 0; border: 0; text-align: right; }
     .movement-table td::before { color: var(--color-text-soft); content: attr(data-label); font-size: 0.76rem; font-weight: 750; text-transform: uppercase; }
     .movement-table__amount { text-align: right !important; }
+    .movement-table__detail { min-width: 0; overflow-wrap: anywhere; }
+    .movement-table__balance { white-space: normal; }
+    .movement-table__balance > span { white-space: nowrap; }
 
     .category-item__row {
         align-items: flex-start;

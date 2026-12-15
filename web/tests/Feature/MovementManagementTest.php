@@ -42,6 +42,63 @@ class MovementManagementTest extends TestCase
         ]);
     }
 
+    public function test_each_payment_shows_its_own_cash_balance_even_when_other_movements_are_hidden(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-12-15 12:00', 'Europe/Madrid'));
+        [$project, $owner, $bank, $category, $child] = $this->financialProject();
+        $cash = $this->account($project, $owner, FinancialAccountType::Cash, 'Efectivo');
+        $cash->update(['initial_balance_cents' => 10000]);
+        $child->update(['name' => 'Frutería']);
+        $this->actingAs($owner);
+        $store = route('movements.store', $project);
+        $index = route('movements.index', [$project, 'month' => '2026-12', 'search' => 'Frutería']);
+        $this->post($store, $this->movementData($cash, $category, $child, [
+            'concept' => 'Frutería', 'amount' => '8', 'occurred_on' => '2026-12-15',
+        ]))->assertSessionHasNoErrors();
+        $fruit = $project->movements()->sole();
+        $this->get($index)->assertOk()->assertSeeTextInOrder(['Frutería', 'Efectivo', '−8,00 €', 'Saldo 92,00 €']);
+
+        // Same day, but registered later. Neither this purchase nor another account changes the first balance.
+        foreach ([$cash, $bank] as $account) {
+            $this->post($store, $this->movementData($account, $category, null, [
+                'concept' => 'Pan', 'amount' => '2,50', 'occurred_on' => '2026-12-15', 'allow_duplicate' => 1,
+            ]))->assertSessionHasNoErrors();
+        }
+        $this->get($index)->assertViewHas('movementBalances', [$fruit->id => [$cash->id => 9200]]);
+
+        // A backdated income in another month changes every subsequent balance, even in a filtered view.
+        $income = $this->category($project, $owner, 'Ingreso', CategoryType::Income);
+        $this->post($store, $this->movementData($cash, $income, null, [
+            'type' => 'income', 'concept' => 'Abono', 'amount' => '12,30', 'occurred_on' => '2026-11-30',
+        ]))->assertSessionHasNoErrors();
+        $this->get($index)->assertSeeText('Saldo 104,30 €')->assertDontSee('Abono');
+        $this->get(route('movements.index', [$project, 'month' => '2026-12', 'account' => $cash->id]))
+            ->assertSeeTextInOrder(['Saldo 101,80 €', 'Saldo 104,30 €']);
+    }
+
+    public function test_rebuilding_entries_keeps_same_day_order_and_recalculates_both_pages(): void
+    {
+        [$project, $owner, $account, $category] = $this->financialProject();
+        $account->update(['initial_balance_cents' => 3100]);
+        $this->actingAs($owner);
+        $data = $this->movementData($account, $category, null, ['amount' => '1', 'allow_duplicate' => 1]);
+        for ($i = 1; $i <= 31; $i++) {
+            $this->post(route('movements.store', $project), ['concept' => 'Compra '.$i] + $data)->assertSessionHasNoErrors();
+        }
+        $url = route('movements.index', [$project, 'month' => '2026-09']);
+        $first = $project->movements()->oldest('id')->firstOrFail();
+        $this->get($url)->assertOk()->assertSeeTextInOrder(['Saldo 0,00 €', 'Saldo 29,00 €']);
+        $this->get($url.'&page=2')->assertViewHas('movementBalances', [$first->id => [$account->id => 3000]]);
+
+        $this->patch(route('movements.update', [$project, $first]), ['amount' => '2'] + $data)->assertSessionHasNoErrors();
+        $this->get($url)->assertSeeTextInOrder(['Saldo -1,00 €', 'Saldo 28,00 €']);
+        $this->delete(route('movements.destroy', [$project, $first]))->assertSessionHasNoErrors();
+        $this->get($url)->assertSeeTextInOrder(['Saldo 1,00 €', 'Saldo 30,00 €']);
+        $this->post(route('movements.restore', [$project, $first]))->assertSessionHasNoErrors();
+        $this->get($url)->assertSeeTextInOrder(['Saldo -1,00 €', 'Saldo 28,00 €']);
+        $this->get($url.'&page=2')->assertViewHas('movementBalances', [$first->id => [$account->id => 2900]]);
+    }
+
     public function test_an_income_adds_to_a_normal_account_and_cannot_target_a_credit_card(): void
     {
         [$project, $owner, $account] = $this->financialProject();
@@ -68,6 +125,7 @@ class MovementManagementTest extends TestCase
         ]))->assertRedirect();
 
         $this->assertDatabaseHas('account_entries', ['financial_account_id' => $credit->id, 'signed_amount_cents' => 5000]);
+        $this->get(route('movements.index', [$project, 'month' => '2026-09']))->assertOk()->assertSeeText('Deuda 50,00 €');
     }
 
     public function test_manual_movements_are_hidden_by_default_and_can_be_added_to_or_removed_from_the_calendar(): void
@@ -184,6 +242,8 @@ class MovementManagementTest extends TestCase
         $this->assertSame('transfer', $movement->type->value);
         $this->assertDatabaseHas('account_entries', ['movement_id' => $movement->id, 'financial_account_id' => $source->id, 'signed_amount_cents' => -12550]);
         $this->assertDatabaseHas('account_entries', ['movement_id' => $movement->id, 'financial_account_id' => $destination->id, 'signed_amount_cents' => 12550]);
+        $this->get(route('movements.index', [$project, 'month' => '2026-09', 'account' => $destination->id]))
+            ->assertOk()->assertSeeTextInOrder(['Origen -125,50 €', 'Destino 125,50 €']);
         $this->assertDatabaseHas('audit_logs', ['project_id' => $project->id, 'subject_id' => $movement->id, 'action' => 'created']);
     }
 
@@ -205,6 +265,8 @@ class MovementManagementTest extends TestCase
         $this->assertDatabaseHas('account_entries', ['financial_account_id' => $card->id, 'signed_amount_cents' => -8000]);
         $this->assertDatabaseHas('account_entries', ['financial_account_id' => $investment->id, 'signed_amount_cents' => 10000]);
         $this->assertDatabaseHas('movements', ['destination_account_id' => $investment->id, 'type' => 'investment_contribution']);
+        $this->get(route('movements.index', [$project, 'month' => '2026-09']))->assertOk()
+            ->assertSeeTextInOrder(['Origen -180,00 €', 'Destino 100,00 €', 'Origen -80,00 €', 'A favor 80,00 €']);
         $this->assertSame(0, $project->movements()->whereIn('type', ['expense', 'income'])->count());
     }
 
@@ -286,6 +348,8 @@ class MovementManagementTest extends TestCase
         ])->assertRedirect();
         $refund = $project->movements()->where('type', 'refund')->firstOrFail();
         $this->assertDatabaseHas('account_entries', ['movement_id' => $refund->id, 'signed_amount_cents' => 3000]);
+        $this->get(route('movements.index', [$project, 'month' => '2026-09']))->assertOk()
+            ->assertSeeTextInOrder(['Saldo -70,00 €', 'Saldo -100,00 €']);
 
         $this->actingAs($owner)->post(route('movements.refund.store', [$project, $expense]), [
             'amount' => '71', 'occurred_on' => '2026-09-15', 'concept' => 'Demasiado',

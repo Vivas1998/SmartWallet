@@ -24,6 +24,7 @@
 - [1.4.1](CHANGELOG.md#141--2026-12-14) integra en desarrollo local las [confirmaciones y avisos de SweetAlert2](FUTURAS_VERSIONES.md#alertas-y-confirmaciones-con-sweetalert2). El diálogo identifica la acción, explica sus consecuencias y enfoca **Cancelar**. Los avisos de éxito duran cuatro segundos y omiten importes. Se mantienen los errores y avisos que requieren revisión.
 - [1.5.0 · Adelantos y compensaciones](CHANGELOG.md#150--2026-12-15) permite registrar la parte adelantada de un gasto, corregir meses anteriores y consultar fichas de personas o entidades. Admite reembolsos, vinculación de ingresos, aportaciones con reparto automático o manual, pago de diferencias y gasto asumido.
 - La [1.5.0](REQUISITOS_1_5.md) distingue pagos, gasto propio y pendientes en presupuestos, resumen, calendario, cierres e informes. Incluye la preferencia personal de patrimonio, filtros y CSV, historial de operaciones, anulaciones y protección de la edición y la papelera. [Ocho bloques comprobados en desarrollo local](ACEPTACION_1_5.md), incluida la migración desde 1.4.1.
+- [1.5.1 · Saldo tras cada movimiento](CHANGELOG.md#151--2026-12-15) muestra el saldo histórico bajo el importe, incluidos los dos saldos de una transferencia interna y la deuda o el importe a favor de una tarjeta. Se comprobaron los filtros, el cambio de página, las correcciones y el [rendimiento del listado](PRUEBAS_RENDIMIENTO.md#saldo-tras-cada-movimiento-en-151).
 
 ## Pendientes
 
@@ -71,6 +72,7 @@ puerto distinto del habitual. Consulta la [guía de actualización](SEGURIDAD_LO
 
 ### Sin versión asignada
 
+- **Saldo por fecha.** Queda aplazada la consulta del saldo de una cuenta en una fecha concreta. La [mejora 19](FUTURAS_VERSIONES.md#propuestas-aplazadas) ya incluye el saldo por movimiento en la 1.5.1.
 - [Seguridad y despliegue](FUTURAS_VERSIONES.md#seguridad-y-despliegue) aplazados hasta nuevo aviso. Se conservan la verificación del correo al registrarse y cambiarlo, HTTPS, gestión de secretos, copias cifradas, restauración, monitorización y doble factor antes de abrir el acceso por Internet.
 - Los [11 bloques de la propuesta original 2.6.0 a 2.16.0](FUTURAS_VERSIONES.md#bloques-por-revisar) quedan pendientes de valorar. Se mantienen aparte las [7 ideas aplazadas](FUTURAS_VERSIONES.md#propuestas-aplazadas).
 

@@ -11,6 +11,7 @@ use App\Actions\Advances\ExpenseAdvanceInput;
 use App\Actions\Audit\RecordProjectAudit;
 use App\Actions\Budgets\BuildMonthlyClosure;
 use App\Actions\CustomFields\ApplyCustomFieldFilters;
+use App\Actions\Movements\BuildMovementBalances;
 use App\Actions\Movements\RebuildMovementEntries;
 use App\Actions\Reports\BuildAdvanceReport;
 use App\Actions\SavingsGoals\SyncGoalAllocation;
@@ -36,8 +37,13 @@ use Illuminate\View\View;
 
 class MovementController extends Controller
 {
-    public function index(Request $request, Project $project, ApplyCustomFieldFilters $customFieldFilters, BuildAdvanceReport $advances): View
-    {
+    public function index(
+        Request $request,
+        Project $project,
+        ApplyCustomFieldFilters $customFieldFilters,
+        BuildAdvanceReport $advances,
+        BuildMovementBalances $balances,
+    ): View {
         $this->authorize('view', $project);
         $filters = $request->validate([
             ...AdvanceMovementFilters::rules($project),
@@ -69,7 +75,12 @@ class MovementController extends Controller
         AdvanceMovementFilters::apply($movementQuery, $filters);
         $customFieldFilters->handle($request, $project, $movementQuery);
         $hasCustomFilters = collect($request->input('custom_filters', []))->flatten()->contains(fn ($value) => filled($value));
-        $movements = $movementQuery->latest('occurred_on')->latest('id')->paginate(30)->withQueryString();
+        // Leer importes y saldos en la misma instantánea aunque otro miembro edite un movimiento.
+        [$movements, $movementBalances] = DB::transaction(function () use ($movementQuery, $project, $balances) {
+            $page = $movementQuery->latest('occurred_on')->latest('id')->paginate(30)->withQueryString();
+
+            return [$page, $balances->handle($project, $page->getCollection())];
+        });
         $charges = null;
         if (! $hasCustomFilters && ! $request->anyFilled(['movement', 'account', 'tag', 'search', 'advance_state'])
             && (! $request->filled('type') || $request->query('type') === MovementType::Expense->value)
@@ -89,6 +100,7 @@ class MovementController extends Controller
             'rangeStart' => $rangeStart,
             'rangeEnd' => $rangeEnd,
             'movements' => $movements,
+            'movementBalances' => $movementBalances,
             'advanceCharges' => $charges,
             'advanceParties' => $project->advanceParties()->orderBy('name')->get(),
             'advanceStates' => AdvanceMovementFilters::STATES,

@@ -98,7 +98,8 @@ class ExpenseAdvanceTest extends TestCase
         self::assertSame($party->id, $payment->advance->party_id);
         $this->checkAmounts(194500, 0, 5500);
         $this->get(route('movements.index', [$this->project, 'month' => '2025-12']))->assertOk()
-            ->assertSee('Adelanto · Cuenta común')->assertSee('Por recuperar 55,00 €')->assertDontSee('>Devolver<', false);
+            ->assertSee('Adelanto · Cuenta común')->assertSee('Por recuperar 55,00 €')->assertDontSee('>Devolver<', false)
+            ->assertSeeText('Saldo 1.945,00 €');
         $this->get(route('advances.show', [$this->project, $party]))->assertOk()->assertSee('Antivirus');
         $this->assertDatabaseHas('audit_logs', ['subject_type' => 'advance', 'subject_id' => $payment->advance->id, 'actor_user_id' => $member->id]);
     }

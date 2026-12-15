@@ -64,6 +64,20 @@ Todos los recorridos cumplieron el objetivo. El recorrido CSV carga los datos y
 sus relaciones en lotes reales de 500 registros; no incluye el tiempo de
 descarga del archivo desde el navegador.
 
+## Saldo tras cada movimiento en 1.5.1
+
+El 15 de diciembre de 2026 se volvió a ejecutar el banco completo en MySQL
+temporal con 100.000 movimientos ficticios. El listado mensual paginado
+incluye ahora el [cálculo de saldos](web/app/Actions/Movements/BuildMovementBalances.php).
+La consulta agrupa el histórico anterior al primer día visible y acumula los
+apuntes por cuenta, fecha y movimiento antes de seleccionar las filas de la página.
+
+El recorrido de 30 movimientos tardó **96,1 ms** frente al objetivo de 1.200 ms.
+De sus nueve consultas, una calcula los saldos de toda la página. La medición
+incluye la carga de las relaciones indicadas en el banco y excluye la
+representación de la vista en el navegador. Los ocho recorridos cumplieron
+sus objetivos.
+
 ## Optimizaciones aplicadas
 
 - Los índices de movimientos comienzan por proyecto y estado de papelera antes

@@ -4,9 +4,8 @@ Creado el 13 de septiembre de 2026. Plan revisado el 15 de diciembre de 2026.
 
 ## Plan de entregas
 
-La versión publicada es la [1.4.0](CHANGELOG.md#140--2026-12-08). La
-[1.4.1](CHANGELOG.md#141--2026-12-14) y la [1.5.0](ACEPTACION_1_5.md) están
-integradas y comprobadas en desarrollo local.
+La versión publicada es la [1.4.0](CHANGELOG.md#140--2026-12-08). El desarrollo
+local está comprobado hasta la [1.5.1](CHANGELOG.md#151--2026-12-15).
 Se trabaja en la serie 1.x, una entrega cada vez. Antes de programar cada
 bloque se revisarán su comportamiento y sus pruebas. Las versiones indican
 el orden previsto, sin fechas de entrega.
@@ -15,6 +14,7 @@ el orden previsto, sin fechas de entrega.
 |---|---|---|
 | 1.4.1 | [Alertas y confirmaciones con SweetAlert2](#alertas-y-confirmaciones-con-sweetalert2) | Comprobada en desarrollo local |
 | 1.5.0 | [Adelantos y compensaciones](REQUISITOS_1_5.md) | [Ocho bloques comprobados en desarrollo local](ACEPTACION_1_5.md) |
+| 1.5.1 | [Saldo tras cada movimiento](CHANGELOG.md#151--2026-12-15) | Comprobada en desarrollo local |
 | 1.6.0 | Movimientos avanzados. Favoritos, edición masiva, borradores y filtros guardados (2, 4, 5 y 18) | Planificada |
 | 1.7.0 | Presupuestos avanzados. Fondos para gastos anuales y presupuestos de eventos o viajes (9 y 10) | Planificada |
 | 1.8.0 | Estadísticas. Comparaciones parciales, explicación del gasto, indicadores y diferencias entre saldo y presupuesto (13, 14, 16 y 20) | Planificada |
@@ -342,7 +342,7 @@ selección para próximas versiones.
 | 7 | Presupuesto diario disponible | Dividir el presupuesto restante entre los días que quedan y ofrecer una segunda cifra descontando los pagos pendientes. |
 | 8 | Redistribución de presupuestos entre categorías | Mover parte de un límite a otra categoría sin cambiar el presupuesto global, conservando el historial. |
 | 15 | Estadísticas por establecimiento | Registrar el comercio y comparar frecuencia, gasto total e importe medio por establecimiento. |
-| 19 | Saldo histórico de las cuentas | Mostrar el saldo después de cada operación y consultar cuánto había en una cuenta en una fecha concreta. |
+| 19 | Saldo de una cuenta en una fecha concreta | Queda aplazada la consulta directa por fecha, incluso en días sin movimientos. El saldo después de cada operación ya aparece en [Movimientos desde la 1.5.1](CHANGELOG.md#151--2026-12-15). |
 
 ### Bloques por revisar
 
@@ -425,3 +425,4 @@ de seguridad en las versiones que corresponda.
 | 14-12-2026 | Se comprueba el [bloque 6 de la 1.5.0](REQUISITOS_1_5.md#bloque-6-presupuestos-cierres-informes-y-patrimonio). | Separar el gasto personal, los pagos reales y el pendiente de recuperar en cada periodo. |
 | 15-12-2026 | Se comprueba el [bloque 7 de la 1.5.0](REQUISITOS_1_5.md#bloque-7-historial-y-anulaciones). | Revisar el efecto de cada corrección, conservar los pagos independientes y consultar el historial. |
 | 15-12-2026 | Se completa la [aceptación local de la 1.5.0](ACEPTACION_1_5.md). | Verificar los casos de uso, la accesibilidad y la equivalencia del DDL con la instalación limpia y la actualización desde 1.4.1. |
+| 15-12-2026 | La [1.5.1](CHANGELOG.md#151--2026-12-15) incorpora parte de la mejora 19. | Consultar el saldo tras cada movimiento. La consulta directa por fecha sigue sin versión asignada. |

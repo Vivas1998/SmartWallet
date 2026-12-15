@@ -2,7 +2,7 @@
 
 **Nombre:** SmartWallet, definitivo
 **Año objetivo:** 2026; adelantado respecto a la planificación inicial de 2027
-**Versión:** 1.5.0
+**Versión:** 1.5.1
 **Estado:** integrada y comprobada en desarrollo local, pendiente de publicación
 
 Antes de actualizar un volumen existente, consulta la [configuración privada](SEGURIDAD_LOCAL.md).
@@ -11,6 +11,22 @@ Antes de actualizar un volumen existente, consulta la [configuración privada](S
 **Inicio de la preparación:** 13 de septiembre de 2026
 **Fecha máxima de la versión 1.0:** 31 de diciembre de 2026
 **Presupuesto de desarrollo:** 0 €
+
+## Ajuste de 1.5.1
+
+En **Movimientos**, debajo del importe aparece el saldo que tenía la cuenta
+justo después de cada operación. Si tenías 100 € en Efectivo y gastaste 8 €,
+verás **−8,00 €** y debajo **Saldo 92,00 €**.
+
+Los filtros y el cambio de página conservan el saldo histórico completo. Los
+movimientos del mismo día siguen el orden de registro. Si corriges un movimiento
+anterior, los saldos posteriores se actualizan al consultar el listado.
+Las transferencias internas muestran ambas cuentas. Entre proyectos solo se
+muestra el saldo local. En las tarjetas verás la deuda o el importe a favor.
+
+La 1.5.1 mantiene las 23 migraciones de la 1.5.0. Consulta el
+[registro del ajuste](CHANGELOG.md#151--2026-12-15) y la
+[prueba con 100.000 movimientos](PRUEBAS_RENDIMIENTO.md#saldo-tras-cada-movimiento-en-151).
 
 ## Novedades de 1.5.0
 
@@ -149,7 +165,7 @@ modificar datos.
 
 ## Próximo hito
 
-Tras publicar la 1.5.0, el siguiente paso del [plan de entregas](FUTURAS_VERSIONES.md#plan-de-entregas)
+Tras publicar la 1.5.1, el siguiente paso del [plan de entregas](FUTURAS_VERSIONES.md#plan-de-entregas)
 es revisar la 1.6.0 de Movimientos. Incluye favoritos, edición masiva,
 borradores y búsquedas o filtros guardados.
 

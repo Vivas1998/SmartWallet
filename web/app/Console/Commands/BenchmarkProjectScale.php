@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Actions\Movements\BuildMovementBalances;
 use App\Actions\Projects\CreateProject;
 use App\Actions\Reports\BuildFinancialReport;
 use App\Actions\Reports\BuildProjectMonthSummary;
@@ -69,12 +70,13 @@ final class BenchmarkProjectScale extends Command
         });
 
         $this->measure('Listado mensual paginado', 1200, function () use ($project, $month): void {
-            $project->movements()
+            $page = $project->movements()
                 ->with(['category', 'subcategory', 'account', 'destinationAccount', 'paidBy', 'originalMovement', 'tags'])
                 ->withSum(['refunds as refunded_cents' => fn ($query) => $query->whereNull('trashed_at')], 'amount_cents')
                 ->whereNull('trashed_at')
                 ->whereBetween('occurred_on', [$month->toDateString(), $month->endOfMonth()->toDateString()])
                 ->latest('occurred_on')->latest('id')->paginate(30);
+            app(BuildMovementBalances::class)->handle($project, $page->getCollection());
         });
 
         $this->measure('Listado filtrado por categoría', 1200, function () use ($project, $month, $categoryId): void {

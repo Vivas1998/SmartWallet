@@ -99,6 +99,9 @@ class ProjectTransferTest extends TestCase
         $this->send(['frequency' => 'monthly'])->assertSessionHasNoErrors();
         $item = $this->home->movements()->sole();
         $this->actingAs($this->partner);
+        $this->get(route('movements.index', $this->home))->assertOk()
+            ->assertViewHas('movementBalances', [$item->id => [$this->joint->id => 80000]])
+            ->assertSeeText('Saldo 800,00 €')->assertDontSee('1.200,00 €')->assertDontSee('Banco privado');
         $this->get(route('project-transfers.index', $this->home))->assertOk()->assertSee('Aportación al hogar')->assertDontSee('Banco privado')->assertDontSee('Proyecto privado');
         $this->get(route('project-transfers.index', $this->personal))->assertForbidden();
         $this->patch(route('project-transfers.change', [$this->home, $item]), ['action' => 'trashed'])->assertForbidden();

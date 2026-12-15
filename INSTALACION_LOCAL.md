@@ -81,11 +81,12 @@ SMARTWALLET_MAILPIT_PORT=8026
 El entorno comunica automáticamente el puerto elegido a Laravel y Vite, también
 cuando se utiliza uno distinto del predeterminado.
 
-## Actualizar a 1.5.0 con datos existentes
+## Actualizar a 1.5.1 con datos existentes
 
 Sigue la [guía de actualización](INSTALACION_EN_OTRO_EQUIPO.md#7-actualizar-smartwallet-en-ese-equipo)
 para guardar una copia y conservar los archivos de entorno y el volumen de MySQL.
-En `web/.env` ajusta `APP_VERSION=1.5.0`. El arranque normal aplica la migración
+En `web/.env` ajusta `APP_VERSION=1.5.1`. La 1.5.1 conserva el esquema de la
+1.5.0. Si vienes de la 1.4.0 o la 1.4.1, el arranque normal aplica la migración
 de adelantos. Usa el inicializador DDL exclusivamente en instalaciones vacías.
 
 ```powershell

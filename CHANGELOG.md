@@ -3,6 +3,20 @@
 Este documento sigue el formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto utiliza [versionado semántico](https://semver.org/lang/es/).
 
+## [1.5.1] — 2026-12-15
+
+Ajuste de presentación del listado de Movimientos, comprobado en desarrollo local.
+
+- Bajo cada importe aparece el saldo posterior de la cuenta según sus apuntes reales, incluidos los que ocultan los filtros y la paginación. Los empates de fecha se resuelven por orden de registro.
+- Las transferencias internas muestran origen y destino. Las transferencias entre proyectos solo muestran la cuenta local. Las tarjetas distinguen deuda e importe a favor.
+- En móvil se agrupan las líneas de concepto, categoría, cuenta e importe. Se ha reforzado el contraste de las transferencias en el listado.
+- Se conservan las 23 migraciones y el DDL de 1.5.0. Los saldos se calculan al consultar la página, sin guardar una copia en cada movimiento.
+
+Se superaron 235 pruebas con 2.999 comprobaciones. Se verificaron los
+[saldos históricos](web/tests/Feature/MovementManagementTest.php) y el
+[rendimiento con 100.000 movimientos](PRUEBAS_RENDIMIENTO.md#saldo-tras-cada-movimiento-en-151).
+En Edge se revisó el listado entre 360 y 1.540 px, en tema claro y oscuro.
+
 ## [1.5.0] — 2026-12-15
 
 Mejora funcional de adelantos y compensaciones, comprobada en desarrollo local.

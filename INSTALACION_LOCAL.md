@@ -50,7 +50,7 @@ del primer arranque y nunca sobre una base que ya contenga tablas:
 
 El inicializador arranca únicamente MySQL, se niega a continuar si encuentra una
 base utilizada, importa `web/database/ddl/smartwallet.mysql.sql` y verifica las
-23 migraciones. El DDL contiene toda la estructura, índices, claves foráneas e
+24 migraciones de la 1.6.0. El DDL contiene toda la estructura, índices, claves foráneas e
 historial técnico de migraciones, pero no usuarios ni datos financieros.
 
 Después abre [http://localhost:8010/registro](http://localhost:8010/registro) y
@@ -81,22 +81,26 @@ SMARTWALLET_MAILPIT_PORT=8026
 El entorno comunica automáticamente el puerto elegido a Laravel y Vite, también
 cuando se utiliza uno distinto del predeterminado.
 
-## Actualizar a 1.5.1 con datos existentes
+## Actualizar a 1.6.0 con datos existentes
 
 Sigue la [guía de actualización](INSTALACION_EN_OTRO_EQUIPO.md#7-actualizar-smartwallet-en-ese-equipo)
 para guardar una copia y conservar los archivos de entorno y el volumen de MySQL.
-En `web/.env` ajusta `APP_VERSION=1.5.1`. La 1.5.1 conserva el esquema de la
-1.5.0. Si vienes de la 1.4.0 o la 1.4.1, el arranque normal aplica la migración
-de adelantos. Usa el inicializador DDL exclusivamente en instalaciones vacías.
+En `web/.env` ajusta `APP_VERSION=1.6.0`. Desde la 1.5.0 o 1.5.1 el arranque
+aplica solo la [migración 24](web/database/migrations/2026_12_16_000100_create_personal_movement_tables.php).
+Esta crea tres tablas vacías para favoritos, borradores y filtros guardados.
+Si vienes de la 1.4.0 o 1.4.1 se aplica antes la migración de adelantos.
+Reserva el inicializador DDL para instalaciones vacías.
 
 ```powershell
 .\scripts\start.ps1
 docker compose exec -T app php artisan migrate:status
 ```
 
-Busca `2026_12_14_000100_create_advance_tables` con estado `Ran`. Comprueba
-el saldo de una cuenta conocida y abre **Finanzas → Adelantos**. Una ficha de
-adelantos solo aparece cuando la creas. Los gastos anteriores conservan su importe.
+Comprueba que las 24 migraciones, incluida
+`2026_12_16_000100_create_personal_movement_tables`, figuran como `Ran`.
+Verifica el saldo de una cuenta conocida y abre **Movimientos**. Al guardar
+un borrador debe subir el contador sin modificar el saldo de la cuenta.
+Consulta la [aceptación de la actualización](ACEPTACION_1_6.md).
 
 ## Arrancar, detener y consultar el estado
 

@@ -2,7 +2,7 @@
 
 **Nombre:** SmartWallet, definitivo
 **Año objetivo:** 2026; adelantado respecto a la planificación inicial de 2027
-**Versión:** 1.5.1
+**Versión:** 1.6.0
 **Estado:** integrada y comprobada en desarrollo local, pendiente de publicación
 
 Antes de actualizar un volumen existente, consulta la [configuración privada](SEGURIDAD_LOCAL.md).
@@ -11,6 +11,28 @@ Antes de actualizar un volumen existente, consulta la [configuración privada](S
 **Inicio de la preparación:** 13 de septiembre de 2026
 **Fecha máxima de la versión 1.0:** 31 de diciembre de 2026
 **Presupuesto de desarrollo:** 0 €
+
+## Novedades de 1.6.0
+
+En **Movimientos** puedes preparar una compra frecuente, dejarla a medias y
+corregir varias compras a la vez. Cada participante tiene sus propios favoritos,
+borradores y filtros en cada proyecto.
+
+- **Favoritos** permite guardar una plantilla con importe fijo o variable. Al
+  usarla, verás el saldo previsto antes de confirmar la operación.
+- **Guardar borrador** conserva el trabajo aunque falte el importe. Retómalo
+  desde **Borradores**. Solo al confirmarlo se registra en cuentas e informes.
+- **Guardar filtro** conserva los criterios de búsqueda. Abre **Mis filtros**
+  para volver a consultar un intervalo fijo o los últimos 30 días.
+- **Seleccionar → Editar selección → Revisar cambios** permite comparar hasta
+  30 movimientos de la página actual. Comprueba los posibles duplicados y pulsa
+  **Confirmar cambios**. Si los datos cambian, utiliza **Actualizar revisión**.
+  Tras guardar, **Ver lote en Auditoría** muestra cada corrección.
+
+Consulta el [ejemplo completo](REQUISITOS_1_6.md#un-ejemplo-de-uso) y las
+[pruebas de aceptación](ACEPTACION_1_6.md). Si ya tienes datos, sigue la
+[actualización incremental](INSTALACION_LOCAL.md#actualizar-a-160-con-datos-existentes).
+El DDL se reserva para bases vacías.
 
 ## Ajuste de 1.5.1
 
@@ -165,9 +187,8 @@ modificar datos.
 
 ## Próximo hito
 
-Tras publicar la 1.5.1, el siguiente paso del [plan de entregas](FUTURAS_VERSIONES.md#plan-de-entregas)
-es revisar la 1.6.0 de Movimientos. Incluye favoritos, edición masiva,
-borradores y búsquedas o filtros guardados.
+La [versión 1.7.0](FUTURAS_VERSIONES.md#plan-de-entregas) está dedicada a los
+fondos para gastos anuales y a los presupuestos de eventos y viajes.
 
 ## Implementado hasta ahora
 
@@ -325,8 +346,8 @@ Los ajustes 1.3.4 a 1.3.8 refuerzan el acceso, el historial y el aislamiento loc
   contenido principal, además de estado activo accesible en menús e informes.
 - Indicadores de progreso de presupuestos y objetivos con semántica accesible y
   paleta corregida para mantener contraste AA.
-- Redistribución validada a 360, 768, 1024 y 1440 px, junto a la equivalencia de
-  una ampliación al 200 % mediante un área CSS de 720 px.
+- Movimientos avanzados comprobados a 360, 768 y 1.440 px, con ambos temas
+  y con zoom nativo al 200 % en Chrome.
 - Inicio y parada asistidos desde PowerShell, con comprobaciones de salud para
   Laravel, Vite y MySQL y conservación explícita del volumen de desarrollo.
 - Instalación limpia documentada, sin usuarios ficticios, con alta inicial desde
@@ -344,17 +365,13 @@ Los ajustes 1.3.4 a 1.3.8 refuerzan el acceso, el historial y el aislamiento loc
   bloqueadas.
 - Banco de rendimiento reproducible y protegido para generar 100.000 movimientos
   únicamente en `smartwallet_test`, con objetivos máximos por recorrido.
-- Índices específicos para históricos activos, filtros, devoluciones y papelera;
-  el listado mensual medido bajó de unos 411 ms a 5,6 ms.
-- Panel mensual consolidado en dos consultas y gasto neto por categoría del
-  presupuesto resuelto en una única lectura agrupada.
-- Ocho recorridos de escala validados, incluidos informe anual, comparación de
-  cinco años, saldos y recorrido completo para exportación CSV.
+- [Diez recorridos con 100.000 movimientos](PRUEBAS_RENDIMIENTO.md#movimientos-avanzados-en-160).
+  Incluyen el saldo histórico, el informe anual, la comparación de cinco años,
+  el recorrido para CSV y la revisión y confirmación de 30 gastos.
 - Generador de datos de desarrollo compatible con el correo normalizado y con una
   contraseña de demostración que respeta la longitud mínima.
-- La [aceptación de la 1.5.0](ACEPTACION_1_5.md) verificó las 23 migraciones
-  en MySQL temporal y la conservación de los datos de prueba al actualizar.
-  La suite superó 233 pruebas con 2.934 comprobaciones en `smartwallet_test`.
+- La [aceptación de la 1.6.0](ACEPTACION_1_6.md) verificó las 24 migraciones,
+  la instalación por DDL y la conservación de los registros al actualizar.
 
 ## Documentación
 
@@ -362,6 +379,8 @@ Los ajustes 1.3.4 a 1.3.8 refuerzan el acceso, el historial y el aislamiento loc
 - [Requisitos de la versión 1.1](REQUISITOS_1_1.md)
 - [Requisitos de la versión 1.2](REQUISITOS_1_2.md)
 - [Adelantos y compensaciones de la versión 1.5.0](REQUISITOS_1_5.md)
+- [Movimientos avanzados de la versión 1.6.0](REQUISITOS_1_6.md)
+- [Aceptación local de la versión 1.6.0](ACEPTACION_1_6.md)
 - [Inventario de funciones](FUNCIONES.md)
 - [Experiencia de usuario](EXPERIENCIA_USUARIO.md)
 - [Sistema de diseño](SISTEMA_DISENO.md)

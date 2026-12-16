@@ -1,10 +1,10 @@
 @php
     $locked = $appliedCents > 0;
-    $enabled = $locked || in_array(old('has_advance', $advance ? '1' : '0'), [true, 1, '1'], true);
-    $partyId = $locked ? $advance->party_id : old('advance_party_id', $advance?->party_id ?? ($advanceParties->isEmpty() ? 'new' : ''));
+    $enabled = $locked || in_array(old('has_advance', $defaults['has_advance'] ?? ($advance ? '1' : '0')), [true, 1, '1'], true);
+    $partyId = $locked ? $advance->party_id : old('advance_party_id', $defaults['advance_party_id'] ?? $advance?->party_id ?? ($advanceParties->isEmpty() ? 'new' : ''));
     $partyId = is_scalar($partyId) ? (string) $partyId : '';
-    $expected = old('advance_amount', $advance ? number_format($advance->amount_cents / 100, 2, ',', '.') : '');
-    $name = old('advance_party_name', '');
+    $expected = old('advance_amount', $defaults['advance_amount'] ?? ($advance ? number_format($advance->amount_cents / 100, 2, ',', '.') : ''));
+    $name = old('advance_party_name', $defaults['advance_party_name'] ?? '');
 @endphp
 <fieldset class="expense-advance field--wide" data-expense-advance
           data-applied="{{ $appliedCents }}" data-refunded="{{ $refundedCents }}">

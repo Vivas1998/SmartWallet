@@ -248,7 +248,7 @@ ahora, antes del primer `start.ps1`:
 ```
 
 El comando solo acepta una base `smartwallet` sin tablas, importa el esquema
-completo de SmartWallet 1.5.1 y comprueba que estén registradas sus 23
+completo de esta rama de desarrollo y comprueba que estén registradas sus 24
 migraciones. No crea usuarios, proyectos ni movimientos. Si la base contiene
 alguna tabla, se detiene sin modificarla.
 
@@ -480,11 +480,11 @@ Antes de reemplazar código:
 6. ejecuta `.\scripts\start.ps1` para construir y aplicar migraciones.
 7. ejecuta `.\scripts\test.ps1` y revisa la aplicación.
 
-Para la **1.5.1** el valor del paso 5 es `APP_VERSION=1.5.1`. Desde la 1.5.0
-se conserva el esquema. Desde la 1.4.0 o la 1.4.1, el paso 6 añade cinco
-tablas de adelantos al volumen existente.
-Comprueba que las 23 migraciones figuran con estado `Ran`, incluida
-`2026_12_14_000100_create_advance_tables`.
+Para la **1.6.0** el valor del paso 5 es `APP_VERSION=1.6.0`. Desde la 1.5.0
+o la 1.5.1 se añade una migración que crea las tablas de favoritos, borradores
+y filtros guardados. Desde la 1.4.0 o la 1.4.1 se aplica primero la migración
+de adelantos. Comprueba que las 24 migraciones aparecen como `Ran`, incluida
+`2026_12_16_000100_create_personal_movement_tables`.
 
 ```powershell
 docker compose exec -T app php artisan migrate:status
@@ -495,7 +495,9 @@ el servicio `node`. Si sirves los archivos compilados fuera de Vite, ejecuta
 `npm ci --ignore-scripts` y `npm run build` en `web` con Node 24.
 En **Movimientos** comprueba el saldo bajo el importe de una operación conocida.
 Revisa el presupuesto de un mes anterior y el acceso a **Finanzas → Adelantos**.
-Consulta los [resultados de las pruebas de actualización](ACEPTACION_1_5.md).
+Abre **Favoritos**, **Borradores** y **Mis filtros**. Al actualizar desde 1.5.1
+las tres listas personales empiezan vacías. Consulta los
+[resultados de las pruebas de actualización](ACEPTACION_1_6.md).
 
 Reserva `init-database-from-ddl.ps1` para bases vacías. Evita `migrate:fresh`
 y `docker compose down -v` en instalaciones con datos. No copies el volumen

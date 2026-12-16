@@ -1,11 +1,11 @@
 # Mejoras y futuras versiones
 
-Creado el 13 de septiembre de 2026. Plan revisado el 15 de diciembre de 2026.
+Creado el 13 de septiembre de 2026. Plan revisado el 16 de diciembre de 2026.
 
 ## Plan de entregas
 
 La versión publicada es la [1.4.0](CHANGELOG.md#140--2026-12-08). El desarrollo
-local está comprobado hasta la [1.5.1](CHANGELOG.md#151--2026-12-15).
+local está comprobado hasta la [1.6.0](ACEPTACION_1_6.md).
 Se trabaja en la serie 1.x, una entrega cada vez. Antes de programar cada
 bloque se revisarán su comportamiento y sus pruebas. Las versiones indican
 el orden previsto, sin fechas de entrega.
@@ -15,7 +15,7 @@ el orden previsto, sin fechas de entrega.
 | 1.4.1 | [Alertas y confirmaciones con SweetAlert2](#alertas-y-confirmaciones-con-sweetalert2) | Comprobada en desarrollo local |
 | 1.5.0 | [Adelantos y compensaciones](REQUISITOS_1_5.md) | [Ocho bloques comprobados en desarrollo local](ACEPTACION_1_5.md) |
 | 1.5.1 | [Saldo tras cada movimiento](CHANGELOG.md#151--2026-12-15) | Comprobada en desarrollo local |
-| 1.6.0 | Movimientos avanzados. Favoritos, edición masiva, borradores y filtros guardados (2, 4, 5 y 18) | Planificada |
+| 1.6.0 | [Movimientos avanzados](REQUISITOS_1_6.md). Favoritos, edición masiva, borradores y filtros guardados (2, 4, 5 y 18) | [Siete bloques comprobados en desarrollo local](ACEPTACION_1_6.md) |
 | 1.7.0 | Presupuestos avanzados. Fondos para gastos anuales y presupuestos de eventos o viajes (9 y 10) | Planificada |
 | 1.8.0 | Estadísticas. Comparaciones parciales, explicación del gasto, indicadores y diferencias entre saldo y presupuesto (13, 14, 16 y 20) | Planificada |
 | 1.9.0 | Panel personalizable, evolución del patrimonio y simulación de cambios económicos (17, 12 y 11) | Planificada |
@@ -238,8 +238,8 @@ se realizó en desarrollo local. Los ajustes 1.3.4 a 1.3.8 incluyen correcciones
 ## Mejoras elegidas para próximas versiones
 
 Selección del 13/12/2026. El [plan de entregas](#plan-de-entregas) distribuye
-estas 13 mejoras entre la 1.6.0 y la 1.9.0. El alcance detallado de cada
-bloque se revisará antes de comenzar su implementación.
+estas 13 mejoras entre la 1.6.0 y la 1.9.0. Las mejoras 2, 4, 5 y 18 se
+comprobaron en la [1.6.0](ACEPTACION_1_6.md). Quedan nueve por implementar.
 
 | N.º | Mejora | Comportamiento previsto |
 |---:|---|---|
@@ -426,3 +426,10 @@ de seguridad en las versiones que corresponda.
 | 15-12-2026 | Se comprueba el [bloque 7 de la 1.5.0](REQUISITOS_1_5.md#bloque-7-historial-y-anulaciones). | Revisar el efecto de cada corrección, conservar los pagos independientes y consultar el historial. |
 | 15-12-2026 | Se completa la [aceptación local de la 1.5.0](ACEPTACION_1_5.md). | Verificar los casos de uso, la accesibilidad y la equivalencia del DDL con la instalación limpia y la actualización desde 1.4.1. |
 | 15-12-2026 | La [1.5.1](CHANGELOG.md#151--2026-12-15) incorpora parte de la mejora 19. | Consultar el saldo tras cada movimiento. La consulta directa por fecha sigue sin versión asignada. |
+| 16-12-2026 | Se confirman las doce decisiones y se comprueba el [bloque 1 de la 1.6.0](REQUISITOS_1_6.md#bloque-1-comprobado-en-mysql-aislado). | Guardar datos privados por persona y proyecto sin alterar los movimientos registrados. |
+| 16-12-2026 | Se comprueba el [bloque 2 de la 1.6.0](REQUISITOS_1_6.md#bloque-2-favoritos). | Reutilizar compras e ingresos desde Favoritos y anticipar el saldo de la cuenta antes de confirmar. |
+| 16-12-2026 | Se comprueba el [bloque 3 de la 1.6.0](REQUISITOS_1_6.md#bloque-3-borradores). | Retomar un gasto o ingreso incompleto en otra sesión y evitar que dos confirmaciones registren dos operaciones. |
+| 16-12-2026 | Se comprueba el [bloque 4 de la 1.6.0](REQUISITOS_1_6.md#bloque-4-filtros-guardados). | Repetir búsquedas privadas y mantener las mismas fechas al paginar y exportar. |
+| 16-12-2026 | Se comprueba el [bloque 5 de la 1.6.0](REQUISITOS_1_6.md#bloque-5-selección-y-revisión-de-lotes). | Seleccionar filas de la página y comparar valores, cuentas y presupuestos antes de aplicar cambios. |
+| 16-12-2026 | Se comprueba el [bloque 6 de la 1.6.0](REQUISITOS_1_6.md#bloque-6-confirmación-y-auditoría). | Confirmar los cambios una sola vez, detectar revisiones desactualizadas y consultar el lote en Auditoría. |
+| 16-12-2026 | Se completa la [aceptación de la 1.6.0](ACEPTACION_1_6.md) en desarrollo local. | Movimientos avanzados comprobados con 100.000 movimientos, instalación limpia y actualización desde 1.5.1. |

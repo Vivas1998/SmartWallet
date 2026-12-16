@@ -3,6 +3,21 @@
 Este documento sigue el formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto utiliza [versionado semántico](https://semver.org/lang/es/).
 
+## [1.6.0] — 2026-12-16
+
+Mejora funcional de Movimientos, comprobada en desarrollo local.
+
+- Cada persona puede guardar favoritos de gastos e ingresos y consultar el saldo previsto antes de confirmar.
+- Los borradores privados se retoman desde otra sesión. Las cuentas, el presupuesto y los informes se actualizan al confirmar.
+- **Mis filtros** permite guardar, aplicar, modificar y copiar búsquedas privadas con fechas fijas o relativas. La vista y el CSV comparten los criterios resueltos.
+- Se pueden revisar y corregir hasta 30 operaciones ordinarias de la misma página. Si cambia un dato relevante, hay que actualizar la revisión. Un doble envío aplica el lote una sola vez. Auditoría agrupa los cambios por movimiento.
+- La [migración 24](web/database/migrations/2026_12_16_000100_create_personal_movement_tables.php) crea tres tablas privadas. El [DDL para bases vacías](web/database/ddl/smartwallet.mysql.sql) contiene las 43 tablas y el historial de migraciones.
+
+La [aceptación de la 1.6.0](ACEPTACION_1_6.md) incluyó 281 pruebas con 3.823
+comprobaciones, 100.000 movimientos, Chrome con zoom al 200 %, instalación
+limpia y actualización desde la 1.5.1. Consulta la
+[guía para actualizar con datos existentes](INSTALACION_LOCAL.md#actualizar-a-160-con-datos-existentes).
+
 ## [1.5.1] — 2026-12-15
 
 Ajuste de presentación del listado de Movimientos, comprobado en desarrollo local.

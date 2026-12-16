@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Actions\Advances\AdvanceBalances;
 use App\Actions\Audit\RecordProjectAudit;
+use App\Actions\Budgets\MonthlySpending;
 use App\Actions\Budgets\ResolveMonthlyBudget;
 use App\Enums\CategoryType;
-use App\Enums\MovementType;
 use App\Models\BudgetTemplate;
 use App\Models\Category;
 use App\Models\MonthlyBudget;
@@ -24,7 +23,7 @@ use Illuminate\View\View;
 
 class BudgetController extends Controller
 {
-    public function index(Request $request, Project $project, ResolveMonthlyBudget $resolveBudget, AdvanceBalances $advances): View
+    public function index(Request $request, Project $project, ResolveMonthlyBudget $resolveBudget, MonthlySpending $spending): View
     {
         $this->authorize('view', $project);
         $month = $this->monthFrom($request->query('month'));
@@ -45,42 +44,7 @@ class BudgetController extends Controller
             ->orderBy('name')
             ->get();
 
-        $expense = MovementType::Expense->value;
-        $refund = MovementType::Refund->value;
-        $spentRows = $project->movements()
-            ->whereNull('trashed_at')
-            ->whereIn('type', [$expense, $refund])
-            ->whereBetween('occurred_on', [$month->startOfMonth()->toDateString(), $month->endOfMonth()->toDateString()])
-            ->selectRaw("category_id, subcategory_id, SUM(CASE WHEN type = '{$expense}' THEN COALESCE(budget_amount_cents, amount_cents) ELSE -amount_cents END) as total_cents")
-            ->groupBy('category_id', 'subcategory_id')
-            ->get();
-
-        $charges = $advances->charges([$project->id], $month, $month)
-            ->selectRaw('op.category_id, op.subcategory_id, SUM(op.amount_cents) as total_cents')
-            ->groupBy('op.category_id', 'op.subcategory_id')->get();
-        $spentByCategory = collect();
-        $spentBySubcategory = collect();
-        $spentWithoutSubcategory = collect();
-        $spentCents = 0;
-
-        foreach ($spentRows->concat($charges) as $row) {
-            $value = (int) $row->total_cents;
-            $spentCents += $value;
-
-            if ($row->category_id === null) {
-                continue;
-            }
-
-            $categoryId = (int) $row->category_id;
-            $spentByCategory[$categoryId] = (int) ($spentByCategory[$categoryId] ?? 0) + $value;
-
-            if ($row->subcategory_id === null) {
-                $spentWithoutSubcategory[$categoryId] = (int) ($spentWithoutSubcategory[$categoryId] ?? 0) + $value;
-            } else {
-                $subcategoryId = (int) $row->subcategory_id;
-                $spentBySubcategory[$subcategoryId] = (int) ($spentBySubcategory[$subcategoryId] ?? 0) + $value;
-            }
-        }
+        $usage = $spending->handle($project, $month);
 
         return view('budgets.index', [
             'project' => $project,
@@ -88,12 +52,8 @@ class BudgetController extends Controller
             'budget' => $budget,
             'categories' => $categories,
             'limits' => $budget->limits->keyBy('category_id'),
-            'spentByCategory' => $spentByCategory,
-            'spentBySubcategory' => $spentBySubcategory,
-            'spentWithoutSubcategory' => $spentWithoutSubcategory,
-            'spentCents' => $spentCents,
-            'advanceCharges' => (int) $charges->sum('total_cents'),
-            'remainingCents' => $budget->total_limit_cents - $spentCents,
+            ...$usage,
+            'remainingCents' => $budget->total_limit_cents - $usage['spentCents'],
             'canManage' => $request->user()->can('manageBudgets', $project),
         ]);
     }

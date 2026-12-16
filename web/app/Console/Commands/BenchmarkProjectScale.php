@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Actions\Movements\BuildMovementBalances;
+use App\Actions\Movements\BulkMovementSelection;
+use App\Actions\Movements\ConfirmMovementBatch;
+use App\Actions\Movements\MovementBatchReview;
 use App\Actions\Projects\CreateProject;
 use App\Actions\Reports\BuildFinancialReport;
 use App\Actions\Reports\BuildProjectMonthSummary;
@@ -127,6 +130,12 @@ final class BenchmarkProjectScale extends Command
             return self::FAILURE;
         }
 
+        if (! $this->measureBatch($project, $accountIds[0], $accountIds[1])) {
+            $this->error('La revisión, los saldos o la auditoría del lote no coinciden con los resultados esperados.');
+
+            return self::FAILURE;
+        }
+
         $this->table(
             ['Operación', 'Tiempo', 'SQL', 'Más lenta', 'Consultas', 'Objetivo', 'Resultado'],
             array_map(static fn (array $result): array => [
@@ -231,7 +240,8 @@ final class BenchmarkProjectScale extends Command
             ->get();
         $start = $today->subYears(4)->startOfYear();
         $dayCount = (int) $start->diffInDays($today) + 1;
-        $dates = collect(range(0, $dayCount - 1))->map(fn (int $offset): string => $start->addDays($offset)->toDateString())->all();
+        // La prueba corta también necesita operaciones este mes para medir los filtros y saldos.
+        $dates = collect(range(0, $dayCount - 1))->map(fn (int $offset): string => $today->subDays($offset)->toDateString())->all();
         $nextMovementId = ((int) DB::table('movements')->max('id')) + 1;
         $timestamp = now()->toDateTimeString();
 
@@ -335,6 +345,49 @@ final class BenchmarkProjectScale extends Command
         $this->output->progressFinish();
 
         return [$project, [$checking->id, $savings->id, $investment->id], $expenseCategories->first()->id, $tag->id];
+    }
+
+    /** Incluye los controles y la escritura reales, tras medir el conjunto de datos original. */
+    private function measureBatch(Project $project, int $sourceId, int $targetId): bool
+    {
+        $size = BulkMovementSelection::PAGE_SIZE;
+        $actor = $project->activeMembers()->sole();
+        $rows = $project->movements()->ordinaryManual()->where('type', MovementType::Expense)
+            ->latest('occurred_on')->latest('id')->limit($size)->get();
+        $ids = $rows->modelKeys();
+        $page = app(BulkMovementSelection::class)->page($project, $actor, $rows, $ids);
+        $input = ['ids' => $ids, 'page_token' => $page['token'], 'changes' => ['financial_account_id' => $targetId]];
+        $reviews = app(MovementBatchReview::class);
+        $confirm = app(ConfirmMovementBatch::class);
+        $token = null;
+        $receipt = null;
+        $source = $project->financialAccounts()->findOrFail($sourceId);
+        $target = $project->financialAccounts()->findOrFail($targetId);
+        $amount = $rows->sum('amount_cents');
+        $sourceAfter = $source->currentBalanceCents() + $amount;
+        $targetAfter = $target->currentBalanceCents() - $amount;
+
+        $this->measure("Revisar $size gastos", 2500, function () use ($reviews, $project, $actor, $input, &$token): void {
+            $token = DB::transaction(function () use ($reviews, $project, $actor, $input) {
+                $review = $reviews->build($project, $actor, $input);
+
+                return $reviews->seal($project, $actor, $input, $review);
+            });
+        });
+
+        if (! $token) {
+            return false;
+        }
+
+        $this->measure("Confirmar $size gastos", 2500, function () use ($confirm, $project, $actor, $token, &$receipt): void {
+            $receipt = $confirm->handle($project, $actor, $token, true);
+        }, warm: false);
+
+        return $receipt['count'] === $size && ! $receipt['replayed']
+            && $confirm->handle($project, $actor, $token, true)['replayed']
+            && $source->currentBalanceCents() === $sourceAfter && $target->currentBalanceCents() === $targetAfter
+            && $project->movements()->whereKey($ids)->where('financial_account_id', $targetId)->count() === $size
+            && $project->auditLogs()->where('action', 'batch_updated')->where('after_values->batch_id', $receipt['batch'])->count() === $size;
     }
 
     private function measure(string $label, int $budgetMs, callable $operation, bool $warm = true): void

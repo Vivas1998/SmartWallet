@@ -26,8 +26,7 @@ final class RebuildMovementEntries
         }
 
         match ($movement->type) {
-            MovementType::Expense => $this->entry($movement, $source, $this->expenseSign($source) * $movement->amount_cents),
-            MovementType::Income => $this->entry($movement, $source, $movement->amount_cents),
+            MovementType::Expense, MovementType::Income => $this->entry($movement, $source, $this->manualAmount($movement, $source)),
             MovementType::Refund => $this->entry($movement, $source, $this->refundSign($source) * $movement->amount_cents),
             MovementType::Transfer, MovementType::InvestmentContribution => $this->transfer($movement, $source),
         };
@@ -52,9 +51,13 @@ final class RebuildMovementEntries
         $this->entry($movement, $destination, $destinationSign * $movement->amount_cents);
     }
 
-    private function expenseSign(FinancialAccount $account): int
+    public function manualAmount(Movement $movement, FinancialAccount $account): int
     {
-        return $account->type === FinancialAccountType::CreditCard ? 1 : -1;
+        return match ($movement->type) {
+            MovementType::Expense => $account->type === FinancialAccountType::CreditCard ? $movement->amount_cents : -$movement->amount_cents,
+            MovementType::Income => $movement->amount_cents,
+            default => throw new LogicException('Se requiere un gasto o un ingreso.'),
+        };
     }
 
     private function refundSign(FinancialAccount $account): int

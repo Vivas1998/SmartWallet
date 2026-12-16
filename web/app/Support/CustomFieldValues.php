@@ -44,7 +44,11 @@ final class CustomFieldValues
      */
     public function validate(Request $request, Project $project, MovementType $movementType): array
     {
-        $submitted = $request->input('custom_fields', []);
+        return $this->validateValues($request->input('custom_fields', []), $project, $movementType);
+    }
+
+    public function validateValues(mixed $submitted, Project $project, MovementType $movementType): array
+    {
         if (! is_array($submitted)) {
             throw ValidationException::withMessages([
                 'custom_fields' => 'Los valores de información adicional no son válidos.',
@@ -166,7 +170,7 @@ final class CustomFieldValues
     }
 
     /** @return array{value_text:?string,value_number:?string,value_date:?string,value_boolean:?bool}|null */
-    private function normalizeValue(CustomFieldDefinition $definition, mixed $value): ?array
+    public function normalizeValue(CustomFieldDefinition $definition, mixed $value): ?array
     {
         $field = 'custom_fields.'.$definition->id;
         if ($value === null || (is_string($value) && trim($value) === '')) {

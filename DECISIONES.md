@@ -778,3 +778,11 @@ usuario elegirá por proyecto si incluye los pendientes en Patrimonio. Se
 admiten correcciones de meses anteriores y se protegen los movimientos con
 compensaciones activas. La actualización conserva los datos existentes
 mediante una migración incremental.
+
+## Movimientos avanzados de la 1.6.0
+
+El 16 de diciembre de 2026 se confirmaron las [doce decisiones de Movimientos](REQUISITOS_1_6.md#doce-decisiones-confirmadas).
+Cada participante gestiona sus propios filtros. Quienes pueden registrar
+movimientos también pueden usar favoritos y borradores privados y corregir
+operaciones ordinarias en lote, con revisión previa. Los [siete bloques](ACEPTACION_1_6.md)
+se comprobaron en desarrollo local el 16 de diciembre de 2026.

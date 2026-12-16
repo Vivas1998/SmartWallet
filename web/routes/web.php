@@ -18,8 +18,12 @@ use App\Http\Controllers\CustomFieldController;
 use App\Http\Controllers\FinancialAccountController;
 use App\Http\Controllers\LoanController;
 use App\Http\Controllers\MonthlyClosureController;
+use App\Http\Controllers\MovementBatchController;
 use App\Http\Controllers\MovementController;
+use App\Http\Controllers\MovementDraftController;
 use App\Http\Controllers\MovementExportController;
+use App\Http\Controllers\MovementFavoriteController;
+use App\Http\Controllers\MovementFilterController;
 use App\Http\Controllers\NetWorthController;
 use App\Http\Controllers\PlannedMovementController;
 use App\Http\Controllers\ProfileController;
@@ -154,12 +158,47 @@ Route::middleware(['auth', 'throttle:180,1,private'])->group(function (): void {
         ->name('financial-accounts.restore');
     Route::get('/proyectos/{project}/movimientos', [MovementController::class, 'index'])
         ->name('movements.index');
+    Route::prefix('/proyectos/{project}/movimientos/lote')->name('movements.batch.')
+        ->middleware('can:bulkEditMovements,project')->group(function (): void {
+            Route::post('/editar', [MovementBatchController::class, 'edit'])->name('edit');
+            Route::post('/revisar', [MovementBatchController::class, 'preview'])->name('preview');
+            Route::post('/confirmar', [MovementBatchController::class, 'confirm'])->name('confirm');
+        });
     Route::get('/proyectos/{project}/movimientos/exportar', [MovementExportController::class, 'export'])
         ->middleware('throttle:20,1,financial-reports')->name('movements.export');
     Route::get('/proyectos/{project}/movimientos/nuevo', [MovementController::class, 'create'])
         ->name('movements.create');
     Route::post('/proyectos/{project}/movimientos', [MovementController::class, 'store'])
         ->name('movements.store');
+    Route::prefix('/proyectos/{project}/movimientos/filtros')->name('movements.filters.')
+        ->controller(MovementFilterController::class)->group(function (): void {
+            Route::get('/{filter}/aplicar', 'apply')->whereNumber('filter')->name('apply');
+            Route::middleware('can:manageMovementFilters,project')->group(function (): void {
+                Route::get('/nuevo', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('/{filter}/editar', 'edit')->whereNumber('filter')->name('edit');
+                Route::put('/{filter}', 'update')->whereNumber('filter')->name('update');
+                Route::delete('/{filter}', 'destroy')->whereNumber('filter')->name('destroy');
+            });
+        });
+    Route::prefix('/proyectos/{project}/movimientos/borradores')->name('movements.drafts.')
+        ->middleware('can:manageMovementDrafts,project')->group(function (): void {
+            Route::get('/', [MovementDraftController::class, 'index'])->name('index');
+            Route::post('/', [MovementDraftController::class, 'save'])->name('store');
+            Route::get('/{draft}/editar', [MovementController::class, 'create'])->whereNumber('draft')->name('edit');
+            Route::post('/{draft}/guardar', [MovementDraftController::class, 'save'])->whereNumber('draft')->name('update');
+            Route::post('/{draft}/confirmar', [MovementController::class, 'store'])->whereNumber('draft')->name('confirm');
+            Route::delete('/{draft}', [MovementDraftController::class, 'destroy'])->whereNumber('draft')->name('destroy');
+        });
+    Route::prefix('/proyectos/{project}/movimientos/favoritos')->name('movements.favorites.')
+        ->controller(MovementFavoriteController::class)->group(function (): void {
+            Route::get('/', 'index')->name('index');
+            Route::match(['get', 'post'], '/nuevo', 'create')->name('create');
+            Route::post('/', 'save')->name('store');
+            Route::get('/{favorite}/editar', 'edit')->whereNumber('favorite')->name('edit');
+            Route::patch('/{favorite}', 'save')->whereNumber('favorite')->name('update');
+            Route::delete('/{favorite}', 'destroy')->whereNumber('favorite')->name('destroy');
+        });
     Route::prefix('/proyectos/{project}/transferencias-entre-proyectos')->name('project-transfers.')->controller(ProjectTransferController::class)->group(function (): void {
         Route::get('/', 'index')->name('index');
         Route::post('/', 'store')->name('store');

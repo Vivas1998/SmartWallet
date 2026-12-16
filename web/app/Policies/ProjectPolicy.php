@@ -103,6 +103,26 @@ class ProjectPolicy
         return ! $project->isArchived() && $this->viewPrivateDetails($user, $project);
     }
 
+    public function manageMovementFilters(User $user, Project $project): bool
+    {
+        return ! $project->isArchived() && $this->view($user, $project);
+    }
+
+    public function manageMovementFavorites(User $user, Project $project): bool
+    {
+        return $this->recordMovements($user, $project);
+    }
+
+    public function manageMovementDrafts(User $user, Project $project): bool
+    {
+        return $this->recordMovements($user, $project);
+    }
+
+    public function bulkEditMovements(User $user, Project $project): bool
+    {
+        return $this->recordMovements($user, $project);
+    }
+
     public function managePlannedMovements(User $user, Project $project): bool
     {
         return $this->recordMovements($user, $project);

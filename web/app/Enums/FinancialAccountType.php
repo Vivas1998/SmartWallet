@@ -12,6 +12,16 @@ enum FinancialAccountType: string
     case CreditCard = 'credit_card';
     case ExternalInvestment = 'external_investment';
 
+    /** @return list<self> */
+    public static function forManualMovement(MovementType $type): array
+    {
+        return match ($type) {
+            MovementType::Income => [self::Checking, self::Savings, self::Cash],
+            MovementType::Expense => [self::Checking, self::Savings, self::Cash, self::CreditCard],
+            default => [],
+        };
+    }
+
     public function label(): string
     {
         return match ($this) {

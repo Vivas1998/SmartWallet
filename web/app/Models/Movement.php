@@ -8,6 +8,8 @@ use App\Enums\AdvanceOperationKind;
 use App\Enums\MovementType;
 use App\Support\CustomFieldValues;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -25,6 +27,19 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 ])]
 class Movement extends Model
 {
+    #[Scope]
+    protected function ordinaryManual(Builder $query): void
+    {
+        $query->whereIn('type', [MovementType::Expense, MovementType::Income])
+            ->whereNull('trashed_at')->whereNull('loan_id')->whereNull('transfer_pair')
+            ->whereNull('original_movement_id')->whereNull('recurrence_template_id')
+            ->whereNull('recurrence_occurrence_id')->whereNull('generated_automatically_at')
+            ->whereDoesntHave('plannedMovement')->whereDoesntHave('leftoverAllocation')
+            ->whereDoesntHave('advance')
+            ->whereDoesntHave('advanceOperations', fn ($query) => $query->whereNull('voided_at'))
+            ->whereDoesntHave('refunds', fn ($query) => $query->whereNull('trashed_at'));
+    }
+
     protected function casts(): array
     {
         return [

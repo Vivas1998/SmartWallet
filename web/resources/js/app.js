@@ -6,6 +6,9 @@ import './advance-settlement.js';
 import './navigation.js';
 import './alerts.js';
 import './category-order.js';
+import './movement-filters.js';
+import './movement-batch.js';
+import { cents, display } from './advance-money.js';
 
 document.querySelectorAll('[data-project-transfer]').forEach((form) => {
     const frequency = form.elements.frequency;
@@ -208,6 +211,37 @@ document.querySelectorAll('[data-movement-form]').forEach((form) => {
     const category = form.querySelector('[data-movement-category]');
     const subcategory = form.querySelector('[data-movement-subcategory]');
     const account = form.querySelector('[data-movement-account]');
+    const preview = form.querySelector('[data-balance-preview]');
+    const amount = form.elements.namedItem('amount');
+    const remember = form.elements.namedItem('remember_amount');
+
+    if (remember) {
+        let fixedAmount = amount.value;
+        const toggleAmount = () => {
+            if (!remember.checked) fixedAmount = amount.value;
+            amount.value = remember.checked ? fixedAmount : '';
+            amount.placeholder = remember.checked ? '0,00' : 'Variable';
+            amount.required = remember.checked;
+            amount.disabled = !remember.checked;
+        };
+        remember.addEventListener('change', toggleAmount);
+        toggleAmount();
+    }
+
+    const previewBalance = () => {
+        if (!preview) return;
+        const { balance, accountType } = account.selectedOptions[0]?.dataset ?? {};
+        const value = cents(amount.value);
+        if (!balance || !value) {
+            preview.textContent = '';
+            return;
+        }
+        const card = accountType === 'credit_card';
+        const next = BigInt(balance) + (card || type.value === 'income' ? value : -value);
+        const label = card ? (next < 0n ? 'A favor' : 'Deuda estimada') : 'Saldo estimado';
+        const sign = !card && next < 0n ? '−' : '';
+        preview.textContent = label + ' al guardar · ' + sign + display(next < 0n ? -next : next) + ' €';
+    };
 
     const synchronizeMovementFields = () => {
         const selectedType = type.value;
@@ -241,6 +275,12 @@ document.querySelectorAll('[data-movement-form]').forEach((form) => {
     type.addEventListener('change', synchronizeMovementFields);
     category.addEventListener('change', synchronizeMovementFields);
     synchronizeMovementFields();
+    if (preview) {
+        type.addEventListener('change', previewBalance);
+        amount.addEventListener('input', previewBalance);
+        account.addEventListener('change', previewBalance);
+        previewBalance();
+    }
 });
 
 document.querySelectorAll('[data-recurrence-form], [data-planned-form]').forEach((form) => {

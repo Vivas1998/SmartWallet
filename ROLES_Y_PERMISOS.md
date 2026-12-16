@@ -21,6 +21,10 @@ poder del usuario.
 | Exportar movimientos activos a CSV | Sí | Sí | Sí | No |
 | Exportar la papelera a CSV | Sí | Sí | No | No |
 | Registrar, corregir, retirar y restaurar movimientos de cualquier miembro | Sí | Sí | Sí | No |
+| Guardar, aplicar, modificar y borrar filtros propios | Sí | Sí | Sí | Sí |
+| Crear y usar favoritos y borradores propios | Sí | Sí | Sí | No |
+| Corregir en lote operaciones ordinarias y consultar su auditoría | Sí | Sí | Sí | No |
+| Ver favoritos, borradores o filtros privados de otro participante | No | No | No | No |
 | Registrar devoluciones, transferencias internas y movimientos de inversión | Sí | Sí | Sí | No |
 | Gestionar planificaciones puntuales y sus vencimientos | Sí | Sí | Sí | No |
 | Crear etiquetas y rellenar campos personalizados | Sí | Sí | Sí | No |
@@ -116,6 +120,14 @@ El [bloque 7](REQUISITOS_1_5.md#bloque-7-historial-y-anulaciones) comprueba de n
 permisos al confirmar una anulación. Restaurar un gasto de una ficha archivada recupera el
 pendiente y mantiene la ficha archivada. Solo el propietario o un administrador pueden
 reactivarla para continuar con las compensaciones.
+
+## Movimientos avanzados de la 1.6.0
+
+Cada elemento privado se limita al usuario y al proyecto. En un proyecto
+archivado solo se pueden aplicar los filtros propios que ya estaban guardados.
+Retirar el acceso impide utilizar formularios abiertos. Al confirmar un lote
+se comprueban otra vez el rol, el estado del proyecto y la compatibilidad de las
+operaciones. Consulta los [casos de aceptación](ACEPTACION_1_6.md).
 
 ## Referencias del código
 

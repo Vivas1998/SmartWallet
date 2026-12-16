@@ -5,13 +5,15 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Actions\Advances\AdvanceLedger;
-use App\Actions\Advances\AdvanceMovementFilters;
 use App\Actions\Advances\AdvanceMovementRules;
 use App\Actions\Advances\ExpenseAdvanceInput;
 use App\Actions\Audit\RecordProjectAudit;
 use App\Actions\Budgets\BuildMonthlyClosure;
-use App\Actions\CustomFields\ApplyCustomFieldFilters;
 use App\Actions\Movements\BuildMovementBalances;
+use App\Actions\Movements\BulkMovementSelection;
+use App\Actions\Movements\MovementFilters;
+use App\Actions\Movements\MovementFormOptions;
+use App\Actions\Movements\PersonalMovementItems;
 use App\Actions\Movements\RebuildMovementEntries;
 use App\Actions\Reports\BuildAdvanceReport;
 use App\Actions\SavingsGoals\SyncGoalAllocation;
@@ -19,6 +21,7 @@ use App\Enums\CategoryType;
 use App\Enums\FinancialAccountType;
 use App\Enums\GoalAllocationDirection;
 use App\Enums\MovementType;
+use App\Enums\PersonalMovementKind;
 use App\Models\Category;
 use App\Models\FinancialAccount;
 use App\Models\Movement;
@@ -28,6 +31,7 @@ use App\Models\User;
 use App\Support\CustomFieldValues;
 use App\Support\Money;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -40,44 +44,37 @@ class MovementController extends Controller
     public function index(
         Request $request,
         Project $project,
-        ApplyCustomFieldFilters $customFieldFilters,
+        MovementFilters $filtering,
         BuildAdvanceReport $advances,
         BuildMovementBalances $balances,
+        BulkMovementSelection $selection,
+        PersonalMovementItems $items,
     ): View {
         $this->authorize('view', $project);
-        $filters = $request->validate([
-            ...AdvanceMovementFilters::rules($project),
-            'from' => ['nullable', 'date', 'required_with:to'],
-            'to' => ['nullable', 'date', 'required_with:from', 'after_or_equal:from'],
-        ]);
-        $month = $this->monthFrom($request->query('month'));
-        $customRange = $request->filled('from') && $request->filled('to');
-        $rangeStart = $customRange ? CarbonImmutable::parse($request->query('from'), 'Europe/Madrid')->startOfDay() : $month->startOfMonth();
-        $rangeEnd = $customRange ? CarbonImmutable::parse($request->query('to'), 'Europe/Madrid')->startOfDay() : $month->endOfMonth();
-        $typeValues = array_map(fn (MovementType $type): string => $type->value, MovementType::cases());
-
+        $canSelect = $request->user()->can('bulkEditMovements', $project);
         $movementQuery = $project->movements()->getQuery()
+            ->when($canSelect, fn ($q) => $q->withExists(['goalAllocation', 'leftoverAllocation', 'refunds']))
             ->with(['category', 'subcategory', 'account', 'destinationAccount', 'paidBy', 'originalMovement', 'plannedMovement', 'tags', 'customFieldValues.definition'])
             ->with(['advance' => fn ($q) => $q->with(['party', 'activeAllocations.operation.movement'])->withSum('activeAllocations as applied_cents', 'amount_cents')])
             ->with(['advanceOperations' => fn ($q) => $q->whereNull('voided_at')->with(['party', 'allocations.advance.movement'])])
             ->withSum(['refunds as refunded_cents' => fn ($query) => $query->whereNull('trashed_at')], 'amount_cents')
-            ->whereNull('trashed_at')
-            ->whereBetween('occurred_on', [$rangeStart->toDateString(), $rangeEnd->toDateString()])
-            ->when($request->filled('movement'), fn ($q) => $q->whereKey($request->integer('movement')))
-            ->when(in_array($request->query('type'), $typeValues, true), fn ($query) => $query->where('type', $request->query('type')))
-            ->when($request->filled('account'), fn ($query) => $query->where(fn ($accounts) => $accounts
-                ->where('financial_account_id', $request->integer('account'))
-                ->orWhere('destination_account_id', $request->integer('account'))))
-            ->when($request->filled('category'), fn ($query) => $query->where('category_id', $request->integer('category')))
-            ->when($request->filled('member'), fn ($query) => $query->where('paid_by_user_id', $request->integer('member')))
-            ->when($request->filled('tag'), fn ($query) => $query->whereHas('tags', fn ($tags) => $tags->whereKey($request->integer('tag'))))
-            ->when($request->filled('search'), fn ($query) => $query->where('concept', 'like', '%'.trim((string) $request->query('search')).'%'));
-        AdvanceMovementFilters::apply($movementQuery, $filters);
-        $customFieldFilters->handle($request, $project, $movementQuery);
-        $hasCustomFilters = collect($request->input('custom_filters', []))->flatten()->contains(fn ($value) => filled($value));
+            ->whereNull('trashed_at');
+        [$filters, $rangeStart, $rangeEnd] = $filtering->apply($project, $request->query(), $movementQuery);
+        $customRange = isset($filters['from']);
+        // El enlace «Volver al mes» conserva el mes desde el que se eligió el intervalo.
+        $month = $rangeStart->startOfMonth();
+        if ($customRange) {
+            $return = $request->validate(['month' => ['nullable', 'date_format:Y-m']]);
+            $month = isset($return['month'])
+                ? CarbonImmutable::parse($return['month'].'-01', 'Europe/Madrid')
+                : CarbonImmutable::today('Europe/Madrid')->startOfMonth();
+        }
+        $hasCustomFilters = isset($filters['custom_filters']);
+        $links = $filters + ['month' => $month->format('Y-m')] + $request->only(['page', 'imputaciones']);
+
         // Leer importes y saldos en la misma instantánea aunque otro miembro edite un movimiento.
-        [$movements, $movementBalances] = DB::transaction(function () use ($movementQuery, $project, $balances) {
-            $page = $movementQuery->latest('occurred_on')->latest('id')->paginate(30)->withQueryString();
+        [$movements, $movementBalances] = DB::transaction(function () use ($movementQuery, $project, $balances, $links) {
+            $page = $movementQuery->latest('occurred_on')->latest('id')->paginate(BulkMovementSelection::PAGE_SIZE)->appends($links);
 
             return [$page, $balances->handle($project, $page->getCollection())];
         });
@@ -90,10 +87,20 @@ class MovementController extends Controller
             ])->join('advance_parties as party', 'party.id', '=', 'op.party_id')
                 ->when($filters['advance_party'] ?? null, fn ($q, $party) => $q->where('op.party_id', $party))
                 ->addSelect('party.name as party_name')->orderByDesc('op.budget_month')->orderByDesc('op.id')
-                ->simplePaginate(8, pageName: 'imputaciones')->withQueryString();
+                ->simplePaginate(8, pageName: 'imputaciones')->appends($links);
         }
 
+        $canFavorite = $request->user()->can('manageMovementFavorites', $project);
+        $ordinary = $canFavorite || $canSelect ? $project->movements()->whereKey($movements->getCollection()->modelKeys())
+            ->ordinaryManual()->pluck('id')->all() : [];
+
         return view('movements.index', [
+            'favoriteCount' => $canFavorite ? $items->count($project, $request->user(), PersonalMovementKind::Favorite) : null,
+            'draftCount' => $request->user()->can('manageMovementDrafts', $project)
+                ? $items->count($project, $request->user(), PersonalMovementKind::Draft) : null,
+            'favoriteSources' => $canFavorite ? $ordinary : [],
+            'bulk' => $canSelect && $movements->isNotEmpty()
+                ? $selection->page($project, $request->user(), $movements->getCollection(), $ordinary) : null,
             'project' => $project,
             'month' => $month,
             'customRange' => $customRange,
@@ -102,45 +109,84 @@ class MovementController extends Controller
             'movements' => $movements,
             'movementBalances' => $movementBalances,
             'advanceCharges' => $charges,
-            'advanceParties' => $project->advanceParties()->orderBy('name')->get(),
-            'advanceStates' => AdvanceMovementFilters::STATES,
+            ...$filtering->options($project),
+            'values' => $filters,
             'hasCustomFilters' => $hasCustomFilters,
-            'categories' => $project->categories()->whereNull('parent_id')->orderByRaw('archived_at is not null')->orderBy('position')->get(),
-            'accounts' => $project->financialAccounts()->orderByRaw('archived_at is not null')->orderBy('position')->get(),
-            'members' => $project->activeMembers()->orderBy('name')->get(),
-            'tags' => $project->tags()->orderByRaw('archived_at is not null')->orderBy('name')->get(),
-            'customFieldDefinitions' => $project->customFieldDefinitions()->orderByRaw('archived_at is not null')->orderBy('position')->get(),
+            'savedFilters' => $items->list($project, $request->user(), PersonalMovementKind::Filter),
+            'periods' => MovementFilters::PERIODS,
         ]);
     }
 
-    public function create(Request $request, Project $project): View
+    public function create(Request $request, Project $project, MovementFormOptions $options, PersonalMovementItems $items, ?int $draft = null): View
     {
         $this->authorize('recordMovements', $project);
-
-        return view('movements.create', array_merge([
-            'project' => $project,
-            'today' => CarbonImmutable::now('Europe/Madrid')->toDateString(),
-            'possibleDuplicate' => $request->session()->get('possible_duplicate'),
-        ], $this->selectorData($project)));
-    }
-
-    public function store(Request $request, Project $project, RebuildMovementEntries $entries, RecordProjectAudit $audit, CustomFieldValues $customFields, AdvanceLedger $advances): RedirectResponse
-    {
-        $this->authorize('recordMovements', $project);
-        [$validated, $type, $amountCents, $occurredOn, $category, $subcategory, $account, $paidBy] = $this->validatedStandardMovement($request, $project);
-        $advanceInput = ExpenseAdvanceInput::from($request, $type, $amountCents);
-        $tagIds = $this->validatedTagIds($request, $project);
-        $customValues = $customFields->validate($request, $project, $type);
-        $duplicate = $this->possibleDuplicate($project, $category, $subcategory, $occurredOn, $amountCents);
-
-        if ($duplicate !== null && ! $request->boolean('allow_duplicate')) {
-            return $this->duplicateResponse($duplicate);
+        $request->validate(['favorite' => [$draft === null ? 'sometimes' : 'prohibited', 'integer', 'min:1']]);
+        $favorite = $request->has('favorite')
+            ? $items->find($project, $request->user(), PersonalMovementKind::Favorite, $request->integer('favorite'))
+            : null;
+        $pending = $draft === null ? null : $items->find($project, $request->user(), PersonalMovementKind::Draft, $draft);
+        $selectors = $options->handle($project, balances: true);
+        $duplicate = $request->session()->get('possible_duplicate');
+        if ($draft !== null && ($duplicate['draft'] ?? null) === $draft) {
+            $request->session()->keep('draft_duplicate_review');
         }
 
-        DB::transaction(function () use ($project, $request, $validated, $type, $amountCents, $occurredOn, $category, $subcategory, $account, $paidBy, $tagIds, $customValues, $entries, $audit, $customFields, $advances, $advanceInput): void {
-            if ($advanceInput?->amountCents) {
-                $project = Project::query()->lockForUpdate()->findOrFail($project->id);
-                $this->authorize('recordMovements', $project);
+        return view('movements.create', [
+            'project' => $project,
+            'favorite' => $favorite,
+            'draft' => $pending,
+            'today' => CarbonImmutable::now('Europe/Madrid')->toDateString(),
+            'possibleDuplicate' => ($duplicate['draft'] ?? null) === $draft ? $duplicate : null,
+            ...$selectors,
+            ...$options->review($pending?->payload ?? $favorite?->payload ?? [], $selectors),
+        ]);
+    }
+
+    public function store(
+        Request $request,
+        Project $project,
+        RebuildMovementEntries $entries,
+        RecordProjectAudit $audit,
+        CustomFieldValues $customFields,
+        AdvanceLedger $advances,
+        PersonalMovementItems $items,
+        ?int $draft = null,
+    ): RedirectResponse {
+        $this->authorize('recordMovements', $project);
+
+        return DB::transaction(function () use ($project, $request, $entries, $audit, $customFields, $advances, $items, $draft) {
+            // Las ediciones, bajas y confirmaciones bloquean primero el proyecto.
+            $project = Project::query()->lockForUpdate()->findOrFail($project->id);
+            $this->authorize('recordMovements', $project);
+            if ($draft !== null) {
+                $request->validate(['revision' => ['required', 'integer', 'min:1']]);
+                try {
+                    $pending = $items->find($project, $request->user(), PersonalMovementKind::Draft, $draft);
+                } catch (ModelNotFoundException) {
+                    return to_route('movements.drafts.index', $project)->withErrors([
+                        'draft' => 'Este borrador ya no está disponible. No se ha registrado otro movimiento.',
+                    ]);
+                }
+                if ($pending->revision !== $request->integer('revision')) {
+                    return to_route('movements.drafts.edit', [$project, $draft])->withErrors([
+                        'revision' => 'El borrador ha cambiado. Revisa la versión actual antes de confirmar.',
+                    ]);
+                }
+            }
+
+            [$validated, $type, $amountCents, $occurredOn, $category, $subcategory, $account, $paidBy] = $this->validatedStandardMovement($request, $project);
+            $advanceInput = ExpenseAdvanceInput::from($request, $type, $amountCents);
+            $tagIds = $this->validatedTagIds($request, $project);
+            $customValues = $customFields->validate($request, $project, $type);
+            $duplicate = $this->possibleDuplicate($project, $category, $subcategory, $occurredOn, $amountCents);
+
+            if ($duplicate !== null && ! $this->duplicateApproved($request, $duplicate, $draft)) {
+                return $this->duplicateResponse($duplicate, $draft);
+            }
+
+            // Si falla cualquier paso del alta, la misma transacción repone el borrador.
+            if ($draft !== null) {
+                $items->delete($project, $request->user(), PersonalMovementKind::Draft, $draft, $request->integer('revision'));
             }
             $movement = Movement::create([
                 'project_id' => $project->id,
@@ -162,10 +208,10 @@ class MovementController extends Controller
             $customFields->sync($movement, $customValues);
             $entries->handle($movement);
             $audit->handle($project, $request->user(), 'movement', $movement->id, 'created', null, $movement->auditSnapshot());
-        });
 
-        return redirect()->route('movements.index', ['project' => $project, 'month' => $occurredOn->format('Y-m')])
-            ->with('status', $type === MovementType::Expense ? 'Gasto registrado correctamente.' : 'Ingreso registrado correctamente.');
+            return redirect()->route('movements.index', ['project' => $project, 'month' => $occurredOn->format('Y-m')])
+                ->with('status', $type === MovementType::Expense ? 'Gasto registrado correctamente.' : 'Ingreso registrado correctamente.');
+        });
     }
 
     public function createTransfer(Project $project, CustomFieldValues $customFields): View
@@ -274,7 +320,7 @@ class MovementController extends Controller
             ->with('status', 'Devolución registrada. El gasto neto y el presupuesto se han actualizado.');
     }
 
-    public function edit(Request $request, Project $project, Movement $movement, CustomFieldValues $customFields): View|RedirectResponse
+    public function edit(Request $request, Project $project, Movement $movement, CustomFieldValues $customFields, MovementFormOptions $options): View|RedirectResponse
     {
         $this->authorize('recordMovements', $project);
         $this->ensureActiveMovement($project, $movement);
@@ -316,7 +362,7 @@ class MovementController extends Controller
             'movement' => $movement,
             'today' => CarbonImmutable::now('Europe/Madrid')->toDateString(),
             'possibleDuplicate' => $request->session()->get('possible_duplicate'),
-        ], $this->selectorData($project, $movement, $customFields)));
+        ], $options->handle($project, $movement)));
     }
 
     public function update(Request $request, Project $project, Movement $movement, RebuildMovementEntries $entries, SyncGoalAllocation $goalAllocation, RecordProjectAudit $audit, BuildMonthlyClosure $closures, CustomFieldValues $customFields, AdvanceLedger $advances): RedirectResponse
@@ -726,9 +772,7 @@ class MovementController extends Controller
     private function account(Project $project, int $accountId, MovementType $type, ?int $currentId = null): FinancialAccount
     {
         $account = $project->financialAccounts()->whereKey($accountId)->first();
-        $allowedTypes = $type === MovementType::Income
-            ? [FinancialAccountType::Checking, FinancialAccountType::Savings, FinancialAccountType::Cash]
-            : [FinancialAccountType::Checking, FinancialAccountType::Savings, FinancialAccountType::Cash, FinancialAccountType::CreditCard];
+        $allowedTypes = FinancialAccountType::forManualMovement($type);
         if ($account === null || ! in_array($account->type, $allowedTypes, true) || ($account->archived_at !== null && $account->id !== $currentId)) {
             throw ValidationException::withMessages(['financial_account_id' => 'Selecciona una cuenta activa compatible con el movimiento.']);
         }
@@ -767,39 +811,35 @@ class MovementController extends Controller
             ->when($current !== null, fn ($query) => $query->whereKeyNot($current->id))->latest('id')->first();
     }
 
-    private function duplicateResponse(Movement $duplicate): RedirectResponse
+    private function duplicateApproved(Request $request, Movement $duplicate, ?int $draft): bool
     {
-        return back()->withInput()->with('possible_duplicate', [
+        if ($draft === null) {
+            return $request->boolean('allow_duplicate');
+        }
+
+        // «Guardar igualmente» solo acepta la coincidencia revisada en esta versión del borrador.
+        $match = [
+            $draft, $request->integer('revision'), $duplicate->category_id, $duplicate->subcategory_id,
+            $duplicate->occurred_on->toDateString(), $duplicate->amount_cents,
+        ];
+        if ($request->boolean('allow_duplicate') && $request->session()->get('draft_duplicate_review') === $match) {
+            return true;
+        }
+        $request->session()->flash('draft_duplicate_review', $match);
+
+        return false;
+    }
+
+    private function duplicateResponse(Movement $duplicate, ?int $draft = null): RedirectResponse
+    {
+        $response = $draft === null ? back() : to_route('movements.drafts.edit', [$duplicate->project_id, $draft]);
+
+        return $response->withInput()->with('possible_duplicate', [
+            'draft' => $draft,
             'concept' => $duplicate->concept,
             'date' => $duplicate->occurred_on->format('d/m/Y'),
             'amount' => $duplicate->formattedAmount(),
         ]);
-    }
-
-    /** @return array<string, mixed> */
-    private function selectorData(Project $project, ?Movement $current = null, ?CustomFieldValues $customFields = null): array
-    {
-        $advance = $current?->advance;
-
-        return [
-            'advance' => $advance,
-            'appliedCents' => $advance ? (int) $advance->activeAllocations()->sum('amount_cents') : 0,
-            'refundedCents' => $current ? (int) $current->refunds()->whereNull('trashed_at')->sum('amount_cents') : 0,
-            'advanceParties' => $project->advanceParties()
-                ->where(fn ($query) => $query->whereNull('archived_at')->when($advance, fn ($q) => $q->orWhereKey($advance->party_id)))
-                ->orderBy('name')->get(['id', 'name', 'archived_at']),
-            'categories' => $project->categories()->whereNull('parent_id')
-                ->where(fn ($query) => $query->whereNull('archived_at')->when($current?->category_id, fn ($q, $id) => $q->orWhereKey($id)))
-                ->with(['children' => fn ($query) => $query->where(fn ($children) => $children->whereNull('archived_at')->when($current?->subcategory_id, fn ($q, $id) => $q->orWhereKey($id)))])
-                ->orderBy('type')->orderBy('position')->get(),
-            'accounts' => $project->financialAccounts()->where('type', '!=', FinancialAccountType::ExternalInvestment->value)
-                ->where(fn ($query) => $query->whereNull('archived_at')->when($current?->financial_account_id, fn ($q, $id) => $q->orWhereKey($id)))
-                ->orderBy('position')->get(),
-            'members' => $project->activeMembers()->orderBy('name')->get(),
-            'tags' => $project->tags()->where(fn ($query) => $query->whereNull('archived_at')->when($current !== null, fn ($tags) => $tags->orWhereHas('movements', fn ($movements) => $movements->whereKey($current->id))))->orderBy('name')->get(),
-            'customFieldDefinitions' => ($customFields ?? app(CustomFieldValues::class))->definitionsForForm($project, $current),
-            'customFieldValues' => $current?->customFieldValues()->with('definition')->get() ?? collect(),
-        ];
     }
 
     /** @return list<int> */
@@ -866,14 +906,5 @@ class MovementController extends Controller
         $trimmed = trim((string) $value);
 
         return $trimmed === '' ? null : $trimmed;
-    }
-
-    private function monthFrom(mixed $value): CarbonImmutable
-    {
-        if (! is_string($value) || preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $value) !== 1) {
-            return CarbonImmutable::now('Europe/Madrid')->startOfMonth();
-        }
-
-        return CarbonImmutable::parse($value.'-01', 'Europe/Madrid')->startOfMonth();
     }
 }

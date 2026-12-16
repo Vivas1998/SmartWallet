@@ -67,6 +67,16 @@ function confirmationFor(form, button) {
     };
 }
 
+export async function confirmDiscard(title, text) {
+    if (confirming) return false;
+    confirming = true;
+    try {
+        return await ask({ title, text, label: 'Descartar y continuar', tone: 'warning' });
+    } finally {
+        confirming = false;
+    }
+}
+
 async function ask({ title, text, label, tone }) {
     const result = await Swal.fire({
         titleText: title,

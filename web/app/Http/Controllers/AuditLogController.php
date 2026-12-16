@@ -16,13 +16,16 @@ class AuditLogController extends Controller
         $this->authorize('viewPrivateDetails', $project);
         $request->validate([
             'member' => ['nullable', 'integer'],
+            'batch' => ['nullable', 'uuid'],
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date', 'after_or_equal:from'],
         ]);
-        $actions = ['instalment', 'extra', 'history', 'undo', 'created', 'generated', 'updated', 'unlinked', 'updated_from_original', 'completed', 'cancelled', 'trashed', 'restored', 'archived', 'reactivated', 'merged', 'paused', 'resumed', 'next_skipped', 'generation_paused', 'purged', 'member_removed'];
+        $actions = ['instalment', 'extra', 'history', 'undo', 'created', 'generated', 'updated', 'batch_updated', 'unlinked', 'updated_from_original', 'completed', 'cancelled', 'trashed', 'restored', 'archived', 'reactivated', 'merged', 'paused', 'resumed', 'next_skipped', 'generation_paused', 'purged', 'member_removed'];
         $types = ['project', 'loan', 'advance_party', 'advance', 'advance_operation', 'movement', 'planned_movement', 'account', 'budget', 'goal', 'recurrence', 'tag', 'member'];
 
         $logs = $project->auditLogs()->with('actor')
+            ->when($request->filled('batch'), fn ($query) => $query->where('subject_type', 'movement')
+                ->where('action', 'batch_updated')->where('after_values->batch_id', $request->query('batch')))
             ->when($request->filled('member'), fn ($query) => $query->where('actor_user_id', $request->integer('member')))
             ->when(in_array($request->query('action'), $actions, true), fn ($query) => $query->where('action', $request->query('action')))
             ->when(in_array($request->query('type'), $types, true), fn ($query) => $query->where('subject_type', $request->query('type')))

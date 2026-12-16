@@ -1,8 +1,8 @@
 -- SmartWallet: estructura limpia de base de datos
 -- Motor objetivo: MySQL 8.4 LTS
--- SmartWallet 1.5.1. Mismo esquema de 23 migraciones que en 1.5.0.
+-- SmartWallet 1.6.0. 24 migraciones.
 -- Solo para instalaciones vacías.
--- Para actualizar desde 1.4.1 se utiliza la migración incremental de Laravel.
+-- Para actualizar instalaciones anteriores se utilizan las migraciones de Laravel.
 -- No contiene seeders, usuarios de ejemplo ni datos de negocio.
 -- Los únicos INSERT registran el historial técnico de migraciones aplicado.
 -- Es deliberadamente no destructivo: no contiene DROP TABLE.
@@ -828,6 +828,47 @@ CREATE TABLE `advance_preferences` (
   CONSTRAINT `advance_preferences_project_id_user_id_foreign` FOREIGN KEY (`project_id`, `user_id`) REFERENCES `project_members` (`project_id`, `user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE `movement_drafts` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `project_id` bigint unsigned NOT NULL,
+  `user_id` bigint unsigned NOT NULL,
+  `payload` json NOT NULL,
+  `revision` int unsigned NOT NULL DEFAULT '1',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `movement_drafts_recent` (`project_id`,`user_id`,`updated_at`,`id`),
+  CONSTRAINT `movement_drafts_project_id_user_id_foreign` FOREIGN KEY (`project_id`, `user_id`) REFERENCES `project_members` (`project_id`, `user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `movement_favorites` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `project_id` bigint unsigned NOT NULL,
+  `user_id` bigint unsigned NOT NULL,
+  `name` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `payload` json NOT NULL,
+  `revision` int unsigned NOT NULL DEFAULT '1',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `movement_favorites_recent` (`project_id`,`user_id`,`updated_at`,`id`),
+  CONSTRAINT `movement_favorites_project_id_user_id_foreign` FOREIGN KEY (`project_id`, `user_id`) REFERENCES `project_members` (`project_id`, `user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `saved_movement_filters` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `project_id` bigint unsigned NOT NULL,
+  `user_id` bigint unsigned NOT NULL,
+  `name` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `payload` json NOT NULL,
+  `revision` int unsigned NOT NULL DEFAULT '1',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `saved_movement_filters_recent` (`project_id`,`user_id`,`updated_at`,`id`),
+  CONSTRAINT `saved_movement_filters_project_id_user_id_foreign` FOREIGN KEY (`project_id`, `user_id`) REFERENCES `project_members` (`project_id`, `user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO `migrations` (`migration`, `batch`) VALUES
   ('0001_01_01_000000_create_users_table', 1),
   ('0001_01_01_000001_create_cache_table', 1),
@@ -851,6 +892,7 @@ INSERT INTO `migrations` (`migration`, `batch`) VALUES
   ('2026_12_04_000100_create_loans', 1),
   ('2026_12_05_000100_create_project_transfers', 1),
   ('2026_12_05_000200_expand_project_roles', 1),
-  ('2026_12_14_000100_create_advance_tables', 1);
+  ('2026_12_14_000100_create_advance_tables', 1),
+  ('2026_12_16_000100_create_personal_movement_tables', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

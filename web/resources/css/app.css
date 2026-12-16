@@ -10,6 +10,10 @@
 @import './project-transfers.css';
 @import './navigation.css';
 @import './category-order.css';
+@import './movement-favorites.css';
+@import './movement-drafts.css';
+@import './movement-filters.css';
+@import './movement-batch.css';
 @import './alerts.css';
 
 :root {

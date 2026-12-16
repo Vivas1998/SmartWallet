@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Actions\Advances\AdvanceMovementFilters;
-use App\Actions\CustomFields\ApplyCustomFieldFilters;
-use App\Enums\MovementType;
+use App\Actions\Movements\MovementFilters;
 use App\Models\Movement;
 use App\Models\Project;
-use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -18,35 +15,18 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class MovementExportController extends Controller
 {
-    public function export(Request $request, Project $project, ApplyCustomFieldFilters $customFieldFilters): StreamedResponse
+    public function export(Request $request, Project $project, MovementFilters $filtering): StreamedResponse
     {
         $this->authorize('viewPrivateDetails', $project);
         $validated = $request->validate([
             'scope' => ['required', Rule::in(['filtered', 'all'])],
-            ...AdvanceMovementFilters::rules($project),
-            'month' => ['nullable', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/'],
-            'type' => ['nullable', Rule::enum(MovementType::class)],
-            'account' => ['nullable', 'integer'],
-            'category' => ['nullable', 'integer'],
-            'member' => ['nullable', 'integer'],
-            'tag' => ['nullable', 'integer'],
-            'search' => ['nullable', 'string', 'max:180'],
-            'from' => ['nullable', 'date', 'required_with:to'],
-            'to' => ['nullable', 'date', 'required_with:from', 'after_or_equal:from'],
-            'custom_filters' => ['nullable', 'array'],
         ]);
 
         $query = $this->baseQuery($project)->whereNull('trashed_at');
         $suffix = 'completo';
         if ($validated['scope'] === 'filtered') {
-            $month = CarbonImmutable::createFromFormat('Y-m-d', ($validated['month'] ?? now('Europe/Madrid')->format('Y-m')).'-01', 'Europe/Madrid')->startOfMonth();
-            $from = isset($validated['from']) ? CarbonImmutable::parse($validated['from'], 'Europe/Madrid') : $month;
-            $to = isset($validated['to']) ? CarbonImmutable::parse($validated['to'], 'Europe/Madrid') : $month->endOfMonth();
-            $query->whereBetween('occurred_on', [$from->toDateString(), $to->toDateString()]);
-            $this->applyFilters($query, $validated);
-            AdvanceMovementFilters::apply($query, $validated);
-            $customFieldFilters->handle($request, $project, $query);
-            $suffix = isset($validated['from']) ? $from->format('Y-m-d').'-'.$to->format('Y-m-d').'-filtrado' : $month->format('Y-m').'-filtrado';
+            [$filters, $from, $to] = $filtering->apply($project, $request->query(), $query);
+            $suffix = isset($filters['from']) ? $from->toDateString().'-'.$to->toDateString().'-filtrado' : $filters['month'].'-filtrado';
         }
 
         return $this->download($query, $project, $suffix, false);
@@ -69,20 +49,6 @@ class MovementExportController extends Controller
         return Movement::query()->where('project_id', $project->id)->with([
             'account', 'destinationAccount', 'paidBy', 'category', 'subcategory', 'tags', 'customFieldValues.definition',
         ]);
-    }
-
-    /** @param array<string, mixed> $filters */
-    private function applyFilters(Builder $query, array $filters): void
-    {
-        $query
-            ->when(! empty($filters['type']), fn (Builder $builder) => $builder->where('type', $filters['type']))
-            ->when(! empty($filters['account']), fn (Builder $builder) => $builder->where(fn ($accounts) => $accounts
-                ->where('financial_account_id', (int) $filters['account'])
-                ->orWhere('destination_account_id', (int) $filters['account'])))
-            ->when(! empty($filters['category']), fn (Builder $builder) => $builder->where('category_id', (int) $filters['category']))
-            ->when(! empty($filters['member']), fn (Builder $builder) => $builder->where('paid_by_user_id', (int) $filters['member']))
-            ->when(! empty($filters['tag']), fn (Builder $builder) => $builder->whereHas('tags', fn ($tags) => $tags->whereKey((int) $filters['tag'])))
-            ->when(! empty($filters['search']), fn (Builder $builder) => $builder->where('concept', 'like', '%'.trim((string) $filters['search']).'%'));
     }
 
     private function download(Builder $query, Project $project, string $suffix, bool $trash): StreamedResponse

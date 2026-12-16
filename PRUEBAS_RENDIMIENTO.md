@@ -1,6 +1,6 @@
 # Pruebas de rendimiento y escala
 
-Última ejecución completa: 16 de septiembre de 2026.
+Última ejecución completa el 16 de diciembre de 2026 con SmartWallet 1.6.0.
 
 ## Objetivo
 
@@ -39,11 +39,46 @@ esta mezcla:
 - 4 % de aportaciones a inversión;
 - una etiqueta presente en el 10 % de los movimientos.
 
-Después actualiza las estadísticas de MySQL para simular una base estable antes
-de medir. Cada recorrido se calienta una vez y la tabla final diferencia tiempo
-total, tiempo de base de datos, consulta más lenta y número de consultas.
+Después actualiza las estadísticas de MySQL. La tabla final distingue el tiempo
+total, el de base de datos, la consulta más lenta y el número de consultas. Se
+realiza una pasada de calentamiento salvo en el recorrido para CSV y la escritura
+del lote.
 
-## Resultado validado con 100.000 movimientos
+## Movimientos avanzados en 1.6.0
+
+El 16/12/2026 se ejecutó el [banco de escala](web/app/Console/Commands/BenchmarkProjectScale.php)
+en un entorno Docker independiente con MySQL 8.4.11 en memoria. Para que las
+pruebas cortas incluyan movimientos del mes medido, el generador empieza por
+la fecha de hoy y retrocede un día por operación, repitiendo el ciclo cuando
+llega al comienzo del intervalo. Pasaron las diez mediciones con 1.000 y
+100.000 movimientos. Esta tabla corresponde a la última ejecución con 100.000.
+
+| Operación | Tiempo | Consultas | Objetivo máximo |
+|---|---:|---:|---:|
+| Panel mensual | 3,3 ms | 3 | 1.000 ms |
+| Listado mensual con saldos posteriores | 93,4 ms | 9 | 1.200 ms |
+| Listado por categoría | 2,0 ms | 2 | 1.200 ms |
+| Listado por etiqueta | 3,1 ms | 2 | 1.500 ms |
+| Informe anual | 195,4 ms | 8 | 2.500 ms |
+| Comparación de cinco años | 538,6 ms | 35 | 8.000 ms |
+| Saldos de cuentas | 88,0 ms | 1 | 1.200 ms |
+| Recorrido para CSV completo | 5.090,7 ms | 1.401 | 30.000 ms |
+| Revisión de 30 gastos | 181,3 ms | 21 | 2.500 ms |
+| Confirmación de 30 gastos | 334,7 ms | 336 | 2.500 ms |
+
+Las dos operaciones nuevas usan un objetivo local de 2.500 ms por paso,
+la referencia empleada para el informe anual. Se midieron los servicios de
+Laravel y MySQL. Quedan fuera el renderizado del navegador, la transmisión
+y, en el caso del CSV, la generación y descarga del archivo. El listado mensual
+utilizó `movements_project_active_date`, con 896 filas estimadas.
+
+El banco revisa los 30 gastos manuales más recientes y los cambia de cuenta
+después de medir el resto de recorridos. Comprueba el traslado de los 30 gastos,
+el saldo exacto de ambas cuentas y los 30 registros de auditoría con la misma
+referencia. Fuera del tiempo medido, reenvía la confirmación y verifica que se
+reconoce el reintento sin repetir la operación.
+
+## Primera medición con 100.000 movimientos
 
 Medición realizada en el entorno Docker local. Los tiempos pueden variar según
 el equipo, por lo que el criterio automático es el objetivo máximo y no un valor

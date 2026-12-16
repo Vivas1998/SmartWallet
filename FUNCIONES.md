@@ -25,16 +25,15 @@
 - [1.5.0 · Adelantos y compensaciones](CHANGELOG.md#150--2026-12-15) permite registrar la parte adelantada de un gasto, corregir meses anteriores y consultar fichas de personas o entidades. Admite reembolsos, vinculación de ingresos, aportaciones con reparto automático o manual, pago de diferencias y gasto asumido.
 - La [1.5.0](REQUISITOS_1_5.md) distingue pagos, gasto propio y pendientes en presupuestos, resumen, calendario, cierres e informes. Incluye la preferencia personal de patrimonio, filtros y CSV, historial de operaciones, anulaciones y protección de la edición y la papelera. [Ocho bloques comprobados en desarrollo local](ACEPTACION_1_5.md), incluida la migración desde 1.4.1.
 - [1.5.1 · Saldo tras cada movimiento](CHANGELOG.md#151--2026-12-15) muestra el saldo histórico bajo el importe, incluidos los dos saldos de una transferencia interna y la deuda o el importe a favor de una tarjeta. Se comprobaron los filtros, el cambio de página, las correcciones y el [rendimiento del listado](PRUEBAS_RENDIMIENTO.md#saldo-tras-cada-movimiento-en-151).
+- [1.6.0 · Movimientos avanzados](ACEPTACION_1_6.md). [Favoritos](REQUISITOS_1_6.md#bloque-2-favoritos), [borradores](REQUISITOS_1_6.md#bloque-3-borradores) y [filtros guardados](REQUISITOS_1_6.md#bloque-4-filtros-guardados) privados por persona y proyecto. La [edición en lote](REQUISITOS_1_6.md#bloque-5-selección-y-revisión-de-lotes) permite revisar y corregir hasta 30 operaciones ordinarias de la misma página, con control de cambios simultáneos, protección ante reintentos y [auditoría por movimiento](REQUISITOS_1_6.md#bloque-6-confirmación-y-auditoría). Se comprobaron la actualización, la instalación limpia y el rendimiento con 100.000 movimientos.
 
 ## Pendientes
 
-### Versiones 1.6.0 a 1.9.0
+### Versiones 1.7.0 a 1.9.0
 
-El [plan de entregas](FUTURAS_VERSIONES.md#plan-de-entregas) distribuye las
-[13 mejoras elegidas](FUTURAS_VERSIONES.md#mejoras-elegidas-para-próximas-versiones)
-en cuatro bloques que se revisarán e implementarán por orden.
+Quedan nueve de las [13 mejoras elegidas](FUTURAS_VERSIONES.md#mejoras-elegidas-para-próximas-versiones),
+distribuidas entre las tres próximas entregas del [plan](FUTURAS_VERSIONES.md#plan-de-entregas).
 
-- **1.6.0 · Movimientos.** Favoritos, edición masiva, borradores y filtros o búsquedas guardados.
 - **1.7.0 · Presupuestos.** Fondos para gastos anuales y presupuestos de eventos y viajes.
 - **1.8.0 · Estadísticas.** Comparaciones hasta el mismo día, explicación del gasto, indicadores personales y [diferencias entre saldo y presupuesto](FUTURAS_VERSIONES.md#dónde-se-ha-ido-mi-dinero).
 - **1.9.0 · Personalización y simulación.** Panel por usuario y proyecto, evolución del patrimonio y simulador de cambios económicos.

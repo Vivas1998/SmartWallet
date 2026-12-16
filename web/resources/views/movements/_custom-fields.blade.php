@@ -1,7 +1,7 @@
 @php
     $valuesByDefinition = ($customFieldValues ?? collect())->keyBy('custom_field_definition_id');
     $hasCustomFields = ($customFieldDefinitions ?? collect())->isNotEmpty();
-    $hasSavedValues = $valuesByDefinition->isNotEmpty();
+    $hasSavedValues = $valuesByDefinition->isNotEmpty() || ! empty($defaults['custom_fields']);
 @endphp
 
 @if ($hasCustomFields)
@@ -21,7 +21,7 @@
                     } elseif ($savedValue && $definition->type === \App\Enums\CustomFieldType::Boolean) {
                         $defaultValue = $savedValue->value_boolean ? '1' : '0';
                     }
-                    $fieldValue = old('custom_fields.'.$definition->id, $defaultValue);
+                    $fieldValue = old('custom_fields.'.$definition->id, $defaults['custom_fields'][$definition->id] ?? $defaultValue);
                 @endphp
                 <div
                     class="field custom-field-input {{ $historical ? 'custom-field-input--historical' : '' }}"
@@ -49,6 +49,12 @@
                             <option value="1" @selected((string) $fieldValue === '1')>Sí</option>
                             <option value="0" @selected((string) $fieldValue === '0')>No</option>
                         </select>
+                    @endif
+                    @if ($template ?? false)
+                        <label class="check">
+                            <input class="check__control" type="checkbox" name="remember_fields[]" value="{{ $definition->id }}" @checked(in_array($definition->id, $rememberFields))>
+                            <span class="check__label">Reutilizar {{ $definition->name }}</span>
+                        </label>
                     @endif
                     @error('custom_fields.'.$definition->id)<p class="field__error">{{ $message }}</p>@enderror
                 </div>

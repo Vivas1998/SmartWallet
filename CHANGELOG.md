@@ -3,6 +3,17 @@
 Este documento sigue el formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto utiliza [versionado semántico](https://semver.org/lang/es/).
 
+## [1.7.0] — 2026-12-20
+
+Mejora funcional de Presupuesto, comprobada en desarrollo local.
+
+- Fondos para gastos únicos o periódicos con cuotas, recuperación al arrancar, renovación e historial de ciclos.
+- Eventos y viajes con límites por categoría, etiquetas automáticas y asignación de gastos individuales o en lote.
+- Los pagos y devoluciones distinguen gasto real, cobertura del fondo y consumo mensual en el resumen, el calendario y los informes.
+- Favoritos, borradores, filtros y exportación CSV conservan las referencias a fondos y eventos.
+- El cierre permite reservar sobrante para un fondo y el historial permite trasladar saldo entre ciclos consecutivos.
+- Las migraciones 25 a 27 y el DDL actualizado se describen en la [aceptación de la 1.7.0](ACEPTACION_1_7.md).
+
 ## [1.6.0] — 2026-12-16
 
 Mejora funcional de Movimientos, comprobada en desarrollo local.
@@ -16,7 +27,7 @@ Mejora funcional de Movimientos, comprobada en desarrollo local.
 La [aceptación de la 1.6.0](ACEPTACION_1_6.md) incluyó 281 pruebas con 3.823
 comprobaciones, 100.000 movimientos, Chrome con zoom al 200 %, instalación
 limpia y actualización desde la 1.5.1. Consulta la
-[guía para actualizar con datos existentes](INSTALACION_LOCAL.md#actualizar-a-160-con-datos-existentes).
+[guía para actualizar con datos existentes](INSTALACION_LOCAL.md#actualizar-a-170-con-datos-existentes).
 
 ## [1.5.1] — 2026-12-15
 

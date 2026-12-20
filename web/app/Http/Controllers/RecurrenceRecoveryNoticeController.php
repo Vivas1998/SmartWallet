@@ -15,8 +15,11 @@ class RecurrenceRecoveryNoticeController extends Controller
     {
         $this->authorize('recordMovements', $project);
         abort_unless($notice->project_id === $project->id, 404);
+        if ($notice->isFundNotice()) {
+            $this->authorize('manageBudgetFunds', $project);
+        }
         $notice->update(['dismissed_at' => now(), 'dismissed_by_user_id' => $request->user()->id]);
 
-        return back()->with('status', 'Aviso de movimientos recuperados revisado.');
+        return back()->with('status', $notice->isFundNotice() ? 'Aviso de fondos revisado.' : 'Aviso de movimientos recuperados revisado.');
     }
 }

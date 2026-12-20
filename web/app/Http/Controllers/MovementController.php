@@ -9,6 +9,8 @@ use App\Actions\Advances\AdvanceMovementRules;
 use App\Actions\Advances\ExpenseAdvanceInput;
 use App\Actions\Audit\RecordProjectAudit;
 use App\Actions\Budgets\BuildMonthlyClosure;
+use App\Actions\Budgets\ExpenseBudgetLinks;
+use App\Actions\Budgets\FundPayments;
 use App\Actions\Movements\BuildMovementBalances;
 use App\Actions\Movements\BulkMovementSelection;
 use App\Actions\Movements\MovementFilters;
@@ -41,6 +43,8 @@ use Illuminate\View\View;
 
 class MovementController extends Controller
 {
+    public function __construct(private readonly FundPayments $funds, private readonly ExpenseBudgetLinks $links) {}
+
     public function index(
         Request $request,
         Project $project,
@@ -54,7 +58,7 @@ class MovementController extends Controller
         $canSelect = $request->user()->can('bulkEditMovements', $project);
         $movementQuery = $project->movements()->getQuery()
             ->when($canSelect, fn ($q) => $q->withExists(['goalAllocation', 'leftoverAllocation', 'refunds']))
-            ->with(['category', 'subcategory', 'account', 'destinationAccount', 'paidBy', 'originalMovement', 'plannedMovement', 'tags', 'customFieldValues.definition'])
+            ->with(['category', 'subcategory', 'account', 'destinationAccount', 'paidBy', 'originalMovement.budgetLink.cycle.fund', 'budgetLink.cycle.fund', 'budgetLink.event', 'originalMovement.budgetLink.event', 'plannedMovement', 'tags', 'customFieldValues.definition'])
             ->with(['advance' => fn ($q) => $q->with(['party', 'activeAllocations.operation.movement'])->withSum('activeAllocations as applied_cents', 'amount_cents')])
             ->with(['advanceOperations' => fn ($q) => $q->whereNull('voided_at')->with(['party', 'allocations.advance.movement'])])
             ->withSum(['refunds as refunded_cents' => fn ($query) => $query->whereNull('trashed_at')], 'amount_cents')
@@ -79,7 +83,7 @@ class MovementController extends Controller
             return [$page, $balances->handle($project, $page->getCollection())];
         });
         $charges = null;
-        if (! $hasCustomFilters && ! $request->anyFilled(['movement', 'account', 'tag', 'search', 'advance_state'])
+        if (! $hasCustomFilters && ! $request->anyFilled(['movement', 'account', 'tag', 'fund', 'event', 'search', 'advance_state'])
             && (! $request->filled('type') || $request->query('type') === MovementType::Expense->value)
             && $rangeStart->day === 1 && $rangeEnd->isLastOfMonth()) {
             $charges = $advances->charges($project, $rangeStart, $rangeEnd, [
@@ -92,7 +96,7 @@ class MovementController extends Controller
 
         $canFavorite = $request->user()->can('manageMovementFavorites', $project);
         $ordinary = $canFavorite || $canSelect ? $project->movements()->whereKey($movements->getCollection()->modelKeys())
-            ->ordinaryManual()->pluck('id')->all() : [];
+            ->ordinaryManual(true)->pluck('id')->all() : [];
 
         return view('movements.index', [
             'favoriteCount' => $canFavorite ? $items->count($project, $request->user(), PersonalMovementKind::Favorite) : null,
@@ -125,7 +129,23 @@ class MovementController extends Controller
             ? $items->find($project, $request->user(), PersonalMovementKind::Favorite, $request->integer('favorite'))
             : null;
         $pending = $draft === null ? null : $items->find($project, $request->user(), PersonalMovementKind::Draft, $draft);
-        $selectors = $options->handle($project, balances: true);
+        $selectors = $options->handle($project, balances: true) + $this->funds->options($project);
+        $selectors['budgetEvents'] = $this->links->events($project);
+        $defaults = $pending?->payload ?? $favorite?->payload ?? [];
+        if ($favorite && isset($defaults['fund_id'])) {
+            $today = CarbonImmutable::today($project->timezone)->format('Y-m');
+            $cycle = $selectors['fundCycles']->first(fn ($cycle) => $cycle->fund_id === (int) $defaults['fund_id']
+                && $cycle->start_month->format('Y-m') <= $today
+                && (! $cycle->lastPaymentMonth() || $cycle->lastPaymentMonth() >= $today));
+            if ($cycle) {
+                $defaults['fund_cycle_id'] = $cycle->id;
+                unset($defaults['fund_id']);
+            }
+        }
+        if (! $pending && ! $favorite && $request->filled('event')) {
+            $request->validate(['event' => ['integer', 'min:1']]);
+            $defaults['event_id'] = $request->integer('event');
+        }
         $duplicate = $request->session()->get('possible_duplicate');
         if ($draft !== null && ($duplicate['draft'] ?? null) === $draft) {
             $request->session()->keep('draft_duplicate_review');
@@ -138,7 +158,7 @@ class MovementController extends Controller
             'today' => CarbonImmutable::now('Europe/Madrid')->toDateString(),
             'possibleDuplicate' => ($duplicate['draft'] ?? null) === $draft ? $duplicate : null,
             ...$selectors,
-            ...$options->review($pending?->payload ?? $favorite?->payload ?? [], $selectors),
+            ...$options->review($defaults, $selectors),
         ]);
     }
 
@@ -204,7 +224,8 @@ class MovementController extends Controller
                 'updated_by_user_id' => $request->user()->id,
             ]);
             $advances->syncExpense($project, $request->user(), $movement, $advanceInput);
-            $movement->tags()->sync($tagIds);
+            $this->funds->sync($project, $request->user(), $movement, $request);
+            $movement->tags()->sync($this->links->syncEvent($project, $request->user(), $movement, $request, $tagIds));
             $customFields->sync($movement, $customValues);
             $entries->handle($movement);
             $audit->handle($project, $request->user(), 'movement', $movement->id, 'created', null, $movement->auditSnapshot());
@@ -291,6 +312,8 @@ class MovementController extends Controller
         $customValues = $customFields->validate($request, $project, MovementType::Refund);
 
         DB::transaction(function () use ($request, $project, $movement, $validated, $amountCents, $occurredOn, $tagIds, $customValues, $entries, $audit, $customFields): void {
+            $project = Project::query()->lockForUpdate()->findOrFail($project->id);
+            $this->authorize('recordMovements', $project);
             $movement = Movement::query()->lockForUpdate()->findOrFail($movement->id);
             $this->ensureMovement($project, $movement);
             $this->checkRefundLimit($movement, $amountCents, $occurredOn);
@@ -362,7 +385,8 @@ class MovementController extends Controller
             'movement' => $movement,
             'today' => CarbonImmutable::now('Europe/Madrid')->toDateString(),
             'possibleDuplicate' => $request->session()->get('possible_duplicate'),
-        ], $options->handle($project, $movement)));
+            'budgetEvents' => $this->links->events($project, $movement->budgetLink?->event_id),
+        ], $options->handle($project, $movement), $this->funds->options($project, $movement)));
     }
 
     public function update(Request $request, Project $project, Movement $movement, RebuildMovementEntries $entries, SyncGoalAllocation $goalAllocation, RecordProjectAudit $audit, BuildMonthlyClosure $closures, CustomFieldValues $customFields, AdvanceLedger $advances): RedirectResponse
@@ -418,7 +442,8 @@ class MovementController extends Controller
             ]);
             $changesEntry = $movement->wasChanged(['amount_cents', 'occurred_on', 'financial_account_id']);
             $advances->syncExpense($project, $request->user(), $movement, $advanceInput);
-            $movement->tags()->sync($tagIds);
+            $this->funds->sync($project, $request->user(), $movement, $request, $before);
+            $movement->tags()->sync($this->links->syncEvent($project, $request->user(), $movement, $request, $tagIds));
             $customFields->sync($movement, $customValues);
             if ($changesEntry) {
                 $entries->handle($movement->fresh());
@@ -466,6 +491,9 @@ class MovementController extends Controller
                 'deleted_by_user_id' => $request->user()->id,
                 'updated_by_user_id' => $request->user()->id,
             ]);
+            if ($movement->type === MovementType::Refund) {
+                $this->funds->checkBalance($movement);
+            }
             $entries->handle($movement->fresh());
             $audit->handle($project, $request->user(), 'movement', $movement->id, 'trashed', $before, $movement->fresh()->auditSnapshot());
         });
@@ -478,7 +506,7 @@ class MovementController extends Controller
         $this->authorize('viewPrivateDetails', $project);
 
         $movements = $project->movements()->with(['account', 'destinationAccount', 'category', 'deletedBy', 'tags'])
-            ->with(['advance.party', 'cancelledAdvanceEntries'])
+            ->with(['advance.party', 'cancelledAdvanceEntries', 'budgetLink.event', 'originalMovement.budgetLink.event', 'budgetLink.cycle.fund', 'originalMovement.budgetLink.cycle.fund'])
             ->whereNotNull('trashed_at')->orderBy('purge_at')->paginate(30);
         $otherProjects = auth()->user()->projects()->get()->filter(fn ($p) => ! $p->is($project) && auth()->user()->can('recordMovements', $p));
         $restorablePairs = Movement::whereIn('project_id', $otherProjects->modelKeys())
@@ -525,6 +553,9 @@ class MovementController extends Controller
                 'restored_by_user_id' => $request->user()->id,
                 'updated_by_user_id' => $request->user()->id,
             ]);
+            if ($movement->type === MovementType::Expense) {
+                $this->funds->checkBalance($movement);
+            }
             $entries->handle($movement->fresh());
             $audit->handle($project, $request->user(), 'movement', $movement->id, 'restored', $before, $movement->fresh()->auditSnapshot());
         });
@@ -574,6 +605,8 @@ class MovementController extends Controller
         $customValues = $customFields->validate($request, $project, MovementType::Refund);
 
         DB::transaction(function () use ($request, $project, $movement, $validated, $amountCents, $occurredOn, $tagIds, $customValues, $entries, $audit, $customFields): void {
+            $project = Project::query()->lockForUpdate()->findOrFail($project->id);
+            $this->authorize('recordMovements', $project);
             $movement = Movement::query()->lockForUpdate()->findOrFail($movement->id);
             $this->ensureActiveMovement($project, $movement);
             $original = $movement->originalMovement()->lockForUpdate()->firstOrFail();
@@ -589,6 +622,7 @@ class MovementController extends Controller
             ]);
             $movement->tags()->sync($tagIds);
             $customFields->sync($movement, $customValues);
+            $this->funds->checkBalance($movement);
             $entries->handle($movement->fresh());
             $audit->handle($project, $request->user(), 'movement', $movement->id, 'updated', $before, $movement->fresh()->auditSnapshot());
         });
@@ -611,6 +645,8 @@ class MovementController extends Controller
             'notes' => ['nullable', 'string', 'max:5000'],
             'show_in_calendar' => ['nullable', 'boolean'],
             'allow_duplicate' => ['nullable', 'boolean'],
+            'fund_cycle_id' => ['nullable', 'integer', 'min:1'],
+            'event_id' => ['nullable', 'integer', 'min:1'],
             'tag_ids' => ['nullable', 'array', 'max:20'],
             'tag_ids.*' => ['integer', 'distinct'],
         ], ['amount.regex' => 'Introduce un importe positivo válido con un máximo de dos decimales.']);

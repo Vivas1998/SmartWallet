@@ -129,6 +129,42 @@ Retirar el acceso impide utilizar formularios abiertos. Al confirmar un lote
 se comprueban otra vez el rol, el estado del proyecto y la compatibilidad de las
 operaciones. Consulta los [casos de aceptación](ACEPTACION_1_6.md).
 
+## Presupuestos avanzados de la 1.7.0
+
+Los [permisos aprobados](REQUISITOS_1_7.md#permisos) reutilizan la consulta del
+proyecto, la administración de presupuestos y la edición de movimientos.
+Propietarios y administradores gestionan los fondos, sus ciclos y las
+reservas manuales o liberaciones de saldo.
+En el [bloque 4](REQUISITOS_1_7.md#bloque-4-pagos-con-fondos-y-presupuesto-mensual), los miembros pueden
+asociar, cambiar y retirar el fondo de cualquier gasto del proyecto, gestionar
+las devoluciones y recuperar pagos de la papelera. El lector conserva la
+consulta de fondos y pagos. La aplicación comprueba de nuevo los permisos y
+el archivo al guardar. Los fondos y eventos usados conservan su historial.
+
+En el [bloque 5](REQUISITOS_1_7.md#bloque-5-eventos-y-viajes), todos los participantes
+pueden consultar los eventos y su desglose. Solo propietarios y administradores
+de un proyecto activo pueden crearlos, editarlos, fijar límites, finalizarlos,
+reabrirlos, archivarlos, restaurarlos y eliminar los que nunca se hayan usado.
+Las etiquetas de eventos se gestionan desde el propio evento.
+
+En el [bloque 6](REQUISITOS_1_7.md#bloque-6-gastos-vinculados-a-eventos-y-fondos),
+propietarios, administradores y miembros pueden elegir, sustituir o quitar
+el evento y el fondo de los gastos compatibles, individualmente o en lote.
+El lector puede abrir el desglose de gastos. Asociar un fondo al propio
+evento requiere permisos de gestión de eventos.
+
+En el [bloque 7](REQUISITOS_1_7.md#bloque-7-integración-de-fondos-y-eventos), solo propietarios y
+administradores de proyectos activos pueden reservar el sobrante del mes
+o trasladar saldo entre ciclos. Los miembros también pueden reutilizar
+fondos y eventos en sus favoritos y borradores. El lector puede consultar
+informes filtrados y el reparto del cierre. La exportación CSV conserva
+los permisos de acceso a datos privados.
+
+Todos los participantes pueden consultar los ciclos y reservas. El [aviso de
+recuperación de un fondo](REQUISITOS_1_7.md#bloque-3-cuotas-y-renovación-de-fondos) se muestra a
+propietarios, administradores y miembros. Solo propietarios y administradores
+de un proyecto activo pueden marcarlo como revisado para todo el proyecto.
+
 ## Referencias del código
 
 - [Política del proyecto](web/app/Policies/ProjectPolicy.php) y [roles actuales](web/app/Enums/ProjectRole.php).

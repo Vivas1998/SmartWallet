@@ -100,7 +100,7 @@ final class AdvanceBalances
             ->when($filters['category'] ?? null, fn ($q, $id) => $q->where('op.category_id', $id))
             ->when($filters['member'] ?? null, fn ($q, $id) => $q->where('op.created_by_user_id', $id))
             // Una imputación interna no tiene cuenta ni etiquetas propias.
-            ->when(($filters['account'] ?? null) || ($filters['tag'] ?? null), fn ($q) => $q->whereRaw('1 = 0'));
+            ->when(($filters['account'] ?? null) || ($filters['tag'] ?? null) || ($filters['fund'] ?? null) || ($filters['event'] ?? null), fn ($q) => $q->whereRaw('1 = 0'));
     }
 
     public function netWorthAdjustment(Project $project, User $user, CarbonImmutable $date): int

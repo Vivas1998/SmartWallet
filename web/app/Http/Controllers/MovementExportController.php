@@ -46,7 +46,7 @@ class MovementExportController extends Controller
 
     private function baseQuery(Project $project): Builder
     {
-        return Movement::query()->where('project_id', $project->id)->with([
+        return Movement::query()->where('project_id', $project->id)->withBudgetDetails()->with([
             'account', 'destinationAccount', 'paidBy', 'category', 'subcategory', 'tags', 'customFieldValues.definition',
         ]);
     }
@@ -67,6 +67,7 @@ class MovementExportController extends Controller
                 $headers[] = 'Campo: '.$definition->name;
             }
             array_push($headers, 'Capital devuelto', 'Intereses', 'Comisiones', 'Impacto presupuestario del crédito');
+            array_push($headers, 'Evento o viaje', 'Fondo', 'Vencimiento del ciclo', 'Cubierto por el fondo', 'Devuelto al fondo', 'Consumo mensual', 'Presupuesto recuperado');
             if ($trash) {
                 array_push($headers, 'Estado', 'Eliminación definitiva');
             }
@@ -93,8 +94,15 @@ class MovementExportController extends Controller
                         $row[] = $customValues->get($definition->id)?->displayValue() ?? '';
                     }
                     foreach (['principal_cents', 'interest_cents', 'fee_cents', 'budget_amount_cents'] as $field) {
-                        $row[] = $movement->$field === null ? '' : number_format($movement->$field / 100, 2, ',', '');
+                        $row[] = ! $movement->loan_id || $movement->$field === null ? '' : number_format($movement->$field / 100, 2, ',', '');
                     }
+                    $details = $movement->budgetDetails();
+                    $money = fn (?int $cents) => $cents === null ? '' : number_format($cents / 100, 2, ',', '');
+                    array_push($row, $details['event'] ?? '', $details['fund'] ?? '', $details['cycle'] ?? '',
+                        $money($details['fund'] ? $details['covered'] : null),
+                        $money($details['fund'] && ! $trash ? $details['returned'] : null),
+                        $money($details['impact'] >= 0 ? $details['impact'] : null),
+                        $money($details['impact'] < 0 ? -$details['impact'] : null));
                     if ($trash) {
                         array_push($row, 'Papelera', $movement->purge_at?->timezone('Europe/Madrid')->format('d/m/Y H:i') ?? '');
                     }

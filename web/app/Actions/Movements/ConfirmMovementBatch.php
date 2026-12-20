@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions\Movements;
 
 use App\Actions\Audit\RecordProjectAudit;
+use App\Actions\Budgets\ExpenseBudgetLinks;
 use App\Models\Project;
 use App\Models\User;
 use App\Support\CustomFieldValues;
@@ -19,6 +20,7 @@ final readonly class ConfirmMovementBatch
         private RebuildMovementEntries $entries,
         private CustomFieldValues $customFields,
         private RecordProjectAudit $audit,
+        private ExpenseBudgetLinks $links,
     ) {}
 
     /** @return array{batch:string, count:int, replayed:bool} */
@@ -31,6 +33,9 @@ final readonly class ConfirmMovementBatch
             $input = $sealed['input'];
             $this->lockSelection($project, $input);
             Gate::forUser($actor)->authorize('bulkEditMovements', $project);
+            if (isset($input['changes']['event_id']) || isset($input['changes']['fund_cycle_id'])) {
+                Gate::forUser($actor)->authorize('linkBudgetMovements', $project);
+            }
 
             $batch = $sealed['batch'];
             $result = ['batch' => $batch, 'count' => $sealed['count']];
@@ -110,6 +115,7 @@ final readonly class ConfirmMovementBatch
             'updated_by_user_id' => $actor->id,
         ]);
 
+        $this->links->save($movement, $actor, $row['event']?->id, $row['cycle']?->id, $row['covered']);
         if ($movement->tags->modelKeys() !== $row['tags']->modelKeys()) {
             $movement->tags()->sync($row['tags']->modelKeys());
         }

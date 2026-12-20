@@ -96,7 +96,7 @@ final readonly class MovementFilters
         }
         [$start, $end] = $this->bounds($filters);
 
-        $query->whereBetween('occurred_on', [$start->toDateString(), $end->toDateString()])
+        $query->forBudgetLinks($filters)->whereBetween('occurred_on', [$start->toDateString(), $end->toDateString()])
             ->when($filters['type'] ?? null, fn ($q, $type) => $q->where('type', $type))
             ->when($filters['account'] ?? null, fn ($q, $id) => $q->where(fn ($accounts) => $accounts
                 ->where('financial_account_id', $id)->orWhere('destination_account_id', $id)))
@@ -143,6 +143,8 @@ final readonly class MovementFilters
             'categories' => $project->categories()->whereNull('parent_id')->orderByRaw('archived_at is not null')->orderBy('position')->get(),
             'accounts' => $project->financialAccounts()->orderByRaw('archived_at is not null')->orderBy('position')->get(),
             'members' => $project->activeMembers()->orderBy('name')->get(),
+            'budgetFunds' => $project->budgetFunds()->orderByRaw('archived_at is not null')->orderBy('name')->get(),
+            'budgetEvents' => $project->budgetEvents()->orderByRaw('archived_at is not null')->latest('starts_on')->get(),
             'tags' => $project->tags()->orderByRaw('archived_at is not null')->orderBy('name')->get(),
             'customFieldDefinitions' => $project->customFieldDefinitions()->orderByRaw('archived_at is not null')->orderBy('position')->get(),
         ];
@@ -159,6 +161,8 @@ final readonly class MovementFilters
             'member' => ['bail', 'nullable', 'integer', Rule::exists('project_members', 'user_id')
                 ->where('project_id', $project->id)->whereNull('removed_at')],
             'tag' => ['bail', 'nullable', 'integer', $historical('tags')],
+            'fund' => ['bail', 'nullable', 'integer', $historical('budget_funds')],
+            'event' => ['bail', 'nullable', 'integer', $historical('budget_events')],
             'search' => ['nullable', 'string', 'max:180'],
             ...AdvanceMovementFilters::rules($project),
             'custom_filters' => ['nullable', 'array'],

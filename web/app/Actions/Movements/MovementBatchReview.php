@@ -72,6 +72,8 @@ final readonly class MovementBatchReview
             $movement = $row['movement'];
             $rows[] = [
                 $movement->getRawOriginal(), $versions[$movement->id] ?? null,
+                $movement->budgetLink?->getRawOriginal(), $movement->budgetLink?->event?->getRawOriginal(),
+                $row['event']?->getRawOriginal(), $row['cycle']?->getRawOriginal(), $row['covered'],
                 $movement->category->getRawOriginal(), $movement->subcategory?->getRawOriginal(),
                 $movement->account->getRawOriginal(), $movement->paidBy?->name,
                 $movement->tags->sortBy('id')->map(fn ($tag) => $tag->only('id', 'name', 'archived_at'))->values(),
@@ -84,7 +86,7 @@ final readonly class MovementBatchReview
         }
 
         return hash('sha256', json_encode([
-            $rows, $review['accounts'], $review['budgets'], $review['duplicates'],
+            $rows, $review['accounts'], $review['budgets'], $review['destinations'], $review['duplicates'],
         ], JSON_THROW_ON_ERROR));
     }
 }

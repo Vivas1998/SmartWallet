@@ -38,6 +38,9 @@
                     <h2 class="favorite-card__name" id="favorite-{{ $item->id }}">{{ $item->name }}</h2>
                     @if ($data['concept'] !== $item->name)<p class="favorite-card__concept">{{ $data['concept'] }}</p>@endif
                     <p class="favorite-card__details">{{ $account?->name ?? 'Sin cuenta' }} · {{ $category?->name ?? 'Sin categoría' }}@if ($subcategory) / {{ $subcategory->name }}@endif</p>
+                    @if(isset($data['event_id']) || isset($data['fund_id']))
+                        <p class="favorite-card__details">{{ collect([$events->get($data['event_id'] ?? null)?->name, $funds->get($data['fund_id'] ?? null)?->name])->filter()->join(' · ') }}</p>
+                    @endif
                     @if ($reviews[$item->id]['unavailable'])
                         <p class="favorite-card__warning">Revisar {{ implode(', ', $reviews[$item->id]['unavailable']) }}</p>
                     @endif

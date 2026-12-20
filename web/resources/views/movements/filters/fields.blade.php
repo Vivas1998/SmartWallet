@@ -5,6 +5,12 @@
     <div class="field"><label class="field__label" for="filter-category">Categoría</label><select class="field__control" id="filter-category" name="category"><option value="">Todas</option>@foreach ($categories as $category)<option value="{{ $category->id }}" @selected((string) $value('category') === (string) $category->id)>{{ $category->name }}{{ $category->archived_at ? ' (archivada)' : '' }}</option>@endforeach</select></div>
     <div class="field"><label class="field__label" for="filter-member">Miembro</label><select class="field__control" id="filter-member" name="member"><option value="">Todos</option>@foreach ($members as $member)<option value="{{ $member->id }}" @selected((string) $value('member') === (string) $member->id)>{{ $member->name }}</option>@endforeach</select></div>
     <div class="field filter-panel__wide"><label class="field__label" for="filter-tag">Etiqueta</label><select class="field__control" id="filter-tag" name="tag"><option value="">Todas</option>@foreach ($tags as $tag)<option value="{{ $tag->id }}" @selected((string) $value('tag') === (string) $tag->id)># {{ $tag->name }}{{ $tag->archived_at ? ' (archivada)' : '' }}</option>@endforeach</select></div>
+@if($budgetFunds->isNotEmpty())
+    <div class="field filter-panel__wide"><label class="field__label" for="filter-fund">Fondo</label><select class="field__control" id="filter-fund" name="fund"><option value="">Todos</option>@foreach ($budgetFunds as $fund)<option value="{{ $fund->id }}" @selected((string) $value('fund') === (string) $fund->id)>{{ $fund->name }}{{ $fund->archived_at ? ' (archivado)' : '' }}</option>@endforeach</select></div>
+@endif
+@if($budgetEvents->isNotEmpty())
+    <div class="field filter-panel__wide"><label class="field__label" for="filter-event">Evento o viaje</label><select class="field__control" id="filter-event" name="event"><option value="">Todos</option>@foreach ($budgetEvents as $event)<option value="{{ $event->id }}" @selected((string) $value('event') === (string) $event->id)>{{ $event->name }} · {{ $event->starts_on->format('m/Y') }}{{ $event->archived_at ? ' (archivado)' : '' }}</option>@endforeach</select></div>
+@endif
     <div class="field filter-panel__wide">
         <label class="field__label" for="filter-advance-party">Persona o entidad</label>
         <select class="field__control" id="filter-advance-party" name="advance_party">

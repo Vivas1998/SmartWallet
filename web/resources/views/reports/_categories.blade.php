@@ -10,7 +10,7 @@
     @if($report['categories']->isEmpty())
         <div class="compact-empty"><p>No hay gastos ni devoluciones con estos filtros.</p></div>
     @else
-        <div class="category-chart" aria-label="Cinco categorías principales y resto">
+        <div class="category-chart" role="group" aria-label="Cinco categorías principales y resto">
             @foreach($topCategories as $item)
                 @php($detailQuery = array_filter([...$detailBase, 'category' => $item['category_id']], fn ($value) => $value !== null))
                 <a class="category-chart__row" href="{{ route('movements.index', ['project' => $project, ...$detailQuery]) }}"><span class="category-chart__label">{{ $item['name'] }}</span><span class="category-chart__track"><span class="category-chart__bar" style="--bar-width: {{ max(2, round(($item['expense_cents'] / $categoryMax) * 100, 2)) }}%; --bar-color: {{ $item['color'] }}"></span></span><strong>{{ $categoryMoney($item['expense_cents']) }}</strong></a>

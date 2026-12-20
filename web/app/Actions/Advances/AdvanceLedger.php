@@ -252,7 +252,7 @@ final class AdvanceLedger
         $expense = $this->movement($party->project, $post->movementId, MovementType::Expense);
         if ($contribution->occurred_on->toDateString() > $post->date->toDateString() || $post->amountCents > $this->balances->amountDue($contribution)
             || $expense->occurred_on->toDateString() !== $post->date->toDateString() || $expense->amount_cents !== $post->amountCents
-            || $expense->budget_amount_cents !== null || $this->refunded($expense) > 0) {
+            || $expense->budget_amount_cents !== null || $expense->budgetLink()->exists() || $this->refunded($expense) > 0) {
             throw ValidationException::withMessages(['amount' => 'Revisa el pago real y la diferencia pendiente de esta aportación.']);
         }
         $expense->update(['budget_amount_cents' => 0, 'updated_by_user_id' => $actor->id]);

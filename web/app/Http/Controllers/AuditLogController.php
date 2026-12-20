@@ -21,7 +21,7 @@ class AuditLogController extends Controller
             'to' => ['nullable', 'date', 'after_or_equal:from'],
         ]);
         $actions = ['instalment', 'extra', 'history', 'undo', 'created', 'generated', 'updated', 'batch_updated', 'unlinked', 'updated_from_original', 'completed', 'cancelled', 'trashed', 'restored', 'archived', 'reactivated', 'merged', 'paused', 'resumed', 'next_skipped', 'generation_paused', 'purged', 'member_removed'];
-        $types = ['project', 'loan', 'advance_party', 'advance', 'advance_operation', 'movement', 'planned_movement', 'account', 'budget', 'goal', 'recurrence', 'tag', 'member'];
+        $types = ['project', 'loan', 'advance_party', 'advance', 'advance_operation', 'movement', 'planned_movement', 'account', 'budget', 'budget_event', 'budget_fund', 'budget_fund_entry', 'goal', 'recurrence', 'tag', 'member'];
 
         $logs = $project->auditLogs()->with('actor')
             ->when($request->filled('batch'), fn ($query) => $query->where('subject_type', 'movement')

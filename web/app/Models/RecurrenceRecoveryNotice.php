@@ -18,6 +18,11 @@ class RecurrenceRecoveryNotice extends Model
         return ['details' => 'array', 'created_at' => 'datetime', 'dismissed_at' => 'datetime'];
     }
 
+    public function isFundNotice(): bool
+    {
+        return ($this->details[0]['type'] ?? null) === 'budget_fund';
+    }
+
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);

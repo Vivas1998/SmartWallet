@@ -28,6 +28,8 @@
             <div class="field field--wide"><label class="field__label" for="movement-notes">Notas <span class="field__optional">opcional</span></label><textarea class="field__control field__control--textarea" id="movement-notes" name="notes" maxlength="5000">{{ old('notes', $movement->notes) }}</textarea></div>
             @if ($movement->type === \App\Enums\MovementType::Expense)
                 @include('movements._advance')
+                @include('movements._event')
+                @include('movements._fund')
             @endif
             @include('movements._tags', ['selectedTagIds' => $movement->tags->modelKeys()])
             @include('movements._calendar-toggle', ['movement' => $movement])

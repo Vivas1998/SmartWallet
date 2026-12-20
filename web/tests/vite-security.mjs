@@ -11,7 +11,7 @@ const privateFiles = ['.env', 'app/Test.php', 'storage/logs/laravel.log', 'publi
 let server;
 try {
     for (const name of ['vite.config.js', 'package.json']) fs.copyFileSync(name, path.join(root, name));
-    fs.symlinkSync(path.join(original, 'node_modules'), path.join(root, 'node_modules'), 'dir');
+    fs.symlinkSync(path.join(original, 'node_modules'), path.join(root, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir');
     process.chdir(root);
     for (const file of privateFiles) {
         fs.mkdirSync(path.dirname(file), { recursive: true });

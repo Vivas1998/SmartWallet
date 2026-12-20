@@ -44,7 +44,9 @@
                             <p>{{ $tag->movements_count }} {{ $tag->movements_count === 1 ? 'movimiento' : 'movimientos' }} · {{ $tag->planned_movements_count }} {{ $tag->planned_movements_count === 1 ? 'planificación' : 'planificaciones' }} · {{ $tag->recurrence_templates_count }} {{ $tag->recurrence_templates_count === 1 ? 'serie' : 'series' }}</p>
                             @if ($tag->mergedInto)<small>Ahora se agrupa dentro de # {{ $tag->mergedInto->name }}.</small>@endif
                         </div>
-                        @if ($canManage)
+                        @if ($tag->budgetEvent)
+                            <a class="text-link" href="{{ route('budgets.events.index', [$project, 'group' => $tag->budgetEvent->group(now($project->timezone)->toImmutable())]) }}#evento-{{ $tag->budgetEvent->id }}">Ver evento</a>
+                        @elseif ($canManage)
                             <div class="tag-card__actions">
                                 @if ($tag->archived_at)
                                     @unless ($tag->mergedInto)

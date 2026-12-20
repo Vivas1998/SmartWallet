@@ -786,3 +786,68 @@ Cada participante gestiona sus propios filtros. Quienes pueden registrar
 movimientos también pueden usar favoritos y borradores privados y corregir
 operaciones ordinarias en lote, con revisión previa. Los [siete bloques](ACEPTACION_1_6.md)
 se comprobaron en desarrollo local el 16 de diciembre de 2026.
+
+## Presupuestos avanzados de la 1.7.0
+
+El 17 de diciembre de 2026 se aprobaron las [14 decisiones](REQUISITOS_1_7.md#decisiones-confirmadas)
+y el [orden de los ocho bloques](REQUISITOS_1_7.md#orden-de-desarrollo).
+Las reservas reducen el disponible mensual sin mover dinero entre cuentas.
+El pago bancario se registra en su fecha real. Solo la parte sin cubrir
+consume presupuesto adicional. Un evento puede abarcar varios meses y tener
+un fondo vinculado. El [bloque 1](REQUISITOS_1_7.md#bloque-1-comprobado-en-mysql-temporal)
+se verificó de forma aislada. Tras completar los ocho bloques se actualizó
+la versión visible a 1.7.0 en desarrollo local.
+
+En el [bloque 2](REQUISITOS_1_7.md#bloque-2-gestión-de-fondos) se conserva el
+mes al cambiar de pestaña. Fondos muestra el último ciclo de cada plan. El
+saldo inicial y el mes de inicio se pueden corregir hasta que haya reservas
+o pagos vinculados. A partir de entonces se protegen al editar el ciclo.
+Un fondo que haya tenido saldo inicial conserva su historial aunque se
+corrija ese saldo a cero.
+
+En el [bloque 3](REQUISITOS_1_7.md#bloque-3-cuotas-y-renovación-de-fondos) el planificador
+reserva las cuotas por mes natural en horario de Madrid. Un ciclo con renovación
+automática se renueva el primer día del mes posterior al vencimiento. El nuevo
+ciclo empieza a cero y el anterior conserva su saldo hasta que se decida
+qué hacer con él. Una interrupción del servicio permite recuperar cuotas
+atrasadas. Si se archivó el fondo o el proyecto, se reanuda desde el mes
+de restauración. El aviso de recuperación detalla las cuotas y renovaciones
+del fondo. La supervisión del estado del planificador sigue aplazada.
+
+En el [bloque 4](REQUISITOS_1_7.md#bloque-4-pagos-con-fondos-y-presupuesto-mensual) el gasto conserva el
+importe pagado y el fondo solo cubre la parte propia. La reserva se imputa
+a la categoría del fondo si se eligió una. En el mes del pago se descuenta
+la cobertura de la categoría del gasto. La devolución compensa primero
+el exceso y repone el resto en el mismo ciclo. Si se corrigiera una operación
+que dejase el fondo en negativo en algún mes, la aplicación indica qué saldo
+falta y conserva los datos originales. Los ciclos cerrados admiten corregir
+gastos de su periodo y liberar el saldo que siga disponible.
+
+En el [bloque 5](REQUISITOS_1_7.md#bloque-5-eventos-y-viajes) el evento conserva
+su presupuesto durante todo el intervalo, incluidos el primer y el último
+día en la zona del proyecto. Los límites de las categorías principales
+son independientes del total. Archivar un evento conserva su historial y
+su etiqueta. La finalización manual se puede deshacer y cuenta como uso.
+Una etiqueta existente nunca se reutiliza automáticamente al crear el
+evento. La relación explícita con el gasto determina el consumo.
+
+En el [bloque 6](REQUISITOS_1_7.md#bloque-6-gastos-vinculados-a-eventos-y-fondos)
+el fondo del evento es una sugerencia. Se requiere elegir el ciclo de pago.
+Editar esa sugerencia mantiene las coberturas anteriores. El evento acepta
+compras fuera de sus fechas. La etiqueta acompaña al vínculo y cuenta para
+el máximo de 20. En lote se respeta la cobertura ya asignada y se distribuye
+el saldo libre por fecha y orden de registro. La revisión separa gasto neto
+del evento, saldo disponible del fondo y consumo mensual.
+
+El [bloque 7](REQUISITOS_1_7.md#bloque-7-integración-de-fondos-y-eventos) conserva el gasto neto en los
+informes y aplica las reservas, liberaciones, coberturas y devoluciones
+para calcular el consumo. Las asignaciones del cierre a fondos, ahorro e
+inversión comparten un único sobrante disponible. Los traspasos se registran
+por pares en los ciclos consecutivos del mismo fondo, sin modificar la
+apertura original. El favorito hace referencia al fondo y el borrador al
+ciclo concreto del gasto.
+
+En la [aceptación del bloque 8](ACEPTACION_1_7.md) se comprobó que la
+primera fecha válida para pasar saldo es el día de inicio del siguiente
+ciclo en la zona horaria del proyecto. El inicio se compara como fecha de
+calendario tanto al presentar el formulario como al confirmar el traspaso.

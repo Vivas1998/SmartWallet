@@ -38,7 +38,7 @@ final class PersonalMovementInput
     private function validateForm(Project $project, Kind $kind, array $payload): array
     {
         $rules = $this->formRules($project, $kind, $payload);
-        // Nunca conservar campos de control, selecciones, enlaces ni identificadores de origen.
+        // Los borradores pueden recordar el ciclo elegido, sin guardar importes de cobertura ni autorizaciones.
         $allowed = array_filter(array_keys($rules), fn ($key) => ! str_contains($key, '.'));
         if (array_diff(array_keys($payload), $allowed)) {
             throw ValidationException::withMessages(['payload' => 'Hay campos que no se pueden guardar.']);
@@ -68,10 +68,18 @@ final class PersonalMovementInput
             'custom_fields' => $this->customKeys($project, $type),
             'custom_fields.*' => ['nullable', 'string', 'max:255'],
         ];
+        if ($type === 'expense') {
+            $rules['event_id'] = ['bail', 'nullable', 'integer', $active('budget_events')->whereNull('finished_at')];
+            if ($kind === Kind::Favorite) {
+                $rules['fund_id'] = ['bail', 'nullable', 'integer', $active('budget_funds')];
+            }
+        }
         if ($kind === Kind::Draft) {
             $rules['occurred_on'] = ['nullable', 'date_format:Y-m-d'];
             $rules['show_in_calendar'] = ['nullable', 'boolean'];
             if ($type === 'expense') {
+                $rules['fund_cycle_id'] = ['bail', 'nullable', 'integer',
+                    Rule::exists('budget_fund_cycles', 'id')->where('project_id', $project->id)];
                 $rules['has_advance'] = ['nullable', 'boolean'];
                 $rules['advance_amount'] = ['nullable', 'string', Money::POSITIVE_AMOUNT_RULE];
                 $rules['advance_party_id'] = ($payload['advance_party_id'] ?? null) === 'new'

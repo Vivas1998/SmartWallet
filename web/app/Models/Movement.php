@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Actions\Budgets\FundAccounting;
 use App\Enums\AdvanceOperationKind;
 use App\Enums\MovementType;
 use App\Support\CustomFieldValues;
@@ -28,16 +29,72 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Movement extends Model
 {
     #[Scope]
-    protected function ordinaryManual(Builder $query): void
+    protected function ordinaryManual(Builder $query, bool $includeBudgetLinks = false): void
     {
         $query->whereIn('type', [MovementType::Expense, MovementType::Income])
             ->whereNull('trashed_at')->whereNull('loan_id')->whereNull('transfer_pair')
             ->whereNull('original_movement_id')->whereNull('recurrence_template_id')
             ->whereNull('recurrence_occurrence_id')->whereNull('generated_automatically_at')
             ->whereDoesntHave('plannedMovement')->whereDoesntHave('leftoverAllocation')
+            ->unless($includeBudgetLinks, fn ($q) => $q->whereDoesntHave('budgetLink'))
             ->whereDoesntHave('advance')
             ->whereDoesntHave('advanceOperations', fn ($query) => $query->whereNull('voided_at'))
             ->whereDoesntHave('refunds', fn ($query) => $query->whereNull('trashed_at'));
+    }
+
+    /** Una devolución pertenece a los mismos destinos presupuestarios que la compra. */
+    #[Scope]
+    protected function forBudgetLinks(Builder $query, array $filters): void
+    {
+        $event = $filters['event'] ?? null;
+        $fund = $filters['fund'] ?? null;
+        if ($event || $fund) {
+            $matches = fn ($link) => $link
+                ->when($event, fn ($q) => $q->where('event_id', $event))
+                ->when($fund, fn ($q) => $q->whereHas('cycle', fn ($cycle) => $cycle->where('fund_id', $fund)));
+            $query->where(fn ($rows) => $rows->whereHas('budgetLink', $matches)
+                ->orWhere(fn ($refund) => $refund->where('movements.type', MovementType::Refund)
+                    ->whereHas('originalMovement.budgetLink', $matches)));
+        }
+    }
+
+    /** Los reembolsos anteriores pueden quedar fuera de la página o del periodo exportado. */
+    #[Scope]
+    protected function withBudgetDetails(Builder $query): void
+    {
+        $query->with(['budgetLink.event', 'budgetLink.cycle.fund', 'originalMovement.budgetLink.event', 'originalMovement.budgetLink.cycle.fund'])
+            ->select('movements.*')
+            ->selectRaw('CASE WHEN movements.type = ? AND movements.original_movement_id IS NOT NULL THEN (
+                SELECT COALESCE(SUM(prior.amount_cents), 0)
+                FROM movements AS prior
+                WHERE prior.original_movement_id = movements.original_movement_id
+                  AND prior.project_id = movements.project_id AND prior.trashed_at IS NULL
+                  AND (prior.occurred_on, prior.id) < (movements.occurred_on, movements.id)
+            ) ELSE 0 END AS prior_refunds', [MovementType::Refund->value]);
+    }
+
+    /** Reparto del apunte, con el signo de su efecto en el presupuesto. */
+    public function budgetDetails(): array
+    {
+        $refund = $this->type === MovementType::Refund;
+        $payment = $refund ? $this->originalMovement : $this;
+        $link = $payment?->budgetLink;
+        $own = $payment?->budget_amount_cents ?? $payment?->amount_cents ?? 0;
+        $covered = $link?->covered_cents ?? 0;
+        $impact = $this->type === MovementType::Expense ? $own - $covered : null;
+        $returned = 0;
+        if ($refund && ! $this->trashed_at && $payment) {
+            $parts = app(FundAccounting::class)->refund($own, $covered, (int) $this->prior_refunds, $this->amount_cents);
+            $returned = $parts['fund_cents'];
+            $impact = -$parts['budget_cents'];
+        }
+
+        return [
+            'event' => $link?->event?->name, 'fund' => $link?->cycle?->fund->name,
+            'cycle' => $link?->cycle?->due_on->format('m/Y'),
+            'covered' => $refund ? 0 : $covered, 'returned' => $returned,
+            'impact' => $this->trashed_at ? null : $impact,
+        ];
     }
 
     protected function casts(): array
@@ -77,6 +134,11 @@ class Movement extends Model
     public function destinationAccount(): BelongsTo
     {
         return $this->belongsTo(FinancialAccount::class, 'destination_account_id');
+    }
+
+    public function budgetLink(): HasOne
+    {
+        return $this->hasOne(BudgetMovementLink::class);
     }
 
     public function advance(): HasOne
@@ -185,6 +247,10 @@ class Movement extends Model
             'type' => $this->type->value,
             ...($this->transfer_pair ? $this->only(['transfer_side', 'transfer_series_id']) : []),
             ...($this->loan_id ? $this->only(['loan_id', 'loan_kind', 'loan_due_on', 'principal_cents', 'interest_cents', 'fee_cents', 'budget_amount_cents']) : []),
+            ...($this->type === MovementType::Expense && $this->budgetLink?->event_id ? ['event_id' => $this->budgetLink->event_id] : []),
+            ...($this->type === MovementType::Expense && $this->budgetLink?->cycle_id ? [
+                'fund_cycle_id' => $this->budgetLink->cycle_id, 'covered_cents' => $this->budgetLink->covered_cents,
+            ] : []),
             'amount_cents' => $this->amount_cents,
             ...($this->loan_id === null && $this->budget_amount_cents !== null ? $this->only('budget_amount_cents') : []),
             'occurred_on' => $this->occurred_on->toDateString(),

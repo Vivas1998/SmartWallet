@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Policies;
 
 use App\Enums\ProjectRole;
+use App\Models\BudgetEvent;
+use App\Models\BudgetFund;
 use App\Models\Project;
 use App\Models\ProjectMember;
 use App\Models\User;
@@ -46,6 +48,32 @@ class ProjectPolicy
     public function manageBudgets(User $user, Project $project): bool
     {
         return $this->administers($user, $project) && ! $project->isArchived();
+    }
+
+    public function manageBudgetFunds(User $user, Project $project): bool
+    {
+        return $this->manageBudgets($user, $project);
+    }
+
+    public function manageBudgetEvents(User $user, Project $project): bool
+    {
+        return $this->manageBudgets($user, $project);
+    }
+
+    public function deleteBudgetFund(User $user, Project $project, BudgetFund $fund): bool
+    {
+        return $fund->project_id === $project->id && $this->manageBudgetFunds($user, $project)
+            && ! $fund->hasHistory() && ! $fund->events()->exists();
+    }
+
+    public function deleteBudgetEvent(User $user, Project $project, BudgetEvent $event): bool
+    {
+        return $event->project_id === $project->id && $this->manageBudgetEvents($user, $project) && ! $event->hasHistory();
+    }
+
+    public function linkBudgetMovements(User $user, Project $project): bool
+    {
+        return $this->recordMovements($user, $project);
     }
 
     public function manageLoans(User $user, Project $project): bool

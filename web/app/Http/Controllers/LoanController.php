@@ -175,7 +175,7 @@ final class LoanController extends Controller
         $next = $this->math->plan($loan)['rows'][0] ?? null;
         $search = $request->validate(['q' => 'nullable|string|max:120', 'month' => 'nullable|date_format:Y-m', 'capital' => 'nullable|integer|min:1', 'strategy' => 'nullable|in:term,payment']);
         $expenses = $project->movements()->with('account')->whereNull('trashed_at')->whereNull('loan_id')->whereNull('budget_amount_cents')->where('type', 'expense')
-            ->whereDoesntHave('refunds')->where('occurred_on', '>=', $loan->started_on->toDateString())
+            ->whereDoesntHave('budgetLink')->whereDoesntHave('refunds')->where('occurred_on', '>=', $loan->started_on->toDateString())
             ->when($search['q'] ?? null, fn ($q, $term) => $q->where('concept', 'like', '%'.$term.'%'))
             ->when($search['month'] ?? null, fn ($q, $month) => $q->whereBetween('occurred_on', [$month.'-01', CarbonImmutable::parse($month.'-01')->endOfMonth()->toDateString()]))
             ->latest('occurred_on')->latest('id')->paginate(30)->withQueryString();

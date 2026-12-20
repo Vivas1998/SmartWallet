@@ -29,12 +29,14 @@ final class BuildMonthlyClosure
             ->orderBy('id')
             ->get();
         $allocatedCents = (int) $allocations->sum(fn (MonthlyLeftoverAllocation $allocation): int => $allocation->movement->amount_cents);
+        $allocatedCents += $report['funds']['allocated_cents'];
         $positiveLeftover = max(0, (int) $report['remaining_cents']);
 
         return [
             ...$report,
             'allocations' => $allocations,
             'allocated_cents' => $allocatedCents,
+            'allocated_fund_cents' => $report['funds']['allocated_cents'],
             'allocated_savings_cents' => $this->sumForDestination($allocations, FinancialAccountType::Savings),
             'allocated_investment_cents' => $this->sumForDestination($allocations, FinancialAccountType::ExternalInvestment),
             'available_to_allocate_cents' => max(0, $positiveLeftover - $allocatedCents),

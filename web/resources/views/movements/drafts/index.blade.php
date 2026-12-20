@@ -35,6 +35,7 @@
                             <span>Editado <time datetime="{{ $edited->toAtomString() }}">{{ $edited->format('d/m/Y · H:i') }}</time></span>
                         </div>
                         <h2 class="draft-row__title">{{ $title }}</h2>
+                        @if($review['links'])<p class="draft-row__notice">{{ $review['links'] }}</p>@endif
                         @if ($review['unavailable'])
                             <p class="draft-row__notice">Revisar {{ implode(', ', $review['unavailable']) }}.</p>
                         @endif

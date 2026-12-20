@@ -16,6 +16,12 @@ final class MovementDrafts
             'type', 'concept', 'amount', 'occurred_on', 'financial_account_id', 'category_id',
             'subcategory_id', 'paid_by_user_id', 'notes', 'tag_ids', 'custom_fields', 'show_in_calendar',
         ]);
+        if ($request->input('type') === 'expense' && $request->filled('event_id')) {
+            $data['event_id'] = $request->input('event_id');
+        }
+        if ($request->input('type') === 'expense' && $request->filled('fund_cycle_id')) {
+            $data['fund_cycle_id'] = $request->input('fund_cycle_id');
+        }
         if ($request->input('type') === 'expense' && $request->boolean('has_advance')) {
             $data['has_advance'] = true;
             $data += $request->only(['advance_party_id', 'advance_amount']);

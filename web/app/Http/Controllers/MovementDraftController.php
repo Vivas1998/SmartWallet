@@ -8,6 +8,7 @@ use App\Actions\Movements\MovementDrafts;
 use App\Actions\Movements\MovementFormOptions;
 use App\Actions\Movements\PersonalMovementItems;
 use App\Enums\PersonalMovementKind as Kind;
+use App\Models\BudgetFundCycle;
 use App\Models\Project;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,10 +25,24 @@ final class MovementDraftController extends Controller
     {
         $drafts = $this->items->list($project, $request->user(), Kind::Draft);
         $selectors = $options->handle($project);
+        $eventIds = $drafts->pluck('payload.event_id')->filter()->unique();
+        if ($eventIds->isNotEmpty()) {
+            $selectors['budgetEvents'] = $project->budgetEvents()->whereKey($eventIds->all())
+                ->whereNull('archived_at')->whereNull('finished_at')->get(['id', 'name']);
+        }
+        $cycleIds = $drafts->pluck('payload.fund_cycle_id')->filter()->unique();
+        if ($cycleIds->isNotEmpty()) {
+            $selectors['fundCycles'] = BudgetFundCycle::query()->where('project_id', $project->id)->whereIn('id', $cycleIds)
+                ->whereHas('fund', fn ($query) => $query->whereNull('archived_at'))->with('fund')->get(['id', 'fund_id']);
+        }
         $reviews = $drafts->mapWithKeys(function ($draft) use ($options, $selectors) {
             $review = $options->review($draft->payload, $selectors);
 
             return [$draft->id => [
+                'links' => collect([
+                    ($selectors['budgetEvents'] ?? collect())->firstWhere('id', $draft->payload['event_id'] ?? null)?->name,
+                    ($selectors['fundCycles'] ?? collect())->firstWhere('id', $draft->payload['fund_cycle_id'] ?? null)?->fund->name,
+                ])->filter()->join(' · '),
                 'missing' => $this->drafts->missing($review['defaults']),
                 'unavailable' => $review['unavailable'],
             ]];

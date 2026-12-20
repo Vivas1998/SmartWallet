@@ -1,6 +1,6 @@
 -- SmartWallet: estructura limpia de base de datos
 -- Motor objetivo: MySQL 8.4 LTS
--- SmartWallet 1.6.0. 24 migraciones.
+-- SmartWallet 1.7.0. 27 migraciones.
 -- Solo para instalaciones vacías.
 -- Para actualizar instalaciones anteriores se utilizan las migraciones de Laravel.
 -- No contiene seeders, usuarios de ejemplo ni datos de negocio.
@@ -116,6 +116,7 @@ CREATE TABLE `categories` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
+  UNIQUE KEY `categories_budget_scope` (`id`,`project_id`),
   KEY `categories_parent_id_foreign` (`parent_id`),
   KEY `categories_created_by_user_id_foreign` (`created_by_user_id`),
   KEY `categories_updated_by_user_id_foreign` (`updated_by_user_id`),
@@ -403,6 +404,7 @@ CREATE TABLE `movements` (
   UNIQUE KEY `movements_loan_id_loan_due_on_unique` (`loan_id`,`loan_due_on`),
   UNIQUE KEY `movements_transfer_pair_transfer_side_unique` (`transfer_pair`,`transfer_side`),
   UNIQUE KEY `transfer_occurrence_unique` (`transfer_series_id`,`occurred_on`,`transfer_side`),
+  UNIQUE KEY `movements_budget_scope` (`id`,`project_id`),
   KEY `movements_category_id_foreign` (`category_id`),
   KEY `movements_subcategory_id_foreign` (`subcategory_id`),
   KEY `movements_financial_account_id_foreign` (`financial_account_id`),
@@ -697,6 +699,7 @@ CREATE TABLE `tags` (
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `tags_project_id_name_normalized_unique` (`project_id`,`name_normalized`),
+  UNIQUE KEY `tags_budget_scope` (`id`,`project_id`),
   KEY `tags_merged_into_tag_id_foreign` (`merged_into_tag_id`),
   KEY `tags_created_by_user_id_foreign` (`created_by_user_id`),
   KEY `tags_updated_by_user_id_foreign` (`updated_by_user_id`),
@@ -869,6 +872,163 @@ CREATE TABLE `saved_movement_filters` (
   CONSTRAINT `saved_movement_filters_project_id_user_id_foreign` FOREIGN KEY (`project_id`, `user_id`) REFERENCES `project_members` (`project_id`, `user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE `budget_funds` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `project_id` bigint unsigned NOT NULL,
+  `name` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `color` char(7) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `icon` varchar(40) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `first_used_at` timestamp NULL DEFAULT NULL,
+  `archived_at` timestamp NULL DEFAULT NULL,
+  `created_by_user_id` bigint unsigned NOT NULL,
+  `updated_by_user_id` bigint unsigned NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `category_id` bigint unsigned DEFAULT NULL,
+  `subcategory_id` bigint unsigned DEFAULT NULL,
+  `interval_months` smallint unsigned DEFAULT NULL,
+  `auto_renew` tinyint(1) NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `budget_funds_id_project_id_unique` (`id`,`project_id`),
+  KEY `budget_funds_created_by_user_id_foreign` (`created_by_user_id`),
+  KEY `budget_funds_updated_by_user_id_foreign` (`updated_by_user_id`),
+  KEY `budget_funds_project_id_archived_at_name_index` (`project_id`,`archived_at`,`name`),
+  KEY `budget_funds_category_id_project_id_foreign` (`category_id`,`project_id`),
+  KEY `budget_funds_subcategory_id_project_id_foreign` (`subcategory_id`,`project_id`),
+  CONSTRAINT `budget_funds_category_id_project_id_foreign` FOREIGN KEY (`category_id`, `project_id`) REFERENCES `categories` (`id`, `project_id`),
+  CONSTRAINT `budget_funds_created_by_user_id_foreign` FOREIGN KEY (`created_by_user_id`) REFERENCES `users` (`id`),
+  CONSTRAINT `budget_funds_project_id_foreign` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`),
+  CONSTRAINT `budget_funds_subcategory_id_project_id_foreign` FOREIGN KEY (`subcategory_id`, `project_id`) REFERENCES `categories` (`id`, `project_id`),
+  CONSTRAINT `budget_funds_updated_by_user_id_foreign` FOREIGN KEY (`updated_by_user_id`) REFERENCES `users` (`id`),
+  CONSTRAINT `fund_category` CHECK (((`subcategory_id` is null) or (`category_id` is not null))),
+  CONSTRAINT `fund_recurrence` CHECK ((((`interval_months` is null) and (`auto_renew` = 0)) or ((`interval_months` is not null) and (`interval_months` > 0))))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `budget_fund_cycles` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `project_id` bigint unsigned NOT NULL,
+  `fund_id` bigint unsigned NOT NULL,
+  `start_month` date NOT NULL,
+  `due_on` date NOT NULL,
+  `target_cents` bigint unsigned NOT NULL,
+  `opening_cents` bigint unsigned NOT NULL DEFAULT '0',
+  `monthly_cents` bigint unsigned DEFAULT NULL,
+  `closed_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `processed_through_month` date DEFAULT NULL,
+  `anchor_day` tinyint unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `budget_fund_cycles_id_project_id_unique` (`id`,`project_id`),
+  UNIQUE KEY `budget_fund_cycles_fund_id_start_month_unique` (`fund_id`,`start_month`),
+  KEY `budget_fund_cycles_fund_id_project_id_foreign` (`fund_id`,`project_id`),
+  KEY `budget_fund_cycles_project_id_closed_at_due_on_index` (`project_id`,`closed_at`,`due_on`),
+  CONSTRAINT `budget_fund_cycles_fund_id_project_id_foreign` FOREIGN KEY (`fund_id`, `project_id`) REFERENCES `budget_funds` (`id`, `project_id`),
+  CONSTRAINT `fund_cycle_amounts` CHECK (((`target_cents` > 0) and (`opening_cents` <= `target_cents`) and ((`monthly_cents` is null) or (`monthly_cents` > 0)))),
+  CONSTRAINT `fund_cycle_dates` CHECK (((dayofmonth(`start_month`) = 1) and (`due_on` >= `start_month`)))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `budget_fund_entries` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `project_id` bigint unsigned NOT NULL,
+  `cycle_id` bigint unsigned NOT NULL,
+  `kind` enum('scheduled','manual','release','leftover','carry_out','carry_in') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `amount_cents` bigint unsigned NOT NULL,
+  `budget_month` date NOT NULL,
+  `scheduled_month` date GENERATED ALWAYS AS (if((`kind` = _utf8mb4'scheduled'),`budget_month`,NULL)) VIRTUAL,
+  `request_id` char(36) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `created_by_user_id` bigint unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `budget_fund_entries_project_id_request_id_unique` (`project_id`,`request_id`),
+  UNIQUE KEY `fund_once_per_month` (`cycle_id`,`scheduled_month`),
+  KEY `budget_fund_entries_cycle_id_project_id_foreign` (`cycle_id`,`project_id`),
+  KEY `budget_fund_entries_created_by_user_id_foreign` (`created_by_user_id`),
+  KEY `budget_fund_entries_project_id_budget_month_kind_index` (`project_id`,`budget_month`,`kind`),
+  CONSTRAINT `budget_fund_entries_created_by_user_id_foreign` FOREIGN KEY (`created_by_user_id`) REFERENCES `users` (`id`),
+  CONSTRAINT `budget_fund_entries_cycle_id_project_id_foreign` FOREIGN KEY (`cycle_id`, `project_id`) REFERENCES `budget_fund_cycles` (`id`, `project_id`),
+  CONSTRAINT `fund_entry_amount` CHECK ((`amount_cents` > 0)),
+  CONSTRAINT `fund_entry_month` CHECK ((dayofmonth(`budget_month`) = 1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `budget_events` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `project_id` bigint unsigned NOT NULL,
+  `name` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `color` char(7) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `icon` varchar(40) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `first_used_at` timestamp NULL DEFAULT NULL,
+  `archived_at` timestamp NULL DEFAULT NULL,
+  `created_by_user_id` bigint unsigned NOT NULL,
+  `updated_by_user_id` bigint unsigned NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `fund_id` bigint unsigned DEFAULT NULL,
+  `tag_id` bigint unsigned NOT NULL,
+  `starts_on` date NOT NULL,
+  `ends_on` date NOT NULL,
+  `limit_cents` bigint unsigned NOT NULL,
+  `finished_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `budget_events_id_project_id_unique` (`id`,`project_id`),
+  UNIQUE KEY `budget_events_tag_id_unique` (`tag_id`),
+  KEY `budget_events_created_by_user_id_foreign` (`created_by_user_id`),
+  KEY `budget_events_updated_by_user_id_foreign` (`updated_by_user_id`),
+  KEY `budget_events_project_id_archived_at_name_index` (`project_id`,`archived_at`,`name`),
+  KEY `budget_events_fund_id_project_id_foreign` (`fund_id`,`project_id`),
+  KEY `budget_events_tag_id_project_id_foreign` (`tag_id`,`project_id`),
+  KEY `budget_events_project_id_starts_on_ends_on_index` (`project_id`,`starts_on`,`ends_on`),
+  CONSTRAINT `budget_events_created_by_user_id_foreign` FOREIGN KEY (`created_by_user_id`) REFERENCES `users` (`id`),
+  CONSTRAINT `budget_events_fund_id_project_id_foreign` FOREIGN KEY (`fund_id`, `project_id`) REFERENCES `budget_funds` (`id`, `project_id`),
+  CONSTRAINT `budget_events_project_id_foreign` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`),
+  CONSTRAINT `budget_events_tag_id_project_id_foreign` FOREIGN KEY (`tag_id`, `project_id`) REFERENCES `tags` (`id`, `project_id`),
+  CONSTRAINT `budget_events_updated_by_user_id_foreign` FOREIGN KEY (`updated_by_user_id`) REFERENCES `users` (`id`),
+  CONSTRAINT `budget_event_amount` CHECK ((`limit_cents` > 0)),
+  CONSTRAINT `budget_event_dates` CHECK ((`ends_on` >= `starts_on`))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `budget_event_limits` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `project_id` bigint unsigned NOT NULL,
+  `event_id` bigint unsigned NOT NULL,
+  `category_id` bigint unsigned NOT NULL,
+  `limit_cents` bigint unsigned NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `budget_event_limits_event_id_category_id_unique` (`event_id`,`category_id`),
+  KEY `budget_event_limits_event_id_project_id_foreign` (`event_id`,`project_id`),
+  KEY `budget_event_limits_category_id_project_id_foreign` (`category_id`,`project_id`),
+  CONSTRAINT `budget_event_limits_category_id_project_id_foreign` FOREIGN KEY (`category_id`, `project_id`) REFERENCES `categories` (`id`, `project_id`),
+  CONSTRAINT `budget_event_limits_event_id_project_id_foreign` FOREIGN KEY (`event_id`, `project_id`) REFERENCES `budget_events` (`id`, `project_id`),
+  CONSTRAINT `event_category_amount` CHECK ((`limit_cents` > 0))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `budget_movement_links` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `project_id` bigint unsigned NOT NULL,
+  `movement_id` bigint unsigned NOT NULL,
+  `cycle_id` bigint unsigned DEFAULT NULL,
+  `covered_cents` bigint unsigned NOT NULL DEFAULT '0',
+  `event_id` bigint unsigned DEFAULT NULL,
+  `created_by_user_id` bigint unsigned NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `budget_movement_links_movement_id_unique` (`movement_id`),
+  KEY `budget_movement_links_movement_id_project_id_foreign` (`movement_id`,`project_id`),
+  KEY `budget_movement_links_cycle_id_project_id_foreign` (`cycle_id`,`project_id`),
+  KEY `budget_movement_links_event_id_project_id_foreign` (`event_id`,`project_id`),
+  KEY `budget_movement_links_created_by_user_id_foreign` (`created_by_user_id`),
+  CONSTRAINT `budget_movement_links_created_by_user_id_foreign` FOREIGN KEY (`created_by_user_id`) REFERENCES `users` (`id`),
+  CONSTRAINT `budget_movement_links_cycle_id_project_id_foreign` FOREIGN KEY (`cycle_id`, `project_id`) REFERENCES `budget_fund_cycles` (`id`, `project_id`),
+  CONSTRAINT `budget_movement_links_event_id_project_id_foreign` FOREIGN KEY (`event_id`, `project_id`) REFERENCES `budget_events` (`id`, `project_id`),
+  CONSTRAINT `budget_movement_links_movement_id_project_id_foreign` FOREIGN KEY (`movement_id`, `project_id`) REFERENCES `movements` (`id`, `project_id`) ON DELETE CASCADE,
+  CONSTRAINT `budget_link_coverage` CHECK (((`cycle_id` is not null) or (`covered_cents` = 0))),
+  CONSTRAINT `budget_link_target` CHECK (((`cycle_id` is not null) or (`event_id` is not null)))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO `migrations` (`migration`, `batch`) VALUES
   ('0001_01_01_000000_create_users_table', 1),
   ('0001_01_01_000001_create_cache_table', 1),
@@ -893,6 +1053,9 @@ INSERT INTO `migrations` (`migration`, `batch`) VALUES
   ('2026_12_05_000100_create_project_transfers', 1),
   ('2026_12_05_000200_expand_project_roles', 1),
   ('2026_12_14_000100_create_advance_tables', 1),
-  ('2026_12_16_000100_create_personal_movement_tables', 1);
+  ('2026_12_16_000100_create_personal_movement_tables', 1),
+  ('2026_12_17_000100_create_advanced_budget_tables', 1),
+  ('2026_12_17_000200_add_budget_fund_schedule', 1),
+  ('2026_12_17_000300_add_budget_fund_carryovers', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

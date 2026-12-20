@@ -91,6 +91,8 @@ class ReportController extends Controller
             'category' => ['nullable', 'integer'],
             'member' => ['nullable', 'integer'],
             'tag' => ['nullable', 'integer'],
+            'fund' => ['bail', 'nullable', 'integer', Rule::exists('budget_funds', 'id')->where('project_id', $request->route('project')->id)],
+            'event' => ['bail', 'nullable', 'integer', Rule::exists('budget_events', 'id')->where('project_id', $request->route('project')->id)],
             ...$extra,
         ]);
     }
@@ -98,7 +100,7 @@ class ReportController extends Controller
     /** @param array<string, mixed> $validated @return array<string, int|null> */
     private function filters(array $validated): array
     {
-        return collect(['account', 'category', 'member', 'tag'])->mapWithKeys(fn (string $key): array => [$key => isset($validated[$key]) ? (int) $validated[$key] : null])->all();
+        return collect(['account', 'category', 'member', 'tag', 'fund', 'event'])->mapWithKeys(fn (string $key): array => [$key => isset($validated[$key]) ? (int) $validated[$key] : null])->all();
     }
 
     /** @param array<string, int|null> $filters @return array<string, mixed> */
@@ -110,6 +112,8 @@ class ReportController extends Controller
             'accounts' => $project->financialAccounts()->orderByRaw('archived_at is not null')->orderBy('position')->get(),
             'categories' => $project->categories()->whereNull('parent_id')->orderByRaw('archived_at is not null')->orderBy('position')->get(),
             'members' => $project->activeMembers()->orderBy('name')->get(),
+            'budgetFunds' => $project->budgetFunds()->orderByRaw('archived_at is not null')->orderBy('name')->get(),
+            'budgetEvents' => $project->budgetEvents()->orderByRaw('archived_at is not null')->latest('starts_on')->get(),
             'tags' => $project->tags()->orderByRaw('archived_at is not null')->orderBy('name')->get(),
         ];
     }

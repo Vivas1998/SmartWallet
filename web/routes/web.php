@@ -12,6 +12,8 @@ use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\BudgetController;
+use App\Http\Controllers\BudgetEventController;
+use App\Http\Controllers\BudgetFundController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CustomFieldController;
@@ -104,6 +106,32 @@ Route::middleware(['auth', 'throttle:180,1,private'])->group(function (): void {
         ->name('budgets.closure');
     Route::post('/proyectos/{project}/presupuestos/cierre', [MonthlyClosureController::class, 'store'])
         ->name('budgets.closure.store');
+    Route::post('/proyectos/{project}/presupuestos/cierre/fondo', [MonthlyClosureController::class, 'reserve'])
+        ->name('budgets.closure.fund');
+    Route::prefix('/proyectos/{project}/presupuestos/eventos')->whereNumber('event')->name('budgets.events.')->controller(BudgetEventController::class)->group(function (): void {
+        Route::get('/', 'index')->name('index');
+        Route::get('/nuevo', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{event}/gastos', 'payments')->name('payments');
+        Route::get('/{event}/editar', 'edit')->name('edit');
+        Route::patch('/{event}', 'update')->name('update');
+        Route::post('/{event}/estado', 'state')->name('state');
+        Route::delete('/{event}', 'destroy')->name('destroy');
+    });
+
+    Route::prefix('/proyectos/{project}/presupuestos/fondos')->whereNumber('fund')->name('budgets.funds.')->controller(BudgetFundController::class)->group(function (): void {
+        Route::get('/', 'index')->name('index');
+        Route::get('/nuevo', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{fund}/ciclos', 'history')->name('history');
+        Route::post('/{fund}/reservas', 'entry')->name('entry');
+        Route::post('/{fund}/traspasar', 'carry')->name('carry');
+        Route::get('/{fund}/editar', 'edit')->name('edit');
+        Route::patch('/{fund}', 'update')->name('update');
+        Route::post('/{fund}/archivar', 'archive')->name('archive');
+        Route::post('/{fund}/restaurar', 'restore')->name('restore');
+        Route::delete('/{fund}', 'destroy')->name('destroy');
+    });
     Route::get('/proyectos/{project}/informes/mensual', [ReportController::class, 'monthly'])
         ->middleware('throttle:20,1,financial-reports')->name('reports.monthly');
     Route::get('/proyectos/{project}/informes/anual', [ReportController::class, 'annual'])

@@ -5,12 +5,17 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Actions\Audit\RecordProjectAudit;
+use App\Actions\Budgets\AdvancedBudgetBalances;
+use App\Actions\Budgets\BudgetFundLedger;
 use App\Actions\Budgets\BuildMonthlyClosure;
 use App\Actions\Movements\RebuildMovementEntries;
 use App\Actions\SavingsGoals\SyncGoalAllocation;
 use App\Enums\FinancialAccountType;
+use App\Enums\FundEntryKind;
 use App\Enums\GoalAllocationDirection;
 use App\Enums\MovementType;
+use App\Models\BudgetFundCycle;
+use App\Models\BudgetFundEntry;
 use App\Models\FinancialAccount;
 use App\Models\MonthlyLeftoverAllocation;
 use App\Models\Movement;
@@ -25,7 +30,7 @@ use Illuminate\View\View;
 
 class MonthlyClosureController extends Controller
 {
-    public function show(Request $request, Project $project, BuildMonthlyClosure $closures): View
+    public function show(Request $request, Project $project, BuildMonthlyClosure $closures, AdvancedBudgetBalances $balances): View
     {
         $this->authorize('view', $project);
         $validated = $request->validate(['month' => ['nullable', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/']]);
@@ -53,7 +58,20 @@ class MonthlyClosureController extends Controller
         $canManage = $request->user()->can('manageBudgets', $project);
         $hasCompatiblePair = $sourceAccounts->contains(fn (FinancialAccount $source): bool => $destinationAccounts->contains(fn (FinancialAccount $destination): bool => ! $source->is($destination)));
 
+        $cycles = collect();
+        $available = collect();
+        if ($completed && $canManage && $summary['available_to_allocate_cents'] > 0) {
+            $cycles = BudgetFundCycle::where('project_id', $project->id)->whereNull('closed_at')
+                ->where('start_month', '<=', $month->toDateString())->whereHas('fund', fn ($query) => $query->whereNull('archived_at'))
+                ->with('fund')->orderBy('due_on')->get();
+            $available = $balances->cycles($project->id, $cycles);
+            $cycles = $cycles->filter(fn ($cycle) => $available[$cycle->id]['pending_cents'] > 0);
+        }
+
         return view('budgets.closure', [
+            'fundAllocations' => BudgetFundEntry::where('project_id', $project->id)->where('kind', FundEntryKind::Leftover)
+                ->where('budget_month', $month->toDateString())->with('cycle.fund')->orderBy('id')->get(),
+            'cycles' => $cycles, 'balances' => $available,
             'project' => $project,
             'month' => $month,
             'summary' => $summary,
@@ -71,6 +89,23 @@ class MonthlyClosureController extends Controller
             'today' => CarbonImmutable::now('Europe/Madrid')->toDateString(),
             'minimumDate' => $monthEnd->toDateString(),
         ]);
+    }
+
+    public function reserve(Request $request, Project $project, BudgetFundLedger $ledger): RedirectResponse
+    {
+        $this->authorize('manageBudgetFunds', $project);
+        $data = $request->validate([
+            'month' => ['required', 'date_format:Y-m'],
+            'cycle_id' => ['required', 'integer', 'min:1'],
+            'amount' => ['bail', 'required', 'string', Money::POSITIVE_AMOUNT_RULE],
+            'request_id' => ['required', 'uuid'],
+        ], ['amount.*' => 'Indica un importe positivo con hasta dos decimales.']);
+
+        $ledger->post($project, $request->user(), (int) $data['cycle_id'], FundEntryKind::Leftover,
+            $this->monthFrom($data['month']), Money::toCents($data['amount']), $data['request_id']);
+
+        return to_route('budgets.closure', [$project, 'month' => $data['month']])
+            ->with('status', 'Sobrante reservado en el fondo. El saldo bancario se mantiene.');
     }
 
     public function store(
@@ -109,7 +144,8 @@ class MonthlyClosureController extends Controller
         }
 
         DB::transaction(function () use ($request, $project, $closures, $entries, $goalAllocation, $audit, $validated, $month, $amountCents, $occurredOn): void {
-            Project::query()->whereKey($project->id)->lockForUpdate()->firstOrFail();
+            $project = Project::query()->whereKey($project->id)->lockForUpdate()->firstOrFail();
+            $this->authorize('manageBudgets', $project);
             $summary = $closures->handle($project, $month);
             if ($amountCents > $summary['available_to_allocate_cents']) {
                 throw ValidationException::withMessages(['amount' => 'El importe supera el sobrante que todavía puede destinarse.']);

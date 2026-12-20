@@ -3,6 +3,9 @@
 @section('title', 'Movimientos de '.$project->name)
 
 @section('content')
+    @if(session('fund_warning'))
+        <p class="alert alert--warning" role="status">{{ session('fund_warning') }}</p>
+    @endif
     @php($formatMoney = fn (int $cents) => number_format($cents / 100, 2, ',', '.').' €')
     <header class="page-heading">
         <div class="page-heading__copy">
@@ -112,13 +115,26 @@
                         <tr id="movement-{{ $movement->id }}">
                             <td data-label="Fecha">{{ $movement->occurred_on->format('d/m/Y') }}</td>
                             <td data-label="Concepto"><div class="movement-table__detail"><strong>{{ $movement->concept }}</strong><span class="movement-type movement-type--{{ $movement->type->value }}">{{ $movement->typeLabel() }}</span>
+                                @php($fundLink = $movement->budgetLink ?? $movement->originalMovement?->budgetLink)
+                                @if ($fundLink?->event)
+                                    <small><a class="text-link" href="{{ route('budgets.events.index', [$project, 'month' => $month->format('Y-m'), 'group' => $fundLink->event->group(now($project->timezone)->toImmutable())]) }}#evento-{{ $fundLink->event_id }}">Evento · {{ $fundLink->event->name }}</a></small>
+                                @endif
+                                @if ($fundLink?->cycle)
+                                    <small>
+                                        <a class="text-link" href="{{ route('budgets.funds.history', [$project, $fundLink->cycle->fund, 'cycle' => $fundLink->cycle_id, 'month' => $month->format('Y-m')]) }}">Fondo · {{ $fundLink->cycle->fund->name }}</a>
+                                        @if($movement->budgetLink)
+                                            · {{ $formatMoney($fundLink->covered_cents) }} cubiertos
+                                            · {{ $formatMoney(($movement->budget_amount_cents ?? $movement->amount_cents) - $fundLink->covered_cents) }} de presupuesto
+                                        @endif
+                                    </small>
+                                @endif
                                 @if ($movement->advance)
                                     <small>
                                         <a class="expense-advance__link" href="{{ route('advances.show', [$project, $movement->advance->party_id, 'focus' => $movement->advance->id]) }}#advance-{{ $movement->advance->id }}">
                                             Adelanto · {{ $movement->advance->party->name }}
                                         </a>
                                         <span class="advance-history__state">{{ $advanceStates[! $movement->advance->applied_cents ? 'pending' : ($movement->advance->applied_cents < $movement->advance->amount_cents ? 'partial' : 'settled')] }}</span>
-                                        Presupuesto {{ number_format($movement->budget_amount_cents / 100, 2, ',', '.') }} € ·
+                                        {{ $movement->budgetLink?->cycle_id ? 'Parte propia' : 'Presupuesto' }} {{ number_format($movement->budget_amount_cents / 100, 2, ',', '.') }} € ·
                                         @if ($movement->advance->applied_cents < $movement->advance->amount_cents)
                                             Por recuperar {{ number_format(($movement->advance->amount_cents - $movement->advance->applied_cents) / 100, 2, ',', '.') }} €
                                         @else

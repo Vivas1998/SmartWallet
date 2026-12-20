@@ -22,9 +22,9 @@ class TagController extends Controller
 
         return view('tags.index', [
             'project' => $project,
-            'tags' => $project->tags()->with('mergedInto')->withCount(['movements', 'plannedMovements', 'recurrenceTemplates'])
+            'tags' => $project->tags()->with(['mergedInto', 'budgetEvent'])->withCount(['movements', 'plannedMovements', 'recurrenceTemplates'])
                 ->orderByRaw('archived_at is not null')->orderBy('name')->get(),
-            'activeTags' => $project->tags()->whereNull('archived_at')->orderBy('name')->get(),
+            'activeTags' => $project->tags()->whereDoesntHave('budgetEvent')->whereNull('archived_at')->orderBy('name')->get(),
             'canCreate' => $request->user()->can('createTags', $project),
             'canManage' => $request->user()->can('manageTags', $project),
         ]);
@@ -101,7 +101,7 @@ class TagController extends Controller
         $this->authorize('manageTags', $project);
         $this->ensureTag($project, $tag);
         $validated = $request->validate(['target_tag_id' => ['required', 'integer', 'different:tag']]);
-        $target = $project->tags()->whereKey((int) $validated['target_tag_id'])->whereNull('archived_at')->first();
+        $target = $project->tags()->whereKey((int) $validated['target_tag_id'])->whereDoesntHave('budgetEvent')->whereNull('archived_at')->first();
         if ($target === null || $target->is($tag) || $tag->archived_at !== null) {
             throw ValidationException::withMessages(['target_tag_id' => 'Selecciona otra etiqueta activa del proyecto.']);
         }
@@ -152,5 +152,8 @@ class TagController extends Controller
     private function ensureTag(Project $project, Tag $tag): void
     {
         abort_unless($tag->project_id === $project->id, 404);
+        if ($tag->budgetEvent()->exists()) {
+            throw ValidationException::withMessages(['tag' => 'Esta etiqueta se gestiona desde Presupuesto → Eventos y viajes.']);
+        }
     }
 }

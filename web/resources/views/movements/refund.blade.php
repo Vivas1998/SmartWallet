@@ -5,12 +5,16 @@
 
 @section('content')
     @php($availableCents = ($original->budget_amount_cents ?? $original->amount_cents) - ($editing ? (int) $original->refunds()->whereNull('trashed_at')->whereKeyNot($movement->id)->sum('amount_cents') : $refundedCents))
-    <header class="page-heading page-heading--compact"><div class="page-heading__copy"><a class="back-link" href="{{ route('movements.index', $project) }}">← Movimientos</a><p class="eyebrow">{{ $project->name }}</p><h1 class="page-heading__title">{{ $editing ? 'Editar devolución' : 'Registrar devolución' }}</h1><p class="page-heading__intro">Devuelve saldo a la cuenta y reduce el gasto neto de la categoría y del presupuesto.</p></div></header>
+    <header class="page-heading page-heading--compact"><div class="page-heading__copy"><a class="back-link" href="{{ route('movements.index', $project) }}">← Movimientos</a><p class="eyebrow">{{ $project->name }}</p><h1 class="page-heading__title">{{ $editing ? 'Editar devolución' : 'Registrar devolución' }}</h1><p class="page-heading__intro">El importe vuelve a la cuenta del pago original y reduce el gasto neto.</p></div></header>
 
     <article class="linked-movement">
         <div><small>Gasto original</small><strong>{{ $original->concept }}</strong><span>{{ $original->occurred_on->format('d/m/Y') }} · {{ $original->category?->name }}@if ($original->subcategory) / {{ $original->subcategory->name }}@endif · {{ $original->account?->name }}</span></div>
         <div class="linked-movement__amount"><small>Pendiente de devolver</small><strong>{{ number_format($availableCents / 100, 2, ',', '.') }} €</strong></div>
     </article>
+    @if ($cycle = $original->budgetLink?->cycle)
+        <p class="alert alert--info">Este pago utilizó {{ number_format($original->budgetLink->covered_cents / 100, 2, ',', '.') }} € del fondo «{{ $cycle->fund->name }}».
+            La devolución recupera primero la parte que consumió presupuesto y después repone el saldo de ese ciclo.</p>
+    @endif
 
     <form class="form movement-form" action="{{ $editing ? route('movements.update', [$project, $movement]) : route('movements.refund.store', [$project, $original]) }}" method="post" data-custom-field-kind="refund">
         @csrf

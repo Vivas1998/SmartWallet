@@ -46,6 +46,7 @@ final class BuildCalendarSummary
             ->where('type', MovementType::Income->value)
             ->sum('amount_cents');
         $actualExpenseCents = (int) $actual['expense_cents'];
+        $consumed = $actual['consumed_cents'];
 
         return [
             'budget_cents' => $budgetCents,
@@ -54,8 +55,10 @@ final class BuildCalendarSummary
             'pending_expense_cents' => $pendingExpenseCents,
             'forecast_expense_cents' => $actualExpenseCents + $pendingExpenseCents,
             'pending_income_cents' => $pendingIncomeCents,
-            'actual_remaining_cents' => $budgetCents - $actualExpenseCents,
-            'forecast_remaining_cents' => $budgetCents - $actualExpenseCents - $pendingExpenseCents,
+            'consumed_cents' => $consumed,
+            'forecast_consumed_cents' => $consumed + $pendingExpenseCents,
+            'actual_remaining_cents' => $budgetCents - $consumed,
+            'forecast_remaining_cents' => $budgetCents - $consumed - $pendingExpenseCents,
             'calendar_expense_count' => $completed->whereIn('type', [
                 MovementType::Expense->value,
                 MovementType::Refund->value,

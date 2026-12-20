@@ -11,7 +11,7 @@ use Carbon\CarbonImmutable;
 
 final readonly class MonthlySpending
 {
-    public function __construct(private AdvanceBalances $advances) {}
+    public function __construct(private AdvanceBalances $advances, private FundActivity $activity) {}
 
     public function handle(Project $project, CarbonImmutable $month): array
     {
@@ -28,12 +28,14 @@ final readonly class MonthlySpending
         $charges = $this->advances->charges([$project->id], $month, $month)
             ->selectRaw('op.category_id, op.subcategory_id, SUM(op.amount_cents) as total_cents')
             ->groupBy('op.category_id', 'op.subcategory_id')->get();
+        [$adjustments, $funds] = $this->activity->month($project, $month);
+        $ordinary = $spentRows->concat($charges);
         $spentByCategory = collect();
         $spentBySubcategory = collect();
         $spentWithoutSubcategory = collect();
         $spentCents = 0;
 
-        foreach ($spentRows->concat($charges) as $row) {
+        foreach ($ordinary->concat($adjustments) as $row) {
             $value = (int) $row->total_cents;
             $spentCents += $value;
 
@@ -56,6 +58,8 @@ final readonly class MonthlySpending
             'spentByCategory' => $spentByCategory,
             'spentBySubcategory' => $spentBySubcategory,
             'spentWithoutSubcategory' => $spentWithoutSubcategory,
+            'baseCents' => (int) $ordinary->sum('total_cents'),
+            'funds' => $funds,
             'spentCents' => $spentCents,
             'advanceCharges' => (int) $charges->sum('total_cents'),
         ];

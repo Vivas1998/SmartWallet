@@ -11,8 +11,8 @@
         $dayRoute = fn ($date) => route('calendar.index', ['project' => $project, 'month' => $monthValue, 'day' => $date->toDateString(), ...$filterQuery]);
         $weekdays = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
         $money = fn (int $cents) => number_format($cents / 100, 2, ',', '.').' €';
-        $actualProgress = $summary['budget_cents'] > 0 ? max(0, min(100, (int) round(($summary['actual_expense_cents'] / $summary['budget_cents']) * 100))) : ($summary['actual_expense_cents'] > 0 ? 100 : 0);
-        $forecastProgress = $summary['budget_cents'] > 0 ? max(0, min(100, (int) round(($summary['forecast_expense_cents'] / $summary['budget_cents']) * 100))) : ($summary['forecast_expense_cents'] > 0 ? 100 : 0);
+        $actualProgress = $summary['budget_cents'] > 0 ? max(0, min(100, (int) round(($summary['consumed_cents'] / $summary['budget_cents']) * 100))) : ($summary['consumed_cents'] > 0 ? 100 : 0);
+        $forecastProgress = $summary['budget_cents'] > 0 ? max(0, min(100, (int) round(($summary['forecast_consumed_cents'] / $summary['budget_cents']) * 100))) : ($summary['forecast_consumed_cents'] > 0 ? 100 : 0);
     @endphp
 
     <header class="page-heading">
@@ -51,13 +51,13 @@
             <div class="calendar-summary__budget"><span>Presupuesto mensual</span><strong>{{ $money($summary['budget_cents']) }}</strong><a href="{{ route('budgets.index', ['project' => $project, 'month' => $monthValue]) }}">Ver presupuesto</a></div>
         </div>
 
-        <div class="calendar-summary__progress" role="img" aria-label="Gasto contabilizado: {{ $actualProgress }} % del presupuesto. Estimación con pendientes: {{ $forecastProgress }} %.">
+        <div class="calendar-summary__progress" role="img" aria-label="Presupuesto consumido: {{ $actualProgress }} % del presupuesto. Estimación con pendientes: {{ $forecastProgress }} %.">
             <span class="calendar-summary__progress-actual" style="width: {{ $actualProgress }}%"></span>
             <span class="calendar-summary__progress-pending" style="left: {{ $actualProgress }}%; width: {{ max(0, $forecastProgress - $actualProgress) }}%"></span>
         </div>
         <div class="calendar-summary__progress-labels">
-            <span><i class="calendar-summary__key calendar-summary__key--actual" aria-hidden="true"></i>Contabilizado: {{ $money($summary['actual_expense_cents']) }}</span>
-            <span><i class="calendar-summary__key calendar-summary__key--pending" aria-hidden="true"></i>Estimación final: {{ $money($summary['forecast_expense_cents']) }}</span>
+            <span><i class="calendar-summary__key calendar-summary__key--actual" aria-hidden="true"></i>Consumido · {{ $money($summary['consumed_cents']) }}</span>
+            <span><i class="calendar-summary__key calendar-summary__key--pending" aria-hidden="true"></i>Estimación final · {{ $money($summary['forecast_consumed_cents']) }}</span>
         </div>
 
         <div class="calendar-summary__groups">
@@ -98,7 +98,7 @@
         </div>
     </form>
 
-    <div class="calendar-legend" aria-label="Leyenda de estados">
+    <div class="calendar-legend" role="group" aria-label="Leyenda de estados">
         @foreach($statuses as $status)<span class="calendar-legend__item"><i class="calendar-legend__dot calendar-legend__dot--{{ $status->value }}" aria-hidden="true"></i>{{ $status->label() }}</span>@endforeach
     </div>
 

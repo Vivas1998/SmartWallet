@@ -116,6 +116,23 @@
             @unless ($template)
                 @include('movements._advance')
             @endunless
+            @include('movements._event')
+            @if ($template)
+                @if($budgetFunds->isNotEmpty())
+                    <div class="field field--wide fund-payment" data-favorite-fund>
+                        <label class="field__label" for="favorite-fund">Fondo habitual <span class="field__optional">opcional</span></label>
+                        <select class="field__control" id="favorite-fund" name="fund_id">
+                            <option value="">Sin fondo</option>
+                            @foreach($budgetFunds as $fund)
+                                <option value="{{ $fund->id }}" @selected($value('fund_id') == $fund->id)>{{ $fund->name }}</option>
+                            @endforeach
+                        </select>
+                        <small class="field__hint">Al usar el favorito se propondrá el ciclo vigente. La cobertura se calcula al guardar el gasto.</small>
+                    </div>
+                @endif
+            @else
+                @include('movements._fund')
+            @endif
             @include('movements._tags', ['selectedTagIds' => $retry ? [] : $defaults['tag_ids']])
             @unless ($template)
                 @include('movements._calendar-toggle', ['movement' => null])

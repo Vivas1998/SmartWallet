@@ -24,6 +24,7 @@
         @php
             $labels = [
                 'member' => 'el miembro', 'account' => 'la cuenta', 'category' => 'la categoría', 'tag' => 'la etiqueta',
+                'fund' => 'el fondo', 'event' => 'el evento',
                 'advance_party' => 'la persona o entidad', 'advance_state' => 'el estado del gasto', 'custom_filters' => 'la información adicional',
             ];
             $affected = collect(array_keys($issues))->map(fn ($key) => $labels[explode('.', $key)[0]] ?? 'criterios de búsqueda')->unique();

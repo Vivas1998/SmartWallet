@@ -10,7 +10,14 @@
     @else
         <div class="movement-table-wrap"><table class="movement-table"><thead><tr><th>Movimiento</th><th>Cuenta</th><th>Retirado por</th><th>Eliminación definitiva</th><th class="movement-table__amount">Importe</th><th>Acción</th></tr></thead><tbody>
             @foreach ($movements as $movement)
-                <tr><td data-label="Movimiento"><strong>{{ $movement->concept }}</strong><small>{{ $movement->typeLabel() }} · {{ $movement->occurred_on->format('d/m/Y') }}</small></td><td data-label="Cuenta">{{ $movement->account?->name }}@if ($movement->destinationAccount) → {{ $movement->destinationAccount->name }}@endif</td><td data-label="Retirado por">{{ $movement->deletedBy?->name ?? 'Sistema' }}</td><td data-label="Eliminación definitiva"><strong>{{ $movement->purge_at?->format('d/m/Y H:i') }}</strong><small>{{ $movement->purge_at?->diffForHumans() }}</small></td><td class="movement-table__amount" data-label="Importe">{{ $movement->formattedAmount() }}</td><td data-label="Acción">@can('recordMovements', $project)
+                <tr><td data-label="Movimiento"><strong>{{ $movement->concept }}</strong>
+                    @if($event = ($movement->budgetLink ?? $movement->originalMovement?->budgetLink)?->event)
+                        <small>Evento · {{ $event->name }}</small>
+                    @endif
+                    @if($cycle = ($movement->budgetLink ?? $movement->originalMovement?->budgetLink)?->cycle)
+                        <small>Fondo · {{ $cycle->fund->name }} · {{ $cycle->due_on->format('m/Y') }}</small>
+                    @endif
+                    <small>{{ $movement->typeLabel() }} · {{ $movement->occurred_on->format('d/m/Y') }}</small></td><td data-label="Cuenta">{{ $movement->account?->name }}@if ($movement->destinationAccount) → {{ $movement->destinationAccount->name }}@endif</td><td data-label="Retirado por">{{ $movement->deletedBy?->name ?? 'Sistema' }}</td><td data-label="Eliminación definitiva"><strong>{{ $movement->purge_at?->format('d/m/Y H:i') }}</strong><small>{{ $movement->purge_at?->diffForHumans() }}</small></td><td class="movement-table__amount" data-label="Importe">{{ $movement->formattedAmount() }}</td><td data-label="Acción">@can('recordMovements', $project)
                     @if ($movement->cancelledAdvanceEntries->isNotEmpty())
                         <small>Operación anulada. Vuelve a registrarla desde
                             <a class="text-link" href="{{ route('advances.show', [$project, $movement->cancelledAdvanceEntries->first()->party_id]) }}">Adelantos</a>.

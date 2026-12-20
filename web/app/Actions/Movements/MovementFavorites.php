@@ -17,13 +17,15 @@ final readonly class MovementFavorites
 
     public function fromMovement(Project $project, int $id): array
     {
-        $movement = $project->movements()->ordinaryManual()->with(['tags', 'customFieldValues.definition'])->findOrFail($id);
+        $movement = $project->movements()->ordinaryManual(true)->with(['budgetLink.event', 'budgetLink.cycle', 'tags', 'customFieldValues.definition'])->findOrFail($id);
 
         return [
             ...$movement->only(['concept', 'financial_account_id', 'category_id', 'subcategory_id', 'paid_by_user_id', 'notes']),
             'type' => $movement->type->value,
             'amount' => number_format($movement->amount_cents / 100, 2, ',', ''),
-            'tag_ids' => $movement->tags->modelKeys(),
+            'tag_ids' => $movement->tags->where('id', '!=', $movement->budgetLink?->event?->tag_id)->modelKeys(),
+            'event_id' => $movement->budgetLink?->event_id,
+            'fund_id' => $movement->budgetLink?->cycle?->fund_id,
             'custom_fields' => $movement->customFieldValues->mapWithKeys(function ($value) {
                 $raw = $value->rawValue();
 
@@ -44,6 +46,9 @@ final readonly class MovementFavorites
             'category_id' => [$presence, 'integer'],
             'subcategory_id' => ['nullable', 'integer'],
             'paid_by_user_id' => [$presence, 'integer'],
+            'event_id' => ['nullable', 'integer', 'min:1'],
+            'fund_id' => ['nullable', 'integer', 'min:1'],
+            'fund_cycle_id' => ['nullable', 'integer', 'min:1'],
             'tag_ids' => ['array', 'list', 'max:20'],
             'tag_ids.*' => ['integer', 'distinct'],
             'amount' => ['nullable', 'string', 'max:32'],
@@ -61,6 +66,10 @@ final readonly class MovementFavorites
     public function payload(Request $request, Project $project): array
     {
         $data = $this->fromForm($request, saving: true);
+        unset($data['fund_cycle_id']);
+        if ($data['type'] !== 'expense') {
+            unset($data['event_id'], $data['fund_id']);
+        }
         $request->validate([
             'remember_amount' => ['sometimes', 'boolean'],
             'remember_notes' => ['sometimes', 'boolean'],

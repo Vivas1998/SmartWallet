@@ -45,6 +45,18 @@ final readonly class MovementFormOptions
     public function review(array $defaults, array $options): array
     {
         $unavailable = [];
+        if (isset($defaults['fund_id']) && ! ($options['budgetFunds'] ?? collect())->contains('id', $defaults['fund_id'])) {
+            unset($defaults['fund_id']);
+            $unavailable[] = 'fondo';
+        }
+        if (isset($defaults['event_id']) && ! ($options['budgetEvents'] ?? collect())->contains('id', $defaults['event_id'])) {
+            unset($defaults['event_id']);
+            $unavailable[] = 'evento';
+        }
+        if (isset($defaults['fund_cycle_id']) && ! ($options['fundCycles'] ?? collect())->contains('id', $defaults['fund_cycle_id'])) {
+            unset($defaults['fund_cycle_id']);
+            $unavailable[] = 'fondo';
+        }
         $type = MovementType::from($defaults['type'] ?? 'expense');
         $account = $options['accounts']->find($defaults['financial_account_id'] ?? null);
         if (isset($defaults['financial_account_id']) && ! in_array($account?->type, FinancialAccountType::forManualMovement($type), true)) {

@@ -73,7 +73,7 @@
             <dl class="expense-advance__preview" data-advance-preview hidden>
                 <div><dt>Pago total</dt><dd data-advance-paid></dd></div>
                 <div><dt>Por recuperar</dt><dd data-advance-pending></dd></div>
-                <div><dt>Consume presupuesto</dt><dd data-advance-own></dd></div>
+                <div><dt>{{ isset($fundCycles) && $fundCycles->isNotEmpty() ? 'Tu parte' : 'Consume presupuesto' }}</dt><dd data-advance-own></dd></div>
             </dl>
         </div>
         <noscript>Indica la persona y el importe que esperas recuperar. El gasto propio es el total pagado menos el adelanto.</noscript>

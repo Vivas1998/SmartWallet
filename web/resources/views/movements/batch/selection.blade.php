@@ -17,7 +17,7 @@
             <button type="submit" class="button button--primary button--small" disabled>Editar selección</button>
         </div>
     </form>
-    <p class="batch__hint" data-batch-info>Solo se incluyen gastos e ingresos manuales de esta página. Las operaciones vinculadas muestran el motivo de exclusión.</p>
+    <p class="batch__hint" data-batch-info>Solo se incluyen gastos e ingresos manuales de esta página. Puedes cambiar su evento o fondo al seleccionar solo gastos compatibles.</p>
     <div class="alert alert--error" data-batch-error role="alert" tabindex="-1" hidden></div>
     <div data-batch-editor hidden></div>
     <div data-batch-review hidden></div>

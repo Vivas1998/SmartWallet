@@ -41,6 +41,10 @@
     @endforeach
 
     @foreach($recoveryNotices as $notice)
+        @if($notice->isFundNotice())
+            @include('budgets.funds._notice')
+            @continue
+        @endif
         <section class="alert alert--warning recovery-notice" role="status">
             <div><p class="alert__title">SmartWallet recuperó {{ $notice->generated_count }} movimiento(s) vencido(s).</p><ul class="alert__list">@foreach(array_slice($notice->details, 0, 5) as $detail)<li>{{ date('d/m/Y', strtotime($detail['date'])) }} · {{ $detail['concept'] }} · {{ $formatMoney((int) $detail['amount_cents']) }}</li>@endforeach</ul>@if($notice->generated_count > 5)<p>Y {{ $notice->generated_count - 5 }} más.</p>@endif</div>
             @can('recordMovements', $project)<form action="{{ route('recurrence-notices.dismiss', [$project, $notice]) }}" method="post">@csrf<button class="button button--secondary button--small" type="submit">Marcar como revisado</button></form>@endcan
@@ -70,11 +74,11 @@
         </a>
         <a class="metric-ring-card metric-ring-card--expense" href="{{ route('movements.index', ['project' => $project, 'type' => 'expense']) }}">
             <span class="metric-ring-card__ring" style="--ring-progress: {{ $expenseProgress }}%"><span aria-hidden="true">↓</span></span>
-            <span class="metric-ring-card__copy"><small>Gasto neto</small><strong>{{ $formatMoney($expenseCents) }}</strong><span>{{ $expenseProgress }} % del presupuesto · {{ $formatMoney($refundCents) }} devuelto</span></span>
+            <span class="metric-ring-card__copy"><small>Gasto neto</small><strong>{{ $formatMoney($expenseCents) }}</strong><span>{{ $formatMoney($refundCents) }} devuelto</span></span>
         </a>
         <a class="metric-ring-card {{ $remainingCents < 0 ? 'metric-ring-card--danger' : 'metric-ring-card--budget' }}" href="{{ route('budgets.index', $project) }}">
             <span class="metric-ring-card__ring" style="--ring-progress: {{ $remainingCents < 0 ? 100 : $remainingProgress }}%"><span aria-hidden="true">€</span></span>
-            <span class="metric-ring-card__copy"><small>Presupuesto disponible</small><strong>{{ $formatMoney($remainingCents) }}</strong><span>de {{ $formatMoney((int) $budget->total_limit_cents) }}</span></span>
+            <span class="metric-ring-card__copy"><small>Presupuesto disponible</small><strong>{{ $formatMoney($remainingCents) }}</strong><span>{{ $formatMoney($consumedCents) }} consumidos de {{ $formatMoney((int) $budget->total_limit_cents) }}</span></span>
         </a>
     </div>
 
@@ -131,7 +135,10 @@
                     @php($symbol = match($movement->type) { \App\Enums\MovementType::Expense => '↓', \App\Enums\MovementType::Income => '↑', \App\Enums\MovementType::Refund => '↩', default => '↔' })
                     @php($prefix = match($movement->type) { \App\Enums\MovementType::Expense => '−', \App\Enums\MovementType::Income, \App\Enums\MovementType::Refund => '+', default => '' })
                     <span class="recent-movement__icon recent-movement__icon--{{ $movement->type->value }}" aria-hidden="true">{{ $symbol }}</span>
-                    <div class="recent-movement__copy"><strong>{{ $movement->concept }}</strong><span>{{ $movement->loan_id || $movement->transfer_pair ? $movement->typeLabel() : ($movement->category?->name ?? $movement->type->label()) }}@if ($movement->subcategory) · {{ $movement->subcategory->name }}@endif · {{ $movement->occurred_on->format('d/m/Y') }}</span></div>
+                    <div class="recent-movement__copy"><strong>{{ $movement->concept }}</strong><span>{{ $movement->loan_id || $movement->transfer_pair ? $movement->typeLabel() : ($movement->category?->name ?? $movement->type->label()) }}@if ($movement->subcategory) · {{ $movement->subcategory->name }}@endif · {{ $movement->occurred_on->format('d/m/Y') }}</span>
+                        @php($link = $movement->budgetLink ?? $movement->originalMovement?->budgetLink)
+                        @if($link)<span>{{ collect([$link->event?->name, $link->cycle?->fund->name])->filter()->join(' · ') }}</span>@endif
+                    </div>
                     <strong class="recent-movement__amount recent-movement__amount--{{ $movement->type->value }}">{{ $movement->transfer_pair ? ($movement->transfer_side === 'sent' ? '−' : '+') : $prefix }}{{ $movement->formattedAmount() }}</strong>
                 </article>
             @endforeach

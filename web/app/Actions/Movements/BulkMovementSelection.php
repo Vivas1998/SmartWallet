@@ -19,7 +19,7 @@ final readonly class BulkMovementSelection
 {
     public const PAGE_SIZE = 30;
 
-    public function __construct(private MovementFormOptions $forms) {}
+    public function __construct(private MovementFormOptions $forms, private BatchBudgetLinks $budgets) {}
 
     /** Se firma la página servida, sin conservar selecciones en la sesión ni en los enlaces. */
     public function page(Project $project, User $actor, Collection $rows, array $ordinary): array
@@ -39,6 +39,7 @@ final readonly class BulkMovementSelection
                 $row->type === MovementType::Refund => 'Devolución',
                 $row->refunded_cents > 0 => 'Gasto con devolución',
                 $row->refunds_exists => 'Devolución en la papelera',
+                $row->budgetLink?->cycle_id => 'Fondo',
                 (bool) $row->advance => 'Adelanto',
                 $row->advanceOperations->isNotEmpty() => 'Compensación de adelanto',
                 (bool) $row->plannedMovement => 'Planificación',
@@ -82,11 +83,12 @@ final readonly class BulkMovementSelection
         }
 
         // Una devolución en la papelera aún puede restaurarse con su clasificación original.
-        $rows = $project->movements()->whereKey($ids)->ordinaryManual()
+        $rows = $project->movements()->whereKey($ids)->ordinaryManual(true)
             ->whereNotNull('category_id')->whereNotNull('financial_account_id')
             ->whereDoesntHave('goalAllocation')->whereDoesntHave('refunds')
             ->with([
                 'category', 'subcategory', 'paidBy', 'tags', 'customFieldValues.definition',
+                'budgetLink.event.tag', 'budgetLink.cycle.fund',
                 // La revisión también comprueba el saldo de origen cuando solo se reclasifica.
                 'account' => fn ($account) => $account->withSum('entries as entries_total', 'signed_amount_cents'),
             ])
@@ -108,6 +110,7 @@ final readonly class BulkMovementSelection
         $assigned = $rows->flatMap(fn ($row) => $row->tags->modelKeys())->unique();
 
         return [
+            ...$this->budgets->options($project, $rows),
             'mixed' => $types->count() > 1,
             'categories' => $categories,
             'currentCategories' => $rows->pluck('category_id')->unique()->values(),

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Actions\Budgets\ExpenseBudgetLinks;
 use App\Actions\Movements\MovementFavorites;
 use App\Actions\Movements\MovementFormOptions;
 use App\Actions\Movements\PersonalMovementItem;
@@ -20,12 +21,13 @@ final class MovementFavoriteController extends Controller
         private readonly PersonalMovementItems $items,
         private readonly MovementFavorites $favorites,
         private readonly MovementFormOptions $options,
+        private readonly ExpenseBudgetLinks $links,
     ) {}
 
     public function index(Request $request, Project $project): View
     {
         $favorites = $this->items->list($project, $request->user(), Kind::Favorite);
-        $options = $this->options->handle($project);
+        $options = $this->selectors($project);
 
         return view('movements.favorites.index', [
             'project' => $project,
@@ -33,6 +35,7 @@ final class MovementFavoriteController extends Controller
             'reviews' => $favorites->mapWithKeys(fn ($item) => [$item->id => $this->options->review($item->payload, $options)]),
             'accounts' => $options['accounts']->keyBy('id'),
             'categories' => $options['categories']->keyBy('id'),
+            'events' => $options['budgetEvents']->keyBy('id'), 'funds' => $options['budgetFunds']->keyBy('id'),
         ]);
     }
 
@@ -56,9 +59,21 @@ final class MovementFavoriteController extends Controller
         return $this->editor($project, $item->payload, $item);
     }
 
+    private function selectors(Project $project): array
+    {
+        return $this->options->handle($project) + [
+            'budgetEvents' => $this->links->events($project),
+            'budgetFunds' => $project->budgetFunds()->whereNull('archived_at')->orderBy('name')->get(),
+        ];
+    }
+
     private function editor(Project $project, array $seed, ?PersonalMovementItem $favorite = null): View
     {
-        $options = $this->options->handle($project);
+        $options = $this->selectors($project);
+        if (isset($seed['fund_cycle_id'])) {
+            $seed['fund_id'] = $project->budgetFunds()->whereHas('cycles', fn ($query) => $query->whereKey($seed['fund_cycle_id']))->value('id');
+            unset($seed['fund_cycle_id']);
+        }
 
         return view('movements.favorites.form', [
             'project' => $project,

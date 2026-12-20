@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Actions\Budgets\AdvancedBudgetBalances;
+use App\Actions\Budgets\BuildMonthlyClosure;
 use App\Actions\Movements\BuildMovementBalances;
 use App\Actions\Movements\BulkMovementSelection;
 use App\Actions\Movements\ConfirmMovementBatch;
@@ -61,6 +63,8 @@ final class BenchmarkProjectScale extends Command
         $month = CarbonImmutable::now('Europe/Madrid')->startOfMonth();
         $year = $month->year;
 
+        $scenario = $this->prepareBudgetLinks($project, $month);
+        DB::statement('ANALYZE TABLE budget_movement_links');
         DB::statement('ANALYZE TABLE movements');
         DB::statement('ANALYZE TABLE account_entries');
         DB::statement('ANALYZE TABLE movement_tag');
@@ -74,7 +78,8 @@ final class BenchmarkProjectScale extends Command
 
         $this->measure('Listado mensual paginado', 1200, function () use ($project, $month): void {
             $page = $project->movements()
-                ->with(['category', 'subcategory', 'account', 'destinationAccount', 'paidBy', 'originalMovement', 'tags'])
+                ->with(['category', 'subcategory', 'account', 'destinationAccount', 'paidBy', 'originalMovement.budgetLink.event', 'originalMovement.budgetLink.cycle.fund',
+                    'budgetLink.event', 'budgetLink.cycle.fund', 'tags'])
                 ->withSum(['refunds as refunded_cents' => fn ($query) => $query->whereNull('trashed_at')], 'amount_cents')
                 ->whereNull('trashed_at')
                 ->whereBetween('occurred_on', [$month->toDateString(), $month->endOfMonth()->toDateString()])
@@ -112,15 +117,25 @@ final class BenchmarkProjectScale extends Command
                 ->get();
         });
 
+        if (! $this->measureBudgets($project, $month, $reports, $scenario)) {
+            $this->error('Los gastos del evento, la cobertura o el consumo anual no coinciden con los datos de prueba.');
+
+            return self::FAILURE;
+        }
+
         $exported = 0;
         $this->measure('Recorrido para CSV completo', 30000, function () use ($project, &$exported): void {
             Movement::query()
                 ->where('project_id', $project->id)
                 ->whereNull('trashed_at')
-                ->with(['account', 'destinationAccount', 'paidBy', 'category', 'subcategory', 'tags'])
+                ->withBudgetDetails()
+                ->with(['account', 'destinationAccount', 'paidBy', 'category', 'subcategory', 'tags', 'customFieldValues.definition'])
                 ->orderBy('id')
                 ->chunkById(500, function ($movements) use (&$exported): void {
-                    $exported += $movements->count();
+                    foreach ($movements as $movement) {
+                        $movement->budgetDetails();
+                        $exported++;
+                    }
                 });
         }, warm: false);
 
@@ -345,6 +360,61 @@ final class BenchmarkProjectScale extends Command
         $this->output->progressFinish();
 
         return [$project, [$checking->id, $savings->id, $investment->id], $expenseCategories->first()->id, $tag->id];
+    }
+
+    /** Un gasto de cada diez se vincula al mismo evento y queda cubierto por una reserva previa. */
+    private function prepareBudgetLinks(Project $project, CarbonImmutable $month): array
+    {
+        $actor = $project->activeMembers()->sole();
+        $payments = $project->movements()->where('type', MovementType::Expense)->whereRaw('MOD(id, 10) = 1');
+        $amount = (int) (clone $payments)->sum('amount_cents');
+        $start = $month->subYears(4)->startOfYear();
+        $end = $month->endOfYear();
+        $attributes = [
+            'color' => '#147d68', 'created_by_user_id' => $actor->id, 'updated_by_user_id' => $actor->id,
+        ];
+        $fund = $project->budgetFunds()->create(['name' => 'Viajes', 'icon' => 'wallet'] + $attributes);
+        $cycle = $fund->cycles()->create([
+            'project_id' => $project->id, 'start_month' => $start, 'due_on' => $end,
+            'target_cents' => $amount, 'opening_cents' => $amount,
+        ]);
+        $tag = $project->tags()->create([
+            'name' => 'Vacaciones', 'created_by_user_id' => $actor->id, 'updated_by_user_id' => $actor->id,
+        ]);
+        $event = $project->budgetEvents()->create([
+            'name' => 'Vacaciones', 'icon' => 'travel', 'tag_id' => $tag->id, 'fund_id' => $fund->id,
+            'starts_on' => $month, 'ends_on' => $end, 'limit_cents' => $amount,
+        ] + $attributes);
+        $fund->forceFill(['first_used_at' => now()])->save();
+        $event->forceFill(['first_used_at' => now()])->save();
+        DB::table('budget_movement_links')->insertUsing(
+            ['project_id', 'movement_id', 'cycle_id', 'event_id', 'covered_cents', 'created_by_user_id', 'created_at', 'updated_at'],
+            (clone $payments)->selectRaw('project_id, id, ?, ?, amount_cents, created_by_user_id, created_at, updated_at', [$cycle->id, $event->id])
+        );
+        DB::table('movement_tag')->insertUsing(
+            ['movement_id', 'tag_id', 'created_at', 'updated_at'],
+            (clone $payments)->selectRaw('id, ?, created_at, updated_at', [$tag->id])
+        );
+
+        return [$event, $cycle, $amount, (int) $payments->where('occurred_on', '>=', $month->startOfYear()->toDateString())->sum('amount_cents')];
+    }
+
+    private function measureBudgets(Project $project, CarbonImmutable $month, BuildFinancialReport $reports, array $scenario): bool
+    {
+        [$event, $cycle, $expected, $thisYear] = $scenario;
+        $balances = app(AdvancedBudgetBalances::class);
+        $available = $spent = $annual = null;
+        $this->measure('Saldo de fondo y evento', 1200, function () use ($balances, $cycle, $event, &$available, &$spent): void {
+            $available = $balances->cycle($cycle)['available_cents'];
+            $spent = $balances->event($event)['spent_cents'];
+        });
+        $this->measure('Informe anual por fondo y evento', 2500, function () use ($project, $event, $month, $reports, &$annual): void {
+            $annual = $reports->year($project, $month->year, ['fund' => $event->fund_id, 'event' => $event->id]);
+        });
+        $this->measure('Cierre mensual', 1200, fn () => app(BuildMonthlyClosure::class)->handle($project, $month));
+
+        return $expected > 0 && $available === 0 && $spent === $expected
+            && $annual['expense_cents'] === $thisYear && $annual['consumed_cents'] === 0;
     }
 
     /** Incluye los controles y la escritura reales, tras medir el conjunto de datos original. */

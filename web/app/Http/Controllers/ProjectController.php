@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Actions\Audit\RecordProjectAudit;
+use App\Actions\Budgets\ManageBudgetFund;
 use App\Actions\Budgets\ResolveMonthlyBudget;
 use App\Actions\Projects\BuildProjectCardBudgetSummaries;
 use App\Actions\Projects\CreateProject;
@@ -106,7 +107,7 @@ class ProjectController extends Controller
         $worth = $netWorth->handle($project, viewer: $request->user());
 
         $recentMovements = $project->movements()
-            ->with(['category', 'subcategory', 'account'])
+            ->with(['category', 'subcategory', 'account', 'budgetLink.event', 'budgetLink.cycle.fund', 'originalMovement.budgetLink.event', 'originalMovement.budgetLink.cycle.fund'])
             ->whereNull('trashed_at')
             ->latest('occurred_on')
             ->latest('id')
@@ -121,7 +122,8 @@ class ProjectController extends Controller
             'expenseCents' => $summary['expense_cents'],
             'refundCents' => $summary['refund_cents'],
             'incomeCents' => $summary['income_cents'],
-            'remainingCents' => (int) $budget->total_limit_cents - $summary['expense_cents'],
+            'consumedCents' => $summary['consumed_cents'],
+            'remainingCents' => (int) $budget->total_limit_cents - $summary['consumed_cents'],
             'recentMovements' => $recentMovements,
             'loansNeedingAttention' => $project->loans()->whereNotNull('attention')->get(['id', 'name', 'attention']),
             'recoveryNotices' => $request->user()->can('viewPrivateDetails', $project)
@@ -197,6 +199,7 @@ class ProjectController extends Controller
             abort_unless($locked->isArchived(), 409, 'El proyecto ya está activo.');
             $before = $locked->auditSnapshot();
             $locked->update(['archived_at' => null, 'archived_by_user_id' => null]);
+            app(ManageBudgetFund::class)->resume($locked);
             $audit->handle($locked, $request->user(), 'project', $locked->id, 'reactivated', $before, $locked->fresh()->auditSnapshot());
         });
 

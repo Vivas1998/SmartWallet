@@ -50,6 +50,19 @@ final class BuildMonthlyCalendar
             ...$this->recurrenceEvents($project, $startsOn, $endsOn, $today),
         ];
 
+        // Solo se enriquecen los apuntes que ya se muestran en el calendario.
+        $ids = array_filter(array_column($events, 'movement_id'));
+        if ($ids) {
+            $links = $project->movements()->whereKey($ids)->whereNull('trashed_at')
+                ->where(fn ($query) => $query->whereHas('budgetLink')->orWhereHas('originalMovement.budgetLink'))
+                ->withBudgetDetails()->get()->keyBy('id');
+            foreach ($events as $key => $event) {
+                if ($movement = $links->get($event['movement_id'])) {
+                    $events[$key]['budget_details'] = $movement->budgetDetails();
+                }
+            }
+        }
+
         $sourceOrder = ['planned_movement' => 0, 'recurrence' => 1, 'movement' => 2, 'loan' => 3, 'project_transfer' => 4];
         usort($events, fn (array $left, array $right): int => [
             $left['scheduled_on'],

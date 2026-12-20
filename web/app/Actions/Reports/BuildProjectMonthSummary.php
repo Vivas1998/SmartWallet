@@ -5,15 +5,16 @@ declare(strict_types=1);
 namespace App\Actions\Reports;
 
 use App\Actions\Advances\AdvanceBalances;
+use App\Actions\Budgets\FundActivity;
 use App\Enums\MovementType;
 use App\Models\Project;
 use Carbon\CarbonInterface;
 
 final class BuildProjectMonthSummary
 {
-    public function __construct(private AdvanceBalances $advances) {}
+    public function __construct(private AdvanceBalances $advances, private FundActivity $funds) {}
 
-    /** @return array{expense_gross_cents: int, refund_cents: int, expense_cents: int, income_cents: int} */
+    /** @return array{expense_gross_cents: int, refund_cents: int, expense_cents: int, income_cents: int, consumed_cents: int, funds: array} */
     public function handle(Project $project, CarbonInterface $month): array
     {
         $expense = MovementType::Expense->value;
@@ -29,12 +30,15 @@ final class BuildProjectMonthSummary
                 COALESCE(SUM(CASE WHEN type = '{$income}' THEN COALESCE(budget_amount_cents, amount_cents) ELSE 0 END), 0) as income_cents")
             ->first();
         $expenseGrossCents = (int) ($row?->expense_gross_cents ?? 0) + $this->advances->additionalBudgetExpense($project, $month);
+        [, $funds] = $this->funds->month($project, $month->toImmutable());
         $refundCents = (int) ($row?->refund_cents ?? 0);
 
         return [
             'expense_gross_cents' => $expenseGrossCents,
             'refund_cents' => $refundCents,
             'expense_cents' => $expenseGrossCents - $refundCents,
+            'funds' => $funds,
+            'consumed_cents' => $expenseGrossCents - $refundCents + $funds['impact_cents'],
             'income_cents' => (int) ($row?->income_cents ?? 0),
         ];
     }

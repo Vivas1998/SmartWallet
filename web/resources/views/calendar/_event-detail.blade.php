@@ -12,7 +12,14 @@
     <strong class="calendar-event__amount calendar-event__amount--{{ $event['type'] }}">{{ $event['amount_formatted'] }}</strong>
     <dl class="calendar-event__details">
         <div><dt>Origen</dt><dd>{{ $event['source_label'] }}</dd></div>
-        @if(isset($event['budget_cents']))
+        @if(isset($event['budget_details']))
+            @php($details = $event['budget_details'])
+            @if($details['event'])<div><dt>Evento</dt><dd>{{ $details['event'] }}</dd></div>@endif
+            @if($details['fund'])
+                <div><dt>{{ $event['type'] === 'refund' ? 'Devuelto al fondo' : 'Cubierto por el fondo' }}</dt><dd>{{ $details['fund'] }} · {{ number_format(($details['covered'] + $details['returned']) / 100, 2, ',', '.') }} €</dd></div>
+            @endif
+            <div><dt>Consumo mensual</dt><dd>{{ number_format($details['impact'] / 100, 2, ',', '.') }} €</dd></div>
+        @elseif(isset($event['budget_cents']))
             <div><dt>Presupuesto</dt><dd>{{ number_format($event['budget_cents']/100, 2, ',', '.') }} €</dd></div>
         @endif
         @if($event['category_name'])

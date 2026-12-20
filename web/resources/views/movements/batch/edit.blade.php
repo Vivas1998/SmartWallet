@@ -11,6 +11,37 @@
         </ul>
     </details>
 
+    @if($events->isNotEmpty() || $cycles->isNotEmpty() || $hasEvent || $hasCycle)
+        <h3 class="batch-panel__section">Evento y fondo</h3>
+        <div class="batch-panel__grid">
+            @if($events->isNotEmpty() || $hasEvent)
+                <label class="field">
+                    <span class="field__label">Evento o viaje</span>
+                    <select class="field__control" name="changes[event_id]">
+                        <option value="">Mantener cada evento</option>
+                        @if($hasEvent)<option value="clear">Quitar evento</option>@endif
+                        @foreach($events as $event)
+                            <option value="{{ $event->id }}">{{ $event->name }} · {{ $event->starts_on->format('d/m/Y') }}{{ $event->fund && ! $event->fund->archived_at ? ' · Fondo sugerido · '.$event->fund->name : '' }}</option>
+                        @endforeach
+                    </select>
+                    <small class="field__hint">Incluye compras de otras fechas. Al cambiar o quitar el evento se actualiza su etiqueta.</small>
+                </label>
+            @endif
+            @if($cycles->isNotEmpty() || $hasCycle)
+                <label class="field">
+                    <span class="field__label">Pagar con un fondo</span>
+                    <select class="field__control" name="changes[fund_cycle_id]">
+                        <option value="">Mantener cada fondo</option>
+                        @if($hasCycle)<option value="clear">Quitar fondo</option>@endif
+                        @foreach($cycles as $cycle)
+                            <option value="{{ $cycle->id }}">{{ $cycle->fund->name }} · {{ $cycle->start_month->format('m/Y') }} – {{ $cycle->due_on->format('m/Y') }}</option>
+                        @endforeach
+                    </select>
+                    <small class="field__hint">Solo aparecen ciclos compatibles con todas las fechas. El saldo libre se asigna primero a las compras más antiguas.</small>
+                </label>
+            @endif
+        </div>
+    @endif
     @if ($mixed)
         <p class="batch-panel__note">Has seleccionado gastos e ingresos. Solo están disponibles las cuentas, los miembros, las etiquetas y los campos compatibles con ambos tipos.</p>
     @endif

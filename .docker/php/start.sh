@@ -20,5 +20,6 @@ exec setpriv --reuid=www-data --regid=www-data --init-groups --no-new-privs sh -
 php artisan migrate --force
 php artisan smartwallet:generate-recurrences --recovery
 php artisan smartwallet:generate-loans --recovery
+php artisan smartwallet:generate-funds --recovery || echo "Hay fondos pendientes. El planificador volverá a intentarlo." >&2
 exec php artisan serve --no-reload --quiet --host=0.0.0.0 --port=8000
 '

@@ -1,6 +1,6 @@
 # Pruebas de rendimiento y escala
 
-Última ejecución completa el 16 de diciembre de 2026 con SmartWallet 1.6.0.
+Última ejecución completa el 20 de diciembre de 2026 con SmartWallet 1.7.0.
 
 ## Objetivo
 
@@ -44,6 +44,41 @@ total, el de base de datos, la consulta más lenta y el número de consultas. Se
 realiza una pasada de calentamiento salvo en el recorrido para CSV y la escritura
 del lote.
 
+## Presupuestos avanzados en 1.7.0
+
+El [banco de escala](web/app/Console/Commands/BenchmarkProjectScale.php)
+vincula uno de cada diez gastos a un evento y a un fondo con saldo inicial
+suficiente. En el proyecto grande son 7.000 de los 70.000 gastos. Se comprueba
+que el evento suma esos pagos una sola vez, que el fondo queda a cero y que los
+pagos cubiertos del año no vuelven a consumir presupuesto.
+
+El 20/12/2026 las trece mediciones cumplieron sus objetivos en los dos tamaños,
+con PHP 8.5.14, Laravel 13.45.0 y MySQL 8.4.11 temporal. La columna de consultas
+corresponde a la ejecución con 100.000 movimientos.
+
+| Operación | 1.000 movimientos | 100.000 movimientos | Consultas | Objetivo máximo |
+|---|---:|---:|---:|---:|
+| Panel mensual | 3,5 ms | 44,8 ms | 4 | 1.000 ms |
+| Listado mensual paginado | 9,6 ms | 99,4 ms | 13 | 1.200 ms |
+| Listado filtrado por categoría | 1,0 ms | 1,9 ms | 2 | 1.200 ms |
+| Listado filtrado por etiqueta | 1,7 ms | 4,4 ms | 2 | 1.500 ms |
+| Informe anual | 13,4 ms | 243,9 ms | 9 | 2.500 ms |
+| Comparación de cinco años | 50,2 ms | 905,5 ms | 40 | 8.000 ms |
+| Saldos de cuentas | 2,5 ms | 96,8 ms | 1 | 1.200 ms |
+| Saldo de fondo y evento | 3,4 ms | 78,3 ms | 4 | 1.200 ms |
+| Informe anual por fondo y evento | 98,9 ms | 336,6 ms | 9 | 2.500 ms |
+| Cierre mensual | 10,2 ms | 53,3 ms | 9 | 1.200 ms |
+| Recorrido para CSV completo | 98,5 ms | 9.021,5 ms | 2.401 | 30.000 ms |
+| Revisar 30 gastos | 51,8 ms | 259,0 ms | 28 | 2.500 ms |
+| Confirmar 30 gastos | 270,9 ms | 405,7 ms | 343 | 2.500 ms |
+
+El recorrido para CSV carga relaciones en lotes de 500 y calcula el desglose
+de fondos y eventos. Quedan fuera la escritura del archivo, la red y el navegador.
+En la primera ejecución se superaron los 30 segundos. Se limitó el cálculo de las
+devoluciones anteriores a las filas que las necesitan. Con esa corrección el
+recorrido completo tardó 9,02 segundos. Las cifras son mediciones locales de
+una ejecución por tamaño. El hardware y la actividad del servidor pueden variar.
+
 ## Movimientos avanzados en 1.6.0
 
 El 16/12/2026 se ejecutó el [banco de escala](web/app/Console/Commands/BenchmarkProjectScale.php)
@@ -51,7 +86,7 @@ en un entorno Docker independiente con MySQL 8.4.11 en memoria. Para que las
 pruebas cortas incluyan movimientos del mes medido, el generador empieza por
 la fecha de hoy y retrocede un día por operación, repitiendo el ciclo cuando
 llega al comienzo del intervalo. Pasaron las diez mediciones con 1.000 y
-100.000 movimientos. Esta tabla corresponde a la última ejecución con 100.000.
+100.000 movimientos. Esta tabla recoge la medición de la 1.6.0 con 100.000.
 
 | Operación | Tiempo | Consultas | Objetivo máximo |
 |---|---:|---:|---:|

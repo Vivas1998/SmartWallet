@@ -29,9 +29,9 @@
                 <small>Límite {{ $money($budget['limit']) }}</small>
             </strong>
             <span>Antes <b>{{ $money($budget['total']) }}</b></span>
-            <span>Después <b>{{ $money($budget['total']) }}</b></span>
+            <span>Después <b>{{ $money($budget['after']) }}</b></span>
         </div>
-        <p class="batch__hint">Los gastos que cambiarían consumen {{ $money($budget['selected']) }} antes y después.</p>
+        <p class="batch__hint">Consumo de los gastos modificados · {{ $money($budget['selected']) }} antes y {{ $money($budget['selectedAfter']) }} después.</p>
         @foreach ($budget['categories'] as $category)
             <div class="batch-change">
                 <strong>{{ $category['name'] }}
@@ -48,6 +48,22 @@
     @empty
         <p class="batch__hint">El consumo del presupuesto se mantiene.</p>
     @endforelse
+    @if($destinations)
+        <h3 class="batch-panel__section">Eventos y fondos</h3>
+        @foreach($destinations as $item)
+            <div class="batch-change">
+                <strong>{{ $item['name'] }}
+                    @if($item['limit'])<small>Límite {{ $money($item['limit']) }}</small>@endif
+                </strong>
+                <span>Antes <b>{{ $money($item['before']) }}</b></span>
+                <span>Después <b>{{ $money($item['after']) }}</b>
+                    @if($item['limit'] && $item['after'] >= .8 * $item['limit'])
+                        <small class="batch-change__warning">{{ $item['after'] > $item['limit'] ? 'Límite superado' : ($item['after'] === $item['limit'] ? 'Límite alcanzado' : 'Consumo de al menos el 80 %') }}</small>
+                    @endif
+                </span>
+            </div>
+        @endforeach
+    @endif
     <h3 class="batch-panel__section">Cambios por movimiento</h3>
     @foreach ($proposals as $row)
         @php($movement = $row['movement'])
@@ -55,6 +71,9 @@
         <article class="batch-item">
             <h4 class="batch-item__title">{{ $movement->concept }} · {{ $movement->formattedAmount() }}</h4>
             <p class="batch__hint">{{ $movement->occurred_on->format('d/m/Y') }} · {{ $movement->type->label() }} · {{ $movement->account->name }}</p>
+            @if($row['cycle'] && $row['covered'] < ($movement->budget_amount_cents ?? $movement->amount_cents))
+                <p class="batch-panel__note">El fondo cubre {{ $money($row['covered']) }}. Se imputan {{ $money(($movement->budget_amount_cents ?? $movement->amount_cents) - $row['covered']) }} al presupuesto mensual.</p>
+            @endif
             @forelse ($row['diff'] as [$label, $before, $after])
                 <div class="batch-change">
                     <strong>{{ $label }}</strong>

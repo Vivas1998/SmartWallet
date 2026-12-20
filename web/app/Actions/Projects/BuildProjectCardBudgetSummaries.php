@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions\Projects;
 
 use App\Actions\Advances\AdvanceBalances;
+use App\Actions\Budgets\FundActivity;
 use App\Enums\MovementType;
 use App\Models\BudgetTemplate;
 use App\Models\MonthlyBudget;
@@ -17,7 +18,7 @@ use Illuminate\Support\Facades\DB;
 
 final class BuildProjectCardBudgetSummaries
 {
-    public function __construct(private AdvanceBalances $advances) {}
+    public function __construct(private AdvanceBalances $advances, private FundActivity $funds) {}
 
     /**
      * @param  Collection<int, Project>  $projects
@@ -25,6 +26,7 @@ final class BuildProjectCardBudgetSummaries
      *     has_budget: bool,
      *     budget_cents: int,
      *     expense_cents: int,
+     *     consumed_cents: int,
      *     remaining_cents: int,
      *     percentage: int,
      *     progress_percentage: int,
@@ -53,6 +55,7 @@ final class BuildProjectCardBudgetSummaries
         $templates = $this->latestTemplates($activeProjectIds, $monthDate);
         $previousBudgets = $this->latestPreviousBudgets($activeProjectIds, $monthDate);
         $expenses = $this->monthlyExpenses($projectIds, $monthStart);
+        $funds = $this->funds->byProject($projectIds, $monthStart->toImmutable());
         $summaries = [];
 
         foreach ($projects as $project) {
@@ -65,13 +68,15 @@ final class BuildProjectCardBudgetSummaries
             $expenseCents = (int) ($expenses[$project->id] ?? 0);
             $budgetCents = (int) ($budget?->total_limit_cents ?? 0);
             $hasBudget = $budget !== null;
-            $percentage = $this->percentage($budgetCents, $expenseCents);
+            $consumed = $expenseCents + ($funds[$project->id]['impact_cents'] ?? 0);
+            $percentage = $this->percentage($budgetCents, $consumed);
 
             $summaries[$project->id] = [
                 'has_budget' => $hasBudget,
                 'budget_cents' => $budgetCents,
                 'expense_cents' => $expenseCents,
-                'remaining_cents' => $budgetCents - $expenseCents,
+                'consumed_cents' => $consumed,
+                'remaining_cents' => $budgetCents - $consumed,
                 'percentage' => $percentage,
                 'progress_percentage' => max(0, min(100, $percentage)),
                 'state' => $this->state($hasBudget, $percentage),

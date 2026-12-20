@@ -113,7 +113,7 @@ class ProjectDashboardTest extends TestCase
         $response->assertOk()
             ->assertSee('data-budget-summary="'.$normal->id.':normal"', false)
             ->assertSee('400,00 €')
-            ->assertSee('600,00 € gastados')
+            ->assertSee('600,00 € consumidos')
             ->assertSee('1.000,00 € de presupuesto')
             ->assertSee('60%')
             ->assertSee('data-budget-summary="'.$warning->id.':warning"', false)
@@ -149,7 +149,8 @@ class ProjectDashboardTest extends TestCase
         $multipleProjectQueries = count(DB::getQueryLog());
         DB::disableQueryLog();
 
-        $this->assertSame(4, $singleProjectQueries);
+        // Límites del mes, plantillas, presupuestos previos, gastos y actividad de fondos.
+        $this->assertSame(5, $singleProjectQueries);
         $this->assertSame($singleProjectQueries, $multipleProjectQueries);
     }
 

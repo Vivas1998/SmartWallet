@@ -2,6 +2,7 @@
 
 use App\Actions\Audit\MinimizeMovementHistory;
 use App\Actions\Audit\RecordProjectAudit;
+use App\Actions\Budgets\GenerateDueBudgetFunds;
 use App\Actions\Loans\GenerateDueLoans;
 use App\Actions\Movements\ProjectTransfers;
 use App\Actions\Recurrences\GenerateDueRecurrences;
@@ -82,6 +83,19 @@ Artisan::command('smartwallet:generate-loans {--recovery}', function (GenerateDu
     $this->info($generate->handle(cache()->has('loan-recovery')).' cuota(s) registrada(s).');
 })->purpose('Registra las cuotas automáticas vencidas de los créditos activos');
 
+Artisan::command('smartwallet:generate-funds {--recovery}', function (GenerateDueBudgetFunds $generate): int {
+    $result = $generate->handle((bool) $this->option('recovery'));
+    $this->info($result['reserved'].' cuota(s) reservada(s) y '.$result['renewed'].' ciclo(s) renovado(s).');
+    if ($result['failed']) {
+        $this->error($result['failed'].' fondo(s) pendientes de reintento. Revisa el registro del servidor.');
+
+        return 1;
+    }
+
+    return 0;
+})->purpose('Reserva las cuotas de fondos pendientes y renueva sus ciclos por orden');
+
+Schedule::command('smartwallet:generate-funds')->everyMinute()->withoutOverlapping(10);
 Schedule::command('smartwallet:generate-loans')->everyMinute()->withoutOverlapping();
 Schedule::command('smartwallet:purge-trash')->hourly()->withoutOverlapping();
 Schedule::command('smartwallet:generate-recurrences')->everyMinute()->withoutOverlapping();

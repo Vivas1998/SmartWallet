@@ -2,7 +2,7 @@
 
 **Nombre:** SmartWallet, definitivo
 **Año objetivo:** 2026; adelantado respecto a la planificación inicial de 2027
-**Versión:** 1.6.0
+**Versión:** 1.7.0
 **Estado:** integrada y comprobada en desarrollo local, pendiente de publicación
 
 Antes de actualizar un volumen existente, consulta la [configuración privada](SEGURIDAD_LOCAL.md).
@@ -11,6 +11,26 @@ Antes de actualizar un volumen existente, consulta la [configuración privada](S
 **Inicio de la preparación:** 13 de septiembre de 2026
 **Fecha máxima de la versión 1.0:** 31 de diciembre de 2026
 **Presupuesto de desarrollo:** 0 €
+
+## Novedades de 1.7.0
+
+En **Presupuesto** puedes reservar cada mes parte del importe de un seguro
+o planificar un viaje con su propio límite. El resumen distingue lo pagado
+en la cuenta de lo consumido en el presupuesto.
+
+- **Fondos** permite definir cuotas, consultar el historial y pasar saldo
+  al ciclo siguiente. El planificador recupera las cuotas pendientes al arrancar.
+- **Eventos y viajes** reúne las compras de un evento, incluidos los billetes
+  comprados antes del viaje. Puedes asignar los gastos en lote.
+- **Cierre mensual** permite reservar el sobrante para un fondo o transferir
+  dinero a ahorro e inversión. Los tres destinos comparten el saldo disponible.
+- **Movimientos e informes** permiten filtrar por fondo y evento. El CSV
+  incluye la cobertura y las devoluciones. El calendario conserva las reglas
+  de visibilidad que hayas elegido.
+
+Consulta los [ejemplos de cálculo](REQUISITOS_1_7.md#ejemplos-y-reglas-de-cálculo)
+y la [aceptación local](ACEPTACION_1_7.md). Si ya tienes datos, sigue la
+[actualización a la 1.7.0](INSTALACION_LOCAL.md#actualizar-a-170-con-datos-existentes).
 
 ## Novedades de 1.6.0
 
@@ -31,7 +51,7 @@ borradores y filtros en cada proyecto.
 
 Consulta el [ejemplo completo](REQUISITOS_1_6.md#un-ejemplo-de-uso) y las
 [pruebas de aceptación](ACEPTACION_1_6.md). Si ya tienes datos, sigue la
-[actualización incremental](INSTALACION_LOCAL.md#actualizar-a-160-con-datos-existentes).
+[actualización incremental](INSTALACION_LOCAL.md#actualizar-a-170-con-datos-existentes).
 El DDL se reserva para bases vacías.
 
 ## Ajuste de 1.5.1
@@ -187,8 +207,8 @@ modificar datos.
 
 ## Próximo hito
 
-La [versión 1.7.0](FUTURAS_VERSIONES.md#plan-de-entregas) está dedicada a los
-fondos para gastos anuales y a los presupuestos de eventos y viajes.
+La [1.8.0](FUTURAS_VERSIONES.md#plan-de-entregas) se centrará en estadísticas,
+comparaciones parciales, indicadores personales y diferencias entre saldo y presupuesto.
 
 ## Implementado hasta ahora
 
@@ -365,12 +385,12 @@ Los ajustes 1.3.4 a 1.3.8 refuerzan el acceso, el historial y el aislamiento loc
   bloqueadas.
 - Banco de rendimiento reproducible y protegido para generar 100.000 movimientos
   únicamente en `smartwallet_test`, con objetivos máximos por recorrido.
-- [Diez recorridos con 100.000 movimientos](PRUEBAS_RENDIMIENTO.md#movimientos-avanzados-en-160).
+- [Trece recorridos con 100.000 movimientos](PRUEBAS_RENDIMIENTO.md#presupuestos-avanzados-en-170).
   Incluyen el saldo histórico, el informe anual, la comparación de cinco años,
   el recorrido para CSV y la revisión y confirmación de 30 gastos.
 - Generador de datos de desarrollo compatible con el correo normalizado y con una
   contraseña de demostración que respeta la longitud mínima.
-- La [aceptación de la 1.6.0](ACEPTACION_1_6.md) verificó las 24 migraciones,
+- La [aceptación de la 1.7.0](ACEPTACION_1_7.md) verificó las 27 migraciones,
   la instalación por DDL y la conservación de los registros al actualizar.
 
 ## Documentación
@@ -381,6 +401,8 @@ Los ajustes 1.3.4 a 1.3.8 refuerzan el acceso, el historial y el aislamiento loc
 - [Adelantos y compensaciones de la versión 1.5.0](REQUISITOS_1_5.md)
 - [Movimientos avanzados de la versión 1.6.0](REQUISITOS_1_6.md)
 - [Aceptación local de la versión 1.6.0](ACEPTACION_1_6.md)
+- [Presupuestos avanzados de la versión 1.7.0](REQUISITOS_1_7.md)
+- [Aceptación local de la versión 1.7.0](ACEPTACION_1_7.md)
 - [Inventario de funciones](FUNCIONES.md)
 - [Experiencia de usuario](EXPERIENCIA_USUARIO.md)
 - [Sistema de diseño](SISTEMA_DISENO.md)

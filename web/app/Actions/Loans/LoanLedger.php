@@ -72,7 +72,7 @@ final class LoanLedger
             $previous = null;
             if ($linked) {
                 $movement = $project->movements()->whereNull('trashed_at')->whereNull('loan_id')->whereNull('budget_amount_cents')
-                    ->where('type', 'expense')->whereDoesntHave('refunds')->lockForUpdate()->find($data['movement_id']);
+                    ->where('type', 'expense')->whereDoesntHave('budgetLink')->whereDoesntHave('refunds')->lockForUpdate()->find($data['movement_id']);
                 if (! $movement) {
                     throw ValidationException::withMessages(['movement_id' => 'Selecciona un gasto disponible sin devoluciones de este proyecto.']);
                 }

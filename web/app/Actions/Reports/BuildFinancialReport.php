@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Reports;
 
+use App\Actions\Budgets\FundActivity;
 use App\Enums\FinancialAccountType;
 use App\Enums\GoalAllocationDirection;
 use App\Enums\MovementType;
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\DB;
 
 final class BuildFinancialReport
 {
-    public function __construct(private BuildAdvanceReport $advances) {}
+    public function __construct(private BuildAdvanceReport $advances, private FundActivity $funds) {}
 
     /** @param array<string, int|null> $filters @return array<string, mixed> */
     public function month(Project $project, CarbonImmutable $month, array $filters = [], bool $withCategories = true): array
@@ -31,6 +32,7 @@ final class BuildFinancialReport
         $advances = $this->advances->handle($project, $payments, $month, $month->endOfMonth(), $filters);
         $base = $payments->where('movements.occurred_on', '>=', $month->toDateString());
         $stats = $this->withAdvances($this->aggregate($base), $advances['summary']);
+        $funds = $this->funds->totals($this->funds->forReport($project, $month, $month->endOfMonth(), $base, $filters));
         $budget = $this->budgetSeries($project, [$month])[$month->format('Y-m')];
 
         return [
@@ -41,7 +43,7 @@ final class BuildFinancialReport
             ...$stats,
             'budget_cents' => $budget,
             'actual_budget_cents' => $budget,
-            'remaining_cents' => $budget - $stats['expense_cents'],
+            ...$this->consumption($budget, $stats, $funds),
             'categories' => $withCategories ? $this->categories($base, $advances['categories']) : collect(),
             'planned' => $month->isAfter(CarbonImmutable::now('Europe/Madrid')->startOfMonth()),
         ];
@@ -61,11 +63,13 @@ final class BuildFinancialReport
         $advances = $this->advances->handle($project, $payments, $start, $end, $filters);
         $base = $payments->where('movements.occurred_on', '>=', $start->toDateString());
         $stats = $this->withAdvances($this->aggregate($base), $advances['summary']);
+        $activity = $this->funds->forReport($project, $start, $end, $base, $filters);
+        $byMonth = $activity->groupBy('period');
         $monthDates = collect(range(1, 12))->map(fn (int $number): CarbonImmutable => $start->month($number));
         $budgets = $this->budgetSeries($project, $monthDates->all());
         $now = CarbonImmutable::now('Europe/Madrid')->startOfMonth();
         $monthStats = $withMonths ? $this->aggregateByMonth($base) : collect();
-        $months = $monthDates->map(function (CarbonImmutable $month) use ($budgets, $monthStats, $now, $advances): array {
+        $months = $monthDates->map(function (CarbonImmutable $month) use ($budgets, $monthStats, $now, $advances, $byMonth): array {
             $key = $month->format('Y-m');
             $values = $this->withAdvances($monthStats->get($key, $this->emptyStats()), $advances['months'][$key]);
             $budget = $budgets[$key];
@@ -75,7 +79,7 @@ final class BuildFinancialReport
                 'label' => ucfirst($month->locale('es')->translatedFormat('M')),
                 ...$values,
                 'budget_cents' => $budget,
-                'remaining_cents' => $budget - $values['expense_cents'],
+                ...$this->consumption($budget, $values, $this->funds->totals($byMonth->get($key, collect()))),
                 'planned' => $month->isAfter($now),
             ];
         });
@@ -90,11 +94,18 @@ final class BuildFinancialReport
             ...$stats,
             'budget_cents' => $plannedBudget,
             'actual_budget_cents' => $actualBudget,
-            'remaining_cents' => $actualBudget - $stats['expense_cents'],
+            ...$this->consumption($actualBudget, $stats, $this->funds->totals($activity)),
             'months' => $months,
             'categories' => $withCategories ? $this->categories($base, $advances['categories']) : collect(),
             'planned' => $start->isAfter($now->endOfYear()),
         ];
+    }
+
+    private function consumption(int $budget, array $stats, array $funds): array
+    {
+        $consumed = $stats['expense_cents'] + $funds['impact_cents'];
+
+        return ['funds' => $funds, 'consumed_cents' => $consumed, 'remaining_cents' => $budget - $consumed];
     }
 
     public function advanceDetails(Project $project, array $report, array $filters)
@@ -122,6 +133,7 @@ final class BuildFinancialReport
     {
         return Movement::query()
             ->where('movements.project_id', $project->id)
+            ->forBudgetLinks($filters)
             ->whereNull('movements.trashed_at')
             ->where('movements.occurred_on', '<=', $end->toDateString())
             ->when($filters['account'] ?? null, fn (Builder $query, int $id) => $query->where(fn (Builder $accounts) => $accounts->where('movements.financial_account_id', $id)->orWhere('movements.destination_account_id', $id)))

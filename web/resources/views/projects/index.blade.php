@@ -81,7 +81,7 @@
                                         <span style="--budget-progress: {{ $budgetSummary['progress_percentage'] }}%"></span>
                                     </span>
                                     <span class="project-card__budget-detail">
-                                        {{ $formatMoney($budgetSummary['expense_cents']) }} gastados
+                                        {{ $formatMoney($budgetSummary['consumed_cents']) }} consumidos
                                         · {{ $formatMoney($budgetSummary['budget_cents']) }} de presupuesto
                                     </span>
                                 </span>

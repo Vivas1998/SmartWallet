@@ -130,6 +130,16 @@ class Project extends Model
         return $this->hasMany(BudgetTemplate::class);
     }
 
+    public function budgetFunds(): HasMany
+    {
+        return $this->hasMany(BudgetFund::class);
+    }
+
+    public function budgetEvents(): HasMany
+    {
+        return $this->hasMany(BudgetEvent::class);
+    }
+
     public function leftoverAllocations(): HasMany
     {
         return $this->hasMany(MonthlyLeftoverAllocation::class);

@@ -49,7 +49,7 @@ final readonly class MovementBatchImpact
         return $balances;
     }
 
-    /** Reclasificar redistribuye consumo entre límites, sin alterar el total mensual. */
+    /** Las categorías y el total mensual solo reciben la parte sin cubrir. */
     public function budgets(Project $project, Collection $changes): array
     {
         $expenses = $changes->filter(fn ($row) => $row['movement']->type === MovementType::Expense)
@@ -62,11 +62,15 @@ final readonly class MovementBatchImpact
             $usage = $this->spending->handle($project, $month);
             $deltas = [];
             $selected = 0;
+            $after = 0;
             foreach ($rows as $row) {
                 $movement = $row['movement'];
                 $amount = $movement->budget_amount_cents ?? $movement->amount_cents;
-                $selected += $amount;
-                foreach ([[$movement->category, $movement->subcategory, -$amount], [$row['category'], $row['subcategory'], $amount]] as [$parent, $child, $delta]) {
+                $oldAmount = $amount - ($movement->budgetLink?->covered_cents ?? 0);
+                $newAmount = $amount - $row['covered'];
+                $selected += $oldAmount;
+                $after += $newAmount;
+                foreach ([[$movement->category, $movement->subcategory, -$oldAmount], [$row['category'], $row['subcategory'], $newAmount]] as [$parent, $child, $delta]) {
                     foreach (array_filter([$parent, $child]) as $category) {
                         $id = $category->id;
                         $spent = $category->parent_id ? $usage['spentBySubcategory'] : $usage['spentByCategory'];
@@ -82,6 +86,7 @@ final readonly class MovementBatchImpact
             $months[$key] = [
                 'month' => $month->format('m/Y'), 'selected' => $selected,
                 'total' => $usage['spentCents'], 'limit' => $budget->total_limit_cents,
+                'after' => $usage['spentCents'] + $after - $selected, 'selectedAfter' => $after,
                 'categories' => array_filter($deltas, fn ($item) => $item['before'] !== $item['after']),
             ];
         }

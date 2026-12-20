@@ -14,6 +14,8 @@
 @import './movement-drafts.css';
 @import './movement-filters.css';
 @import './movement-batch.css';
+@import './budget-funds.css';
+@import './budget-events.css';
 @import './alerts.css';
 
 :root {
@@ -2091,7 +2093,8 @@ select {
 .closure-account b { white-space: nowrap; }
 
 .allocated-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
-.allocated-summary article { display: grid; gap: 4px; padding: 16px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface); }
+.allocated-summary--funds { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+.allocated-summary article { min-width: 0; overflow-wrap: anywhere; display: grid; gap: 4px; padding: 16px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface); }
 .allocated-summary small { color: var(--color-text-soft); font-weight: 700; }
 .allocated-summary strong { font-size: 1.15rem; }
 .closure-allocation-list { display: grid; gap: 10px; }

@@ -1,11 +1,11 @@
 # Mejoras y futuras versiones
 
-Creado el 13 de septiembre de 2026. Plan revisado el 16 de diciembre de 2026.
+Creado el 13 de septiembre de 2026. Plan revisado el 20 de diciembre de 2026.
 
 ## Plan de entregas
 
 La versión publicada es la [1.4.0](CHANGELOG.md#140--2026-12-08). El desarrollo
-local está comprobado hasta la [1.6.0](ACEPTACION_1_6.md).
+local está comprobado hasta la [1.7.0](ACEPTACION_1_7.md).
 Se trabaja en la serie 1.x, una entrega cada vez. Antes de programar cada
 bloque se revisarán su comportamiento y sus pruebas. Las versiones indican
 el orden previsto, sin fechas de entrega.
@@ -16,7 +16,7 @@ el orden previsto, sin fechas de entrega.
 | 1.5.0 | [Adelantos y compensaciones](REQUISITOS_1_5.md) | [Ocho bloques comprobados en desarrollo local](ACEPTACION_1_5.md) |
 | 1.5.1 | [Saldo tras cada movimiento](CHANGELOG.md#151--2026-12-15) | Comprobada en desarrollo local |
 | 1.6.0 | [Movimientos avanzados](REQUISITOS_1_6.md). Favoritos, edición masiva, borradores y filtros guardados (2, 4, 5 y 18) | [Siete bloques comprobados en desarrollo local](ACEPTACION_1_6.md) |
-| 1.7.0 | Presupuestos avanzados. Fondos para gastos anuales y presupuestos de eventos o viajes (9 y 10) | Planificada |
+| 1.7.0 | [Presupuestos avanzados](REQUISITOS_1_7.md). Fondos para gastos anuales y presupuestos de eventos o viajes (9 y 10) | [Ocho bloques comprobados en desarrollo local](ACEPTACION_1_7.md) |
 | 1.8.0 | Estadísticas. Comparaciones parciales, explicación del gasto, indicadores y diferencias entre saldo y presupuesto (13, 14, 16 y 20) | Planificada |
 | 1.9.0 | Panel personalizable, evolución del patrimonio y simulación de cambios económicos (17, 12 y 11) | Planificada |
 
@@ -239,7 +239,8 @@ se realizó en desarrollo local. Los ajustes 1.3.4 a 1.3.8 incluyen correcciones
 
 Selección del 13/12/2026. El [plan de entregas](#plan-de-entregas) distribuye
 estas 13 mejoras entre la 1.6.0 y la 1.9.0. Las mejoras 2, 4, 5 y 18 se
-comprobaron en la [1.6.0](ACEPTACION_1_6.md). Quedan nueve por implementar.
+comprobaron en la [1.6.0](ACEPTACION_1_6.md) y las mejoras 9 y 10 en la
+[1.7.0](ACEPTACION_1_7.md). Quedan siete por implementar.
 
 | N.º | Mejora | Comportamiento previsto |
 |---:|---|---|
@@ -328,6 +329,25 @@ Queda por concretar el método de importación, los activos y brókeres admitido
 las reglas de valoración, los dividendos y el origen de las cotizaciones.
 
 ## Mejoras candidatas sin versión asignada
+
+### Supervisión del planificador
+
+Propuesta del 17/12/2026, sin versión asignada. Queda por decidir si se
+implementará en SmartWallet, en una máquina virtual del HomeLab o repartida
+entre ambos entornos.
+
+- Mostrar un indicador del estado del planificador.
+- Mostrar la fecha y hora de su última ejecución correcta, incluso cuando
+  no hubiese operaciones que procesar.
+- Advertir cuando hayan transcurrido más de cinco minutos desde la última
+  ejecución correcta.
+- Avisar si hay movimientos recurrentes vencidos que siguen pendientes de
+  procesar, incluso cuando el planificador esté activo.
+
+Al decidir dónde implementarlo, conviene comprobar que las tareas se ejecutan
+aunque la web siga accesible y que la alerta pueda emitirse si el planificador
+se detiene. Si se usa una VM externa, se propone mostrar allí solo el estado,
+la hora y el número de pendientes, sin exponer conceptos, cuentas ni importes.
 
 ### Propuestas aplazadas
 
@@ -433,3 +453,12 @@ de seguridad en las versiones que corresponda.
 | 16-12-2026 | Se comprueba el [bloque 5 de la 1.6.0](REQUISITOS_1_6.md#bloque-5-selección-y-revisión-de-lotes). | Seleccionar filas de la página y comparar valores, cuentas y presupuestos antes de aplicar cambios. |
 | 16-12-2026 | Se comprueba el [bloque 6 de la 1.6.0](REQUISITOS_1_6.md#bloque-6-confirmación-y-auditoría). | Confirmar los cambios una sola vez, detectar revisiones desactualizadas y consultar el lote en Auditoría. |
 | 16-12-2026 | Se completa la [aceptación de la 1.6.0](ACEPTACION_1_6.md) en desarrollo local. | Movimientos avanzados comprobados con 100.000 movimientos, instalación limpia y actualización desde 1.5.1. |
+| 17-12-2026 | Se aprueban las [14 decisiones de la 1.7.0](REQUISITOS_1_7.md#decisiones-confirmadas) y se comprueba el [bloque 1](REQUISITOS_1_7.md#bloque-1-comprobado-en-mysql-temporal). | Esquema, permisos, reservas y cálculo de fondos y eventos en MySQL temporal. |
+| 17-12-2026 | Se comprueba el [bloque 2 de la 1.7.0](REQUISITOS_1_7.md#bloque-2-gestión-de-fondos). | Planificar fondos con saldo inicial, objetivo, fechas y previsión de cuotas sin mover el saldo bancario. |
+| 17-12-2026 | Se anota la [supervisión del planificador](#supervisión-del-planificador) para una versión futura. | Detectar interrupciones y avisar de recurrencias vencidas. La ubicación queda por decidir. |
+| 17-12-2026 | Se comprueba el [bloque 3 de la 1.7.0](REQUISITOS_1_7.md#bloque-3-cuotas-y-renovación-de-fondos). | Reservar las cuotas de cada mes, renovar ciclos y consultar lo recuperado tras una interrupción. |
+| 17-12-2026 | Se comprueba el [bloque 4 de la 1.7.0](REQUISITOS_1_7.md#bloque-4-pagos-con-fondos-y-presupuesto-mensual). | Pagar con lo reservado, recuperar el saldo en devoluciones y revisar el consumo de cada mes. |
+| 17-12-2026 | Se comprueba el [bloque 5 de la 1.7.0](REQUISITOS_1_7.md#bloque-5-eventos-y-viajes). | Planificar eventos y viajes, fijar límites por categoría y gestionar las fechas y el historial de cada evento. |
+| 17-12-2026 | Se comprueba el [bloque 6 de la 1.7.0](REQUISITOS_1_7.md#bloque-6-gastos-vinculados-a-eventos-y-fondos). | Vincular gastos a eventos y fondos, revisar la cobertura y editar una selección sin duplicar el consumo. |
+| 17-12-2026 | Se comprueba el [bloque 7 de la 1.7.0](REQUISITOS_1_7.md#bloque-7-integración-de-fondos-y-eventos). | Consultar gasto y consumo en todas las vistas, filtrar y exportar por fondo y evento, reservar sobrante y trasladar saldo entre ciclos. |
+| 20-12-2026 | Se completa la [aceptación de la 1.7.0](ACEPTACION_1_7.md) en desarrollo local. | Se han comprobado las mejoras 9 y 10, la actualización, la accesibilidad y el rendimiento. La siguiente entrega prevista es la 1.8.0. |

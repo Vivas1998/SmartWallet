@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Movements;
 
+use App\Actions\Budgets\ExpenseBudgetLinks;
 use App\Models\CustomFieldValue;
 use App\Models\Movement;
 use App\Models\Project;
@@ -15,13 +16,19 @@ use Illuminate\Validation\ValidationException;
 
 final readonly class PreviewMovementBatch
 {
-    public function __construct(private CustomFieldValues $customFields, private MovementBatchImpact $impact) {}
+    public function __construct(
+        private CustomFieldValues $customFields,
+        private MovementBatchImpact $impact,
+        private BatchBudgetLinks $budgets,
+        private ExpenseBudgetLinks $links,
+    ) {}
 
     /** Se trabaja con una propuesta separada. Los modelos originales se conservan intactos. */
     public function handle(Project $project, Collection $rows, array $options, array $input): array
     {
         $changes = $this->validate($options, $input);
-        $proposals = $rows->map(fn (Movement $row) => $this->propose($row, $changes));
+        $plans = $this->budgets->plan($project, $rows, $options, $changes);
+        $proposals = $rows->map(fn (Movement $row) => $this->propose($row, $changes, $plans[$row->id]));
         $changed = $proposals->filter(fn ($row) => $row['diff'] !== []);
 
         return [
@@ -29,6 +36,7 @@ final readonly class PreviewMovementBatch
             'changed' => $changed->count(),
             'accounts' => $this->impact->accounts($project, $changed),
             'budgets' => $this->impact->budgets($project, $changed),
+            'destinations' => $this->budgets->impact($project, $changed),
             'duplicates' => $this->impact->duplicates($project, $proposals),
         ];
     }
@@ -36,7 +44,11 @@ final readonly class PreviewMovementBatch
     private function validate(array $options, array $input): array
     {
         $data = Validator::make($input, [
-            'changes' => ['present', 'array:category_id,subcategory_id,financial_account_id,paid_by_user_id,tags,fields'],
+            'changes' => ['present', 'array:category_id,subcategory_id,financial_account_id,paid_by_user_id,tags,fields,event_id,fund_cycle_id'],
+            'changes.event_id' => ['bail', 'nullable', Rule::when(($input['changes']['event_id'] ?? null) !== 'clear', ['integer', 'min:1']),
+                Rule::in([...$options['events']->modelKeys(), ...($options['hasEvent'] ? ['clear'] : [])])],
+            'changes.fund_cycle_id' => ['bail', 'nullable', Rule::when(($input['changes']['fund_cycle_id'] ?? null) !== 'clear', ['integer', 'min:1']),
+                Rule::in([...$options['cycles']->modelKeys(), ...($options['hasCycle'] ? ['clear'] : [])])],
             'changes.category_id' => ['nullable', 'integer', Rule::in($options['categories']->modelKeys())],
             'changes.subcategory_id' => ['nullable', Rule::when(($input['changes']['subcategory_id'] ?? null) !== 'clear', ['integer', 'min:1'])],
             'changes.financial_account_id' => ['nullable', 'integer', Rule::in($options['accounts']->modelKeys())],
@@ -48,6 +60,8 @@ final readonly class PreviewMovementBatch
             'changes.fields.*.action' => ['nullable', Rule::in(['set', 'clear'])],
             'changes.fields.*.value' => ['nullable', 'string', 'max:255'],
         ], [
+            'changes.event_id.in' => 'Elige un evento disponible para todos los gastos de este proyecto.',
+            'changes.fund_cycle_id.in' => 'Elige un ciclo activo compatible con todas las fechas de la selección.',
             'changes.array' => 'Solo puedes cambiar los campos disponibles en el editor de lote.',
             'changes.category_id.in' => 'Elige una categoría activa compatible con todos los movimientos.',
             'changes.financial_account_id.in' => 'La cuenta debe estar activa y admitir todos los tipos y fechas del lote.',
@@ -94,6 +108,8 @@ final readonly class PreviewMovementBatch
         }
 
         return [
+            'event_id' => $data['event_id'] ?? null,
+            'fund_cycle_id' => $data['fund_cycle_id'] ?? null,
             'category' => $category,
             'subcategory' => $targetChild,
             'clearChild' => $subcategory === 'clear',
@@ -105,7 +121,7 @@ final readonly class PreviewMovementBatch
         ];
     }
 
-    private function propose(Movement $movement, array $changes): array
+    private function propose(Movement $movement, array $changes, array $plan): array
     {
         $category = $changes['category'] ?? $movement->category;
         $account = $changes['account'] ?? $movement->account;
@@ -113,7 +129,7 @@ final readonly class PreviewMovementBatch
         $keepChild = ! $changes['clearChild'] && $category->id === $movement->category_id;
         $subcategory = $changes['subcategory'] ?? ($keepChild ? $movement->subcategory : null);
 
-        $diff = [];
+        $diff = $plan['diff'];
         foreach ([
             ['Categoría', $movement->category, $category],
             ['Subcategoría', $movement->subcategory, $subcategory],
@@ -133,10 +149,17 @@ final readonly class PreviewMovementBatch
                 $tags->forget($tag->id);
             }
         }
-        if ($tags->count() > 20) {
-            throw ValidationException::withMessages(['tags' => '«'.$movement->concept.'» superaría el máximo de 20 etiquetas.']);
+        $event = $plan['event'];
+        $old = $movement->budgetLink?->event;
+        if (($event && ($changes['tagActions'][$event->tag_id] ?? null) === 'remove')
+            || ($old && $old->id !== $event?->id && ($changes['tagActions'][$old->tag_id] ?? null) === 'add')) {
+            throw ValidationException::withMessages(['tags' => 'Modifica el evento para cambiar su etiqueta automática.']);
         }
-        $tags = $tags->values();
+        $ids = $this->links->tags($movement, $event, $tags->modelKeys());
+        if ($event) {
+            $tags->put($event->tag_id, $event->tag);
+        }
+        $tags = $tags->only($ids)->values();
         if ($tags->modelKeys() !== $movement->tags->modelKeys()) {
             $diff[] = [
                 'Etiquetas',
@@ -156,6 +179,6 @@ final readonly class PreviewMovementBatch
             }
         }
 
-        return compact('movement', 'category', 'subcategory', 'account', 'payer', 'tags', 'fields', 'diff');
+        return compact('movement', 'category', 'subcategory', 'account', 'payer', 'tags', 'fields', 'diff') + $plan;
     }
 }

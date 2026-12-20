@@ -1,6 +1,6 @@
 -- SmartWallet: estructura limpia de base de datos
 -- Motor objetivo: MySQL 8.4 LTS
--- SmartWallet 1.7.0. 27 migraciones.
+-- SmartWallet 1.7.1. 28 migraciones.
 -- Solo para instalaciones vacías.
 -- Para actualizar instalaciones anteriores se utilizan las migraciones de Laravel.
 -- No contiene seeders, usuarios de ejemplo ni datos de negocio.
@@ -766,8 +766,8 @@ CREATE TABLE `advances` (
 CREATE TABLE `advance_operations` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `project_id` bigint unsigned NOT NULL,
-  `party_id` bigint unsigned NOT NULL,
-  `kind` enum('reimbursement','linked_income','contribution','difference_payment','assumed_expense') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `party_id` bigint unsigned DEFAULT NULL,
+  `kind` enum('reimbursement','linked_income','contribution','difference_payment','assumed_expense','transfer_sent','transfer_received') COLLATE utf8mb4_unicode_ci NOT NULL,
   `request_id` char(36) COLLATE utf8mb4_unicode_ci NOT NULL,
   `movement_id` bigint unsigned DEFAULT NULL,
   `contribution_id` bigint unsigned DEFAULT NULL,
@@ -801,7 +801,8 @@ CREATE TABLE `advance_operations` (
   CONSTRAINT `advance_operations_subcategory_id_foreign` FOREIGN KEY (`subcategory_id`) REFERENCES `categories` (`id`),
   CONSTRAINT `advance_operations_voided_by_user_id_foreign` FOREIGN KEY (`voided_by_user_id`) REFERENCES `users` (`id`),
   CONSTRAINT `advance_payment_parent` FOREIGN KEY (`contribution_id`, `party_id`) REFERENCES `advance_operations` (`id`, `party_id`),
-  CONSTRAINT `advance_operations_positive` CHECK ((`amount_cents` > 0))
+  CONSTRAINT `advance_operations_positive` CHECK ((`amount_cents` > 0)),
+  CONSTRAINT `advance_transfer_party` CHECK (((`kind` = _utf8mb4'transfer_sent') = (`party_id` is null)))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `advance_allocations` (
@@ -1056,6 +1057,7 @@ INSERT INTO `migrations` (`migration`, `batch`) VALUES
   ('2026_12_16_000100_create_personal_movement_tables', 1),
   ('2026_12_17_000100_create_advanced_budget_tables', 1),
   ('2026_12_17_000200_add_budget_fund_schedule', 1),
-  ('2026_12_17_000300_add_budget_fund_carryovers', 1);
+  ('2026_12_17_000300_add_budget_fund_carryovers', 1),
+  ('2026_12_20_000100_add_transfer_reimbursements', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

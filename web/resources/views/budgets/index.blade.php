@@ -68,7 +68,7 @@
     @endif
 
     @if ($advanceCharges)
-        <p class="alert alert--info">El gasto incluye {{ $formatMoney($advanceCharges) }} de aportaciones y gastos asumidos este mes.
+        <p class="alert alert--info">El gasto incluye {{ $formatMoney($advanceCharges) }} de aportaciones, gastos asumidos o reembolsos entre proyectos este mes.
             <a class="text-link" href="{{ route('reports.monthly', [$project, 'month' => $month->format('Y-m')]) }}#advance-report-title">Ver el desglose de adelantos</a>
         </p>
     @endif

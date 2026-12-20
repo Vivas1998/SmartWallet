@@ -2,8 +2,8 @@
 
 **Nombre:** SmartWallet, definitivo
 **Año objetivo:** 2026; adelantado respecto a la planificación inicial de 2027
-**Versión:** 1.7.0
-**Estado:** integrada y comprobada en desarrollo local, pendiente de publicación
+**Versión:** 1.7.1
+**Estado:** versión del repositorio comprobada en desarrollo local. La actualización del servidor se realiza por separado.
 
 Antes de actualizar un volumen existente, consulta la [configuración privada](SEGURIDAD_LOCAL.md).
 **Fecha de cierre de 1.1:** 23 de septiembre de 2026
@@ -11,6 +11,13 @@ Antes de actualizar un volumen existente, consulta la [configuración privada](S
 **Inicio de la preparación:** 13 de septiembre de 2026
 **Fecha máxima de la versión 1.0:** 31 de diciembre de 2026
 **Presupuesto de desarrollo:** 0 €
+
+## Novedades de 1.7.1
+
+En **Movimientos → Entre proyectos** puedes [reembolsar varios adelantos con una sola transferencia](TRANSFERENCIAS_ENTRE_PROYECTOS.md#reembolsar-adelantos-en-la-171).
+Si ya registraste el envío, elige **Vincular a adelantos**. Puedes cargarlo al
+presupuesto de origen y repartirlo entre los gastos de una ficha de destino.
+Las transferencias ordinarias mantienen su comportamiento.
 
 ## Novedades de 1.7.0
 
@@ -30,7 +37,7 @@ en la cuenta de lo consumido en el presupuesto.
 
 Consulta los [ejemplos de cálculo](REQUISITOS_1_7.md#ejemplos-y-reglas-de-cálculo)
 y la [aceptación local](ACEPTACION_1_7.md). Si ya tienes datos, sigue la
-[actualización a la 1.7.0](INSTALACION_LOCAL.md#actualizar-a-170-con-datos-existentes).
+[actualización a la 1.7.1](INSTALACION_LOCAL.md#actualizar-a-171-con-datos-existentes).
 
 ## Novedades de 1.6.0
 

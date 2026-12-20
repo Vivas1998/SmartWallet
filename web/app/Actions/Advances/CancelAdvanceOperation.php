@@ -65,6 +65,9 @@ final class CancelAdvanceOperation
     {
         Gate::forUser($actor)->authorize('recordMovements', $project);
         $operation = $project->advanceOperations()->when($lock, fn ($q) => $q->lockForUpdate())->findOrFail($id);
+        if ($operation->kind->isTransfer()) {
+            throw ValidationException::withMessages(['operation' => 'Desvincula el reembolso desde Transferencias entre proyectos para actualizar ambos proyectos juntos.']);
+        }
         if ($operation->voided_at) {
             throw ValidationException::withMessages(['operation' => 'Esta operación ya se anuló.']);
         }

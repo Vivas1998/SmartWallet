@@ -248,7 +248,7 @@ ahora, antes del primer `start.ps1`:
 ```
 
 El comando solo acepta una base `smartwallet` sin tablas, importa el esquema
-completo de la versión 1.7.0 y comprueba que estén registradas sus 27
+completo de la versión 1.7.1 y comprueba que estén registradas sus 28
 migraciones. No crea usuarios, proyectos ni movimientos. Si la base contiene
 alguna tabla, se detiene sin modificarla.
 
@@ -480,16 +480,19 @@ Antes de reemplazar código:
 6. ejecuta `.\scripts\start.ps1` para construir y aplicar migraciones.
 7. ejecuta `.\scripts\test.ps1` y revisa la aplicación.
 
-Para la **1.7.0** el valor del paso 5 es `APP_VERSION=1.7.0`. Desde la 1.5.0
+Para la **1.7.1** el valor del paso 5 es `APP_VERSION=1.7.1`. Desde la 1.5.0
 o la 1.5.1 también se aplica la migración 24 para favoritos, borradores
 y filtros guardados. Desde la 1.4.0 o la 1.4.1 se aplica primero la migración
-de adelantos. Comprueba que las 27 migraciones aparecen como `Ran`.
+de adelantos. Comprueba que las 28 migraciones aparecen como `Ran`.
 
-Desde la 1.6.0 se aplican tres migraciones. La [migración 25](REQUISITOS_1_7.md#bloque-1-comprobado-en-mysql-temporal)
+Desde la 1.6.0 se aplican cuatro migraciones. La [migración 25](REQUISITOS_1_7.md#bloque-1-comprobado-en-mysql-temporal)
 añade seis tablas de presupuestos avanzados y tres índices de proyecto.
 La [migración 26](REQUISITOS_1_7.md#bloque-3-cuotas-y-renovación-de-fondos) añade dos columnas
 opcionales a los ciclos de los fondos. La [migración 27](REQUISITOS_1_7.md#bloque-7-integración-de-fondos-y-eventos)
 amplía los tipos de reserva para trasladar saldo entre ciclos.
+Desde la 1.7.0 se aplica únicamente la migración 28,
+`2026_12_20_000100_add_transfer_reimbursements`. Comprueba en **Movimientos → Entre proyectos**
+que puedes iniciar un reembolso. Los envíos previos siguen como transferencias ordinarias hasta vincularlos.
 Comprueba que `2026_12_17_000100_create_advanced_budget_tables`,
 `2026_12_17_000200_add_budget_fund_schedule` y
 `2026_12_17_000300_add_budget_fund_carryovers` figuran como `Ran`.

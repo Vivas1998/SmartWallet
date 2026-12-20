@@ -4,8 +4,9 @@ Creado el 13 de septiembre de 2026. Plan revisado el 20 de diciembre de 2026.
 
 ## Plan de entregas
 
-La versión publicada es la [1.4.0](CHANGELOG.md#140--2026-12-08). El desarrollo
-local está comprobado hasta la [1.7.0](ACEPTACION_1_7.md).
+La versión del repositorio es la [1.7.1](CHANGELOG.md#171--2026-12-20).
+La [revisión en Chrome](TRANSFERENCIAS_ENTRE_PROYECTOS.md#revisión-en-chrome)
+se realizó en un entorno de pruebas independiente del servidor.
 Se trabaja en la serie 1.x, una entrega cada vez. Antes de programar cada
 bloque se revisarán su comportamiento y sus pruebas. Las versiones indican
 el orden previsto, sin fechas de entrega.
@@ -17,6 +18,7 @@ el orden previsto, sin fechas de entrega.
 | 1.5.1 | [Saldo tras cada movimiento](CHANGELOG.md#151--2026-12-15) | Comprobada en desarrollo local |
 | 1.6.0 | [Movimientos avanzados](REQUISITOS_1_6.md). Favoritos, edición masiva, borradores y filtros guardados (2, 4, 5 y 18) | [Siete bloques comprobados en desarrollo local](ACEPTACION_1_6.md) |
 | 1.7.0 | [Presupuestos avanzados](REQUISITOS_1_7.md). Fondos para gastos anuales y presupuestos de eventos o viajes (9 y 10) | [Ocho bloques comprobados en desarrollo local](ACEPTACION_1_7.md) |
+| 1.7.1 | [Reembolso de varios adelantos con una transferencia entre proyectos](TRANSFERENCIAS_ENTRE_PROYECTOS.md#reembolsar-adelantos-en-la-171) | [Comprobada en Chrome y MySQL de pruebas](TRANSFERENCIAS_ENTRE_PROYECTOS.md#revisión-en-chrome) |
 | 1.8.0 | Estadísticas. Comparaciones parciales, explicación del gasto, indicadores y diferencias entre saldo y presupuesto (13, 14, 16 y 20) | Planificada |
 | 1.9.0 | Panel personalizable, evolución del patrimonio y simulación de cambios económicos (17, 12 y 11) | Planificada |
 
@@ -462,3 +464,4 @@ de seguridad en las versiones que corresponda.
 | 17-12-2026 | Se comprueba el [bloque 6 de la 1.7.0](REQUISITOS_1_7.md#bloque-6-gastos-vinculados-a-eventos-y-fondos). | Vincular gastos a eventos y fondos, revisar la cobertura y editar una selección sin duplicar el consumo. |
 | 17-12-2026 | Se comprueba el [bloque 7 de la 1.7.0](REQUISITOS_1_7.md#bloque-7-integración-de-fondos-y-eventos). | Consultar gasto y consumo en todas las vistas, filtrar y exportar por fondo y evento, reservar sobrante y trasladar saldo entre ciclos. |
 | 20-12-2026 | Se completa la [aceptación de la 1.7.0](ACEPTACION_1_7.md) en desarrollo local. | Se han comprobado las mejoras 9 y 10, la actualización, la accesibilidad y el rendimiento. La siguiente entrega prevista es la 1.8.0. |
+| 20-12-2026 | Se integra la [1.7.1](TRANSFERENCIAS_ENTRE_PROYECTOS.md#reembolsar-adelantos-en-la-171) en desarrollo local. | Se pueden vincular varias comidas a un solo reembolso y cargar el presupuesto común. La 1.8.0 conserva su alcance de estadísticas. |

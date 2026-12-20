@@ -3,6 +3,16 @@
 Este documento sigue el formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto utiliza [versionado semántico](https://semver.org/lang/es/).
 
+## [1.7.1] — 2026-12-20
+
+Ajuste de adelantos y transferencias entre proyectos solicitado para la 1.7.1.
+
+- Un envío nuevo o existente puede cubrir uno o varios adelantos de la misma ficha, en su totalidad o en parte.
+- El origen puede cargar el total a una categoría, subcategoría y mes. El destino recupera lo adelantado sin generar un ingreso ordinario.
+- Vista previa, control de permisos en ambos proyectos y desvinculación conjunta conservando la transferencia.
+- [Revisión en Chrome](TRANSFERENCIAS_ENTRE_PROYECTOS.md#revisión-en-chrome) con ajustes de legibilidad en móvil y del texto del total del envío.
+- [Guía y ejemplos](TRANSFERENCIAS_ENTRE_PROYECTOS.md#reembolsar-adelantos-en-la-171), migración 28 y DDL actualizado.
+
 ## [1.7.0] — 2026-12-20
 
 Mejora funcional de Presupuesto, comprobada en desarrollo local.

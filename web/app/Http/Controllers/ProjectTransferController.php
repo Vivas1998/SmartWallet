@@ -41,7 +41,8 @@ final class ProjectTransferController extends Controller
 
         $query = $project->movements()->whereNotNull('transfer_side')->whereNull('trashed_at')->whereBetween('occurred_on', [$from, $to]);
         $totals = (clone $query)->selectRaw('transfer_side, SUM(amount_cents) AS total')->groupBy('transfer_side')->pluck('total', 'transfer_side');
-        $movements = $query->with('account')->orderByDesc('occurred_on')->orderByDesc('id')->paginate(25)->withQueryString();
+        $movements = $query->with(['account', 'advanceOperations' => fn ($q) => $q->whereNull('voided_at')->with(['category', 'subcategory'])])
+            ->orderByDesc('occurred_on')->orderByDesc('id')->paginate(25)->withQueryString();
         $peers = Movement::whereIn('project_id', $projects->keys())->whereIn('transfer_pair', $movements->getCollection()->pluck('transfer_pair'))
             ->with('account')->get()->keyBy('transfer_pair');
         $series = ProjectTransferSeries::forProject($project)->whereNotNull('next_occurrence_on')
@@ -50,20 +51,29 @@ final class ProjectTransferController extends Controller
         return view('movements.project-transfers', compact('project', 'today', 'from', 'to', 'projects', 'writable', 'targets', 'sources', 'totals', 'movements', 'peers', 'series'));
     }
 
-    public function store(Request $request, Project $project, ScheduleProjectTransfers $schedule): RedirectResponse
+    public function store(Request $request, Project $project, ScheduleProjectTransfers $schedule, TransferReimbursementController $reimbursements): RedirectResponse|View
     {
         $this->authorize('recordMovements', $project);
         $repeat = $request->filled('frequency');
         $today = CarbonImmutable::today('Europe/Madrid');
         $data = $request->validate([
             'source_id' => ['required', 'integer'],
+            'purpose' => ['sometimes', 'in:ordinary,reimbursement'],
             'target_id' => ['required', 'integer', 'different:source_id'],
             'frequency' => ['nullable', Rule::enum(RecurrenceFrequency::class)],
             'start_on' => ['required', 'date_format:Y-m-d', ...($repeat ? [] : ['before_or_equal:'.$today->toDateString()])],
             'ends_on' => [Rule::excludeIf(! $repeat), 'nullable', 'date_format:Y-m-d', 'after_or_equal:start_on'],
             'show_in_calendar' => ['sometimes', 'boolean'],
         ], ['start_on.before_or_equal' => 'La transferencia puntual debe haberse realizado ya.']);
-        $count = $schedule->create($project, $request->user(), $data + $this->details($request));
+        $data += $this->details($request);
+        if (($data['purpose'] ?? 'ordinary') === 'reimbursement') {
+            if ($repeat) {
+                throw ValidationException::withMessages(['frequency' => 'Elige una transferencia puntual o vincula una aparición ya registrada.']);
+            }
+
+            return $reimbursements->start($request, $project, $data);
+        }
+        $count = $schedule->create($project, $request->user(), $data);
         $month = $repeat ? $today : CarbonImmutable::parse($data['start_on'], 'Europe/Madrid');
 
         return redirect()->route('project-transfers.index', ['project' => $project, 'from' => $month->startOfMonth()->toDateString(), 'to' => $month->endOfMonth()->toDateString()])

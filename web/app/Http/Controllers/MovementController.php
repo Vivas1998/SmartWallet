@@ -88,7 +88,7 @@ class MovementController extends Controller
             && $rangeStart->day === 1 && $rangeEnd->isLastOfMonth()) {
             $charges = $advances->charges($project, $rangeStart, $rangeEnd, [
                 'category' => $request->integer('category'), 'member' => $request->integer('member'),
-            ])->join('advance_parties as party', 'party.id', '=', 'op.party_id')
+            ])->leftJoin('advance_parties as party', 'party.id', '=', 'op.party_id')
                 ->when($filters['advance_party'] ?? null, fn ($q, $party) => $q->where('op.party_id', $party))
                 ->addSelect('party.name as party_name')->orderByDesc('op.budget_month')->orderByDesc('op.id')
                 ->simplePaginate(8, pageName: 'imputaciones')->appends($links);

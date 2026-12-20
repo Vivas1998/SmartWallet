@@ -11,6 +11,13 @@ enum AdvanceOperationKind: string
     case Contribution = 'contribution';
     case DifferencePayment = 'difference_payment';
     case AssumedExpense = 'assumed_expense';
+    case TransferSent = 'transfer_sent';
+    case TransferReceived = 'transfer_received';
+
+    public function isTransfer(): bool
+    {
+        return $this === self::TransferSent || $this === self::TransferReceived;
+    }
 
     public function label(): string
     {
@@ -20,6 +27,8 @@ enum AdvanceOperationKind: string
             self::Contribution => 'Aportación compensada',
             self::DifferencePayment => 'Pago de diferencia',
             self::AssumedExpense => 'Asumido como gasto',
+            self::TransferSent => 'Reembolso enviado entre proyectos',
+            self::TransferReceived => 'Reembolso recibido entre proyectos',
         };
     }
 }

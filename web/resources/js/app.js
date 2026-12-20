@@ -3,6 +3,7 @@ import './advances.js';
 import './expense-advance.js';
 import './advance-collection.js';
 import './advance-settlement.js';
+import './transfer-reimbursement.js';
 import './navigation.js';
 import './alerts.js';
 import './budget-funds.js';
@@ -17,21 +18,24 @@ import { cents, display } from './advance-money.js';
 document.querySelectorAll('[data-project-transfer]').forEach((form) => {
     const frequency = form.elements.frequency;
     const start = form.elements.start_on;
-    if (!frequency) {
-        start.max = start.dataset.today;
-        return;
-    }
-
     const refresh = () => {
-        const repeating = Boolean(frequency.value);
+        const reimbursement = form.elements.purpose.value === 'reimbursement';
+        form.querySelector('button[type="submit"]').textContent = reimbursement ? 'Elegir adelantos' : 'Guardar en ambos proyectos';
+        if (frequency) {
+            frequency.disabled = reimbursement;
+            if (reimbursement) frequency.value = '';
+        }
+        const repeating = Boolean(frequency?.value);
         start.max = repeating ? '' : start.dataset.today;
         for (const [selector, visible] of [['[data-transfer-repeating]', repeating], ['[data-transfer-once]', !repeating]]) {
             const section = form.querySelector(selector);
+            if (!section) continue;
             section.hidden = !visible;
             section.querySelector('input').disabled = !visible;
         }
     };
-    frequency.addEventListener('change', refresh);
+    frequency?.addEventListener('change', refresh);
+    form.elements.purpose.addEventListener('change', refresh);
     refresh();
 });
 

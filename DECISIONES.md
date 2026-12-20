@@ -851,3 +851,11 @@ En la [aceptación del bloque 8](ACEPTACION_1_7.md) se comprobó que la
 primera fecha válida para pasar saldo es el día de inicio del siguiente
 ciclo en la zona horaria del proyecto. El inicio se compara como fecha de
 calendario tanto al presentar el formulario como al confirmar el traspaso.
+
+## Reembolsos entre proyectos de la 1.7.1
+
+El 20/12/2026 se aprobaron las [doce reglas de reembolso](TRANSFERENCIAS_ENTRE_PROYECTOS.md#reembolsar-adelantos-en-la-171).
+Por decisión del propietario se entrega este ajuste como 1.7.1. La 1.8.0 sigue
+reservada para estadísticas. El presupuesto se imputa una sola vez en el origen.
+La ficha y las asignaciones individuales pertenecen exclusivamente al destino.
+Al desvincular se revierten los efectos del reparto y se conservan ambos apuntes.

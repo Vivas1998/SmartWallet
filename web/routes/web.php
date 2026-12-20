@@ -37,6 +37,7 @@ use App\Http\Controllers\RecurrenceRecoveryNoticeController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SavingsGoalController;
 use App\Http\Controllers\TagController;
+use App\Http\Controllers\TransferReimbursementController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function (): void {
@@ -231,6 +232,9 @@ Route::middleware(['auth', 'throttle:180,1,private'])->group(function (): void {
         Route::get('/', 'index')->name('index');
         Route::post('/', 'store')->name('store');
         Route::patch('/movimientos/{movement}', 'change')->name('change');
+        Route::get('/movimientos/{movement}/reembolso', [TransferReimbursementController::class, 'existing'])->name('reimbursement');
+        Route::post('/reembolsos/revisar', [TransferReimbursementController::class, 'review'])->name('review');
+        Route::post('/reembolsos/confirmar', [TransferReimbursementController::class, 'confirm'])->name('confirm');
         Route::patch('/series/{series}', 'series')->whereNumber('series')->name('series');
     });
 

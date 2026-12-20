@@ -48,9 +48,11 @@ final class ProjectTransfers
             && $date >= $to->initial_balance_date->toDateString();
     }
 
-    public function post(FinancialAccount $from, FinancialAccount $to, User $actor, string $date, array $data, ?int $seriesId = null): void
+    /** @return array{sent: Movement, received: Movement} */
+    public function post(FinancialAccount $from, FinancialAccount $to, User $actor, string $date, array $data, ?int $seriesId = null): array
     {
         $pair = (string) Str::uuid();
+        $posted = [];
         foreach (['sent' => $from, 'received' => $to] as $side => $account) {
             $movement = Movement::create([
                 'project_id' => $account->project_id, 'financial_account_id' => $account->id,
@@ -61,9 +63,12 @@ final class ProjectTransfers
                 'created_by_user_id' => $actor->id, 'updated_by_user_id' => $actor->id,
             ]);
             $this->entries->handle($movement);
+            $posted[$side] = $movement;
             $this->audit->handle($account->project, $seriesId ? null : $actor, 'movement', $movement->id,
                 $seriesId ? 'generated' : 'created', null, $movement->auditSnapshot());
         }
+
+        return $posted;
     }
 
     public function change(Movement $local, ?User $actor, string $action, array $data = []): int
@@ -86,6 +91,11 @@ final class ProjectTransfers
                 abort_unless($actor && $this->allowed($actor, $from, $to, false), 403);
                 if ($action !== 'trashed' && ! $this->usable($from, $to, $local->occurred_on->toDateString())) {
                     throw ValidationException::withMessages(['movement' => 'Comprueba que ambas cuentas estén activas y que sus fechas de inicio permitan la transferencia.']);
+                }
+            }
+            foreach ($pair as $movement) {
+                if ($movement->advanceOperations()->whereNull('voided_at')->lockForUpdate()->first()) {
+                    throw ValidationException::withMessages(['movement' => 'Desvincula el reembolso antes de modificar o retirar la transferencia.']);
                 }
             }
             foreach ($pair as $movement) {

@@ -201,6 +201,9 @@ final class AdvanceLedger
 
     private function validatePosting(Project $project, AdvancePosting $post): void
     {
+        if ($post->kind->isTransfer()) {
+            throw ValidationException::withMessages(['operation' => 'Los reembolsos entre proyectos requieren confirmar ambos apuntes.']);
+        }
         if (! Str::isUuid($post->requestId) || $project->advanceOperations()->where('request_id', $post->requestId)->exists()) {
             throw ValidationException::withMessages(['request_id' => 'Solicitud no válida o ya registrada.']);
         }

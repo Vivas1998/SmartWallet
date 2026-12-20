@@ -30,6 +30,7 @@ poder del usuario.
 | Crear etiquetas y rellenar campos personalizados | Sí | Sí | Sí | No |
 | Aportar a objetivos existentes y registrar cuotas ordinarias de créditos | Sí | Sí | Sí | No |
 | Registrar o corregir transferencias puntuales entre proyectos | Sí | Sí | Sí | No |
+| Vincular, revisar o desvincular [reembolsos entre proyectos](TRANSFERENCIAS_ENTRE_PROYECTOS.md#reembolsar-adelantos-en-la-171) con permiso de registro en ambos | Sí | Sí | Sí | No |
 | Administrar cuentas, categorías, subcategorías, etiquetas y campos | Sí | Sí | No | No |
 | Modificar presupuestos y asignar el sobrante del cierre mensual | Sí | Sí | No | No |
 | Administrar objetivos, créditos, amortizaciones anticipadas y correcciones de pagos | Sí | Sí | No | No |

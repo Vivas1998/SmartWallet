@@ -22,18 +22,18 @@ final class BuildAdvanceReport
         $base = (clone $payments)->join('advances as a', 'a.movement_id', '=', 'movements.id')
             ->whereColumn('a.project_id', 'movements.project_id')->toBase();
         $issued = (clone $base)->selectRaw("movements.occurred_on as event_on, 'advanced' as event_kind,
-            a.amount_cents as amount, a.party_id, a.id as advance_id, movements.concept, NULL as operation_id");
+            a.amount_cents as amount, a.party_id, a.id as advance_id, movements.concept, NULL as operation_id, NULL as bank_date, NULL as movement_id");
         $settled = $base->join('advance_allocations as part', 'part.advance_id', '=', 'a.id')
             ->join('advance_operations as op', 'op.id', '=', 'part.operation_id')
             ->whereNull('op.voided_at')->where('op.occurred_on', '<=', $end->toDateString())
-            ->selectRaw('op.occurred_on, op.kind, part.amount_cents, a.party_id, a.id, movements.concept, op.id');
+            ->selectRaw('op.occurred_on, op.kind, part.amount_cents, a.party_id, a.id, movements.concept, op.id, NULL, NULL');
 
         // El pago de una diferencia pertenece a la cuota y a la cuenta que la pagó.
         // Nunca forma parte del saldo inicial ni de los repartos de los adelantos.
         $differences = (clone $payments)->join('advance_operations as op', 'op.movement_id', '=', 'movements.id')
             ->whereColumn('op.project_id', 'movements.project_id')->whereNull('op.voided_at')
             ->where('op.kind', Kind::DifferencePayment)->where('movements.occurred_on', '>=', $start->toDateString())
-            ->toBase()->selectRaw('movements.occurred_on, op.kind, op.amount_cents, op.party_id, NULL, movements.concept, op.contribution_id');
+            ->toBase()->selectRaw('movements.occurred_on, op.kind, op.amount_cents, op.party_id, NULL, movements.concept, op.contribution_id, NULL, NULL');
 
         return $issued->unionAll($settled)->unionAll($differences);
     }
@@ -73,7 +73,8 @@ final class BuildAdvanceReport
             $rows = $events->get($key, collect())->pluck('total', 'event_kind');
             $flows = [
                 'advanced' => (int) $rows->get('advanced'),
-                'collected' => (int) $rows->get(Kind::Reimbursement->value) + (int) $rows->get(Kind::LinkedIncome->value),
+                'collected' => (int) $rows->get(Kind::Reimbursement->value) + (int) $rows->get(Kind::LinkedIncome->value)
+                    + (int) $rows->get(Kind::TransferReceived->value),
                 'offset' => (int) $rows->get(Kind::Contribution->value),
                 'assumed' => (int) $rows->get(Kind::AssumedExpense->value),
                 'charged' => $monthlyCharges[$key] ?? 0,
@@ -101,7 +102,7 @@ final class BuildAdvanceReport
             ->join('categories as c', 'c.id', '=', 'op.category_id')
             ->selectRaw("op.budget_month as event_on, 'charged' as event_kind, op.amount_cents as amount, op.party_id,
                 CASE WHEN op.kind = ? THEN (SELECT MIN(advance_id) FROM advance_allocations WHERE operation_id = op.id) END as advance_id,
-                CONCAT(c.name, ' · ', op.concept) as concept, op.id as operation_id", [Kind::AssumedExpense->value]);
+                CONCAT(c.name, ' · ', op.concept) as concept, op.id as operation_id, op.occurred_on as bank_date, op.movement_id", [Kind::AssumedExpense->value]);
     }
 
     public function details(Project $project, Builder $payments, CarbonImmutable $start, CarbonImmutable $end, array $filters): Query
@@ -109,8 +110,8 @@ final class BuildAdvanceReport
         $events = $this->events($payments, $start, $end)->unionAll($this->charges($project, $start, $end, $filters));
 
         return DB::query()->fromSub($events, 'events')
-            ->join('advance_parties as party', 'party.id', '=', 'events.party_id')
-            ->where('party.project_id', $project->id)->where('events.event_on', '>=', $start->toDateString())
+            ->leftJoin('advance_parties as party', fn ($join) => $join->on('party.id', '=', 'events.party_id')->where('party.project_id', $project->id))
+            ->where('events.event_on', '>=', $start->toDateString())
             ->select('events.*', 'party.name as party_name')->orderByDesc('events.event_on')
             ->orderByDesc('events.operation_id')->orderBy('events.event_kind')->orderByDesc('events.advance_id');
     }

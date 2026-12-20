@@ -50,6 +50,19 @@ final class AdvanceBalances
             });
     }
 
+    /** Pendientes de todas las fichas activas, en el mismo orden que el reparto automático. */
+    public function transferItems(Project $project, CarbonImmutable $date): Collection
+    {
+        return $this->balances($project->id, $date, null)
+            ->join('advance_parties as party', 'party.id', '=', 'advances.party_id')
+            ->where('party.project_id', $project->id)->whereNull('party.archived_at')
+            ->addSelect(['movements.concept', 'movements.occurred_on', 'advances.party_id', 'party.name as party_name'])
+            ->orderBy('movements.occurred_on')->orderBy('advances.id')->get()
+            ->each(function ($item) {
+                $item->remaining = (int) $item->remaining;
+            })->keyBy('id');
+    }
+
     private function balances(int $projectId, CarbonImmutable $date, ?CarbonImmutable $cutoff): Builder
     {
         $totals = DB::table('advance_allocations as parts')
@@ -96,11 +109,12 @@ final class AdvanceBalances
         return DB::table('advance_operations as op')->whereIn('op.project_id', $projectIds)
             ->whereNull('op.voided_at')
             ->whereBetween('op.budget_month', [$start->format('Y-m-01'), $end->format('Y-m-01')])
-            ->whereIn('op.kind', [AdvanceOperationKind::AssumedExpense, AdvanceOperationKind::Contribution])
+            ->whereIn('op.kind', [AdvanceOperationKind::AssumedExpense, AdvanceOperationKind::Contribution, AdvanceOperationKind::TransferSent])
             ->when($filters['category'] ?? null, fn ($q, $id) => $q->where('op.category_id', $id))
             ->when($filters['member'] ?? null, fn ($q, $id) => $q->where('op.created_by_user_id', $id))
-            // Una imputación interna no tiene cuenta ni etiquetas propias.
-            ->when(($filters['account'] ?? null) || ($filters['tag'] ?? null) || ($filters['fund'] ?? null) || ($filters['event'] ?? null), fn ($q) => $q->whereRaw('1 = 0'));
+            ->when($filters['account'] ?? null, fn ($q, $id) => $q->where('op.kind', AdvanceOperationKind::TransferSent)
+                ->whereIn('op.movement_id', DB::table('movements')->select('id')->where('financial_account_id', $id)))
+            ->when(($filters['tag'] ?? null) || ($filters['fund'] ?? null) || ($filters['event'] ?? null), fn ($q) => $q->whereRaw('1 = 0'));
     }
 
     public function netWorthAdjustment(Project $project, User $user, CarbonImmutable $date): int

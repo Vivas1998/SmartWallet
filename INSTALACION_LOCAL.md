@@ -50,7 +50,7 @@ del primer arranque y nunca sobre una base que ya contenga tablas:
 
 El inicializador arranca únicamente MySQL, se niega a continuar si encuentra una
 base utilizada, importa `web/database/ddl/smartwallet.mysql.sql` y verifica las
-27 migraciones de la versión 1.7.0.
+28 migraciones de la versión 1.7.1.
 El DDL incluye la estructura, índices, claves foráneas e historial técnico
 de migraciones. Las tablas de usuarios y finanzas empiezan vacías.
 
@@ -82,11 +82,11 @@ SMARTWALLET_MAILPIT_PORT=8026
 El entorno comunica automáticamente el puerto elegido a Laravel y Vite, también
 cuando se utiliza uno distinto del predeterminado.
 
-## Actualizar a 1.7.0 con datos existentes
+## Actualizar a 1.7.1 con datos existentes
 
 Sigue la [guía de actualización](INSTALACION_EN_OTRO_EQUIPO.md#7-actualizar-smartwallet-en-ese-equipo)
 para guardar una copia y conservar los archivos de entorno y el volumen de MySQL.
-En `web/.env` ajusta `APP_VERSION=1.7.0`. Desde la 1.6.0 se aplican tres
+En `web/.env` ajusta `APP_VERSION=1.7.1`. Desde la 1.6.0 se aplican cuatro
 migraciones nuevas. Si vienes de una versión anterior, la 1.6.0 añade a la
 1.5.0 o 1.5.1 la [migración 24](web/database/migrations/2026_12_16_000100_create_personal_movement_tables.php).
 Esta crea tres tablas vacías para favoritos, borradores y filtros guardados.
@@ -98,18 +98,19 @@ Reserva el inicializador DDL para instalaciones vacías.
 docker compose exec -T app php artisan migrate:status
 ```
 
-Comprueba que las 27 migraciones figuran como `Ran`. Las tres últimas
-corresponden a los presupuestos avanzados.
+Comprueba que las 28 migraciones figuran como `Ran`. Desde la 1.7.0 solo
+se aplica la 28.
 
 - La [25](REQUISITOS_1_7.md#bloque-1-comprobado-en-mysql-temporal), `2026_12_17_000100_create_advanced_budget_tables`, prepara los fondos y los eventos.
 - La [26](REQUISITOS_1_7.md#bloque-3-cuotas-y-renovación-de-fondos), `2026_12_17_000200_add_budget_fund_schedule`, añade el mes procesado y el día de vencimiento de referencia a cada ciclo.
 - La [27](REQUISITOS_1_7.md#bloque-7-integración-de-fondos-y-eventos), `2026_12_17_000300_add_budget_fund_carryovers`, permite registrar los traspasos entre ciclos consecutivos de un fondo.
+- La [28](web/database/migrations/2026_12_20_000100_add_transfer_reimbursements.php), `2026_12_20_000100_add_transfer_reimbursements`, admite reembolsos enviados y recibidos en el historial sin reclasificar movimientos anteriores.
 
 El arranque local recupera las cuotas pendientes tras migrar. Comprueba con
 `docker compose exec -T app php artisan schedule:list` que aparece
 `smartwallet:generate-funds` cada minuto y con `docker compose ps scheduler`
 que el servicio está en ejecución. Abre **Presupuesto** y comprueba que ves
-las cuatro pestañas y la versión 1.7.0 en el pie de página. Consulta el
+las cuatro pestañas y la versión 1.7.1 en el pie de página. En **Movimientos → Entre proyectos** comprueba que aparece la finalidad del envío. Consulta el
 [resultado de la actualización de prueba](ACEPTACION_1_7.md#instalación-y-actualización).
 
 Verifica el saldo de una cuenta conocida y abre **Movimientos**. Al guardar

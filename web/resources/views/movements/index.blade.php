@@ -88,7 +88,7 @@
 
     @if ($advanceCharges && ($advanceCharges->isNotEmpty() || $advanceCharges->hasPages()))
         <details class="advance-report advance-report--charges" id="advance-charges" @if ($movements->isEmpty() || request()->filled('imputaciones')) open @endif>
-            <summary>Presupuesto de adelantos sin apunte bancario</summary>
+            <summary>Imputaciones de adelantos al presupuesto</summary>
             <p class="advance-report__note">Estas imputaciones forman parte del gasto del periodo. El CSV solo exporta movimientos.</p>
             @include('reports._advance-list', ['events' => $advanceCharges, 'anchor' => 'advance-charges'])
         </details>
@@ -152,6 +152,18 @@
                                             @else
                                                 <span class="settlement__imputation">Asumido como gasto · {{ $formatMoney($part->amount_cents) }} · {{ $part->operation->budget_month?->format('m/Y') }}</span>
                                             @endif
+                                        @endforeach
+                                    </small>
+                                @elseif ($movement->transfer_pair && $movement->advanceOperations->isNotEmpty())
+                                    <small>
+                                        @foreach ($movement->advanceOperations as $operation)
+                                            {{ $operation->kind->label() }}
+                                            @if ($operation->budget_month)
+                                                <span class="settlement__imputation">Presupuesto de {{ $operation->budget_month->format('m/Y') }} · {{ $formatMoney($operation->amount_cents) }}</span>
+                                            @endif
+                                            @foreach ($operation->allocations as $part)
+                                                <a class="expense-advance__link" href="{{ route('advances.show', [$project, $operation->party_id, 'focus' => $part->advance_id]) }}#advance-{{ $part->advance_id }}">{{ $part->advance->movement->concept }} · {{ $formatMoney($part->amount_cents) }}</a>
+                                            @endforeach
                                         @endforeach
                                     </small>
                                 @elseif ($movement->type === \App\Enums\MovementType::Income && $movement->advanceOperations->isNotEmpty())

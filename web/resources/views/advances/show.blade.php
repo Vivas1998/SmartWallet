@@ -85,7 +85,7 @@
                     <p>Pago original <strong>{{ $money($payment->amount_cents) }}</strong> · Parte propia inicial <strong>{{ $money($payment->amount_cents - $advance->amount_cents) }}</strong></p>
                     @if ($advance->activeAllocations->isNotEmpty())
                         @php($parts = $advance->activeAllocations->groupBy(fn ($part) => $part->operation->kind->value)->map->sum('amount_cents'))
-                        <p>Recuperado en cuenta <strong>{{ $money($parts->get('reimbursement', 0) + $parts->get('linked_income', 0)) }}</strong>
+                        <p>Recuperado en cuenta <strong>{{ $money($parts->get('reimbursement', 0) + $parts->get('linked_income', 0) + $parts->get('transfer_received', 0)) }}</strong>
                             · Compensado <strong>{{ $money($parts->get('contribution', 0)) }}</strong>
                             · Asumido <strong>{{ $money($parts->get('assumed_expense', 0)) }}</strong></p>
                         <ul>

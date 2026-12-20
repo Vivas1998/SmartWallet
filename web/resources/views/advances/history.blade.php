@@ -56,7 +56,7 @@
                 <summary>
                     <span class="advance-payment__concept">
                         <strong>{{ $operation->concept }}</strong>
-                        <small>{{ $operation->occurred_on->format('d/m/Y') }} · {{ $operation->kind->label() }} · {{ $operation->party->name }}</small>
+                        <small>{{ $operation->occurred_on->format('d/m/Y') }} · {{ $operation->kind->label() }}@if ($operation->party) · {{ $operation->party->name }}@endif</small>
                     </span>
                     <span @class(['badge', 'badge--success' => ! $operation->voided_at])>{{ $operation->voided_at ? 'Anulada' : 'Vigente' }}</span>
                     <span class="advance-payment__pending"><strong>{{ $money($operation->amount_cents) }}</strong></span>
@@ -96,8 +96,10 @@
                         </ul>
                     @endif
                     <div class="advance-payment__actions">
-                        <a class="text-link" href="{{ route('advances.show', [$project, $operation->party_id]) }}">Ver ficha de {{ $operation->party->name }}</a>
-                        @if (! $operation->voided_at && ! $operation->party->archived_at)
+                        @if ($operation->party)
+                            <a class="text-link" href="{{ route('advances.show', [$project, $operation->party_id]) }}">Ver ficha de {{ $operation->party->name }}</a>
+                        @endif
+                        @if (! $operation->voided_at && ! $operation->party?->archived_at)
                             @include('advances._review-link')
                         @endif
                     </div>

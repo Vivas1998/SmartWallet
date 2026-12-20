@@ -37,7 +37,7 @@
         </dl>
         <p class="advance-report__note">Los pagos y cobros incluyen los importes completos de los movimientos, salvo transferencias e inversiones.
             @if ($flow['charged'])
-                El gasto personal incluye <strong>{{ $cash($flow['charged']) }}</strong> de aportaciones y gastos asumidos imputados a este periodo.
+                El gasto incluye <strong>{{ $cash($flow['charged']) }}</strong> de aportaciones, gastos asumidos o reembolsos entre proyectos imputados a este periodo.
             @endif
             @if ($flow['difference_paid'])
                 De los pagos reales, <strong>{{ $cash($flow['difference_paid']) }}</strong> cubren diferencias de aportaciones sin consumir más presupuesto.

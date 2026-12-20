@@ -55,7 +55,8 @@ final class BuildAdvanceOverview
             $amounts = $contributions->get($party->id, collect())->pluck('total', 'kind');
             $advanced = (int) ($payment->total ?? 0);
             $collected = (int) $split->get(AdvanceOperationKind::Reimbursement->value)
-                + (int) $split->get(AdvanceOperationKind::LinkedIncome->value);
+                + (int) $split->get(AdvanceOperationKind::LinkedIncome->value)
+                + (int) $split->get(AdvanceOperationKind::TransferReceived->value);
             $offset = (int) $split->get(AdvanceOperationKind::Contribution->value);
             $assumed = (int) $split->get(AdvanceOperationKind::AssumedExpense->value);
 

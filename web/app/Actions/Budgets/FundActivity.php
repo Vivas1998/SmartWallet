@@ -58,7 +58,7 @@ final class FundActivity
     }
 
     /** Saldos al cierre de los meses con cambios, sin el pago que se está corrigiendo. */
-    public function balances(int $projectId, Collection $cycles, ?int $except = null): array
+    public function balances(int $projectId, Collection $cycles, ?int $except = null, ?CarbonImmutable $through = null): array
     {
         if ($cycles->isEmpty()) {
             return [];
@@ -67,7 +67,7 @@ final class FundActivity
         foreach ($cycles as $cycle) {
             $balances[$cycle->id] = [$cycle->start_month->format('Y-m') => $cycle->opening_cents];
         }
-        foreach ($this->rows([$projectId], cycles: array_keys($balances), except: $except) as $row) {
+        foreach ($this->rows([$projectId], cycles: array_keys($balances), except: $except, until: $through) as $row) {
             $delta = in_array($row->effect, ['covered_cents', 'released_cents', 'carry_out'], true) ? -(int) $row->amount : (int) $row->amount;
             $balances[$row->cycle_id][$row->period] = ($balances[$row->cycle_id][$row->period] ?? 0) + $delta;
         }
@@ -92,11 +92,13 @@ final class FundActivity
         ?Movements $selection = null,
         array $filters = [],
     ): Collection {
-        $range = $month ? [$month->startOfMonth()->toDateString(), ($until ?? $month)->endOfMonth()->toDateString()] : null;
+        $range = $month ? [($until ? $month : $month->startOfMonth())->toDateString(), ($until ?? $month->endOfMonth())->toDateString()] : null;
+        $cutoff = $month === null ? $until?->toDateString() : null;
         $entries = DB::table('budget_fund_entries as e')
             ->join('budget_fund_cycles as c', 'c.id', '=', 'e.cycle_id')
             ->join('budget_funds as f', 'f.id', '=', 'c.fund_id')
             ->whereIn('e.project_id', $projects)
+            ->when($cutoff, fn ($q) => $q->where('e.budget_month', '<=', $cutoff))
             ->when($range, fn ($q) => $q->whereBetween('e.budget_month', $range)->whereNotIn('e.kind', ['carry_in', 'carry_out']))
             ->when($filters['fund'] ?? null, fn ($q, $id) => $q->where('f.id', $id))
             ->when($filters['category'] ?? null, fn ($q, $id) => $q->where('f.category_id', $id))
@@ -114,6 +116,7 @@ final class FundActivity
             ->when($except, fn ($q) => $q->where('m.id', '!=', $except))
             ->when($cycles, fn ($q) => $q->whereIn('l.cycle_id', $cycles));
         $payments = (clone $expenses)->when($range, fn ($q) => $q->whereBetween('m.occurred_on', $range))
+            ->when($cutoff, fn ($q) => $q->where('m.occurred_on', '<=', $cutoff))
             ->when($selection, fn ($q) => $q->whereIn('m.id', clone $selection))
             ->selectRaw("l.project_id, l.cycle_id, m.category_id, m.subcategory_id, DATE_FORMAT(m.occurred_on, '%Y-%m') AS period,
                 'covered_cents' AS effect, SUM(LEAST(l.covered_cents, COALESCE(m.budget_amount_cents, m.amount_cents))) AS amount")
@@ -122,6 +125,7 @@ final class FundActivity
         // El exceso se devuelve antes que la cobertura. Incluir el acumulado anterior incluso al consultar un solo mes.
         $refunds = $expenses->join('movements as r', 'r.original_movement_id', '=', 'm.id')
             ->whereNull('r.trashed_at')->where('r.type', MovementType::Refund)
+            ->when($cutoff, fn ($q) => $q->where('r.occurred_on', '<=', $cutoff))
             ->when($range, fn ($q) => $q->whereBetween('r.occurred_on', $range))
             ->when($selection, fn ($q) => $q->whereIn('r.id', clone $selection))
             ->selectRaw("l.project_id, l.cycle_id, m.category_id, m.subcategory_id, DATE_FORMAT(r.occurred_on, '%Y-%m') AS period,

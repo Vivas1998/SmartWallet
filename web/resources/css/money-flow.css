@@ -1,0 +1,120 @@
+.money-flow {
+    container-type: inline-size;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.money-flow [id] { scroll-margin-block-start: 84px; }
+.money-flow__panel, .money-flow__filters {
+    min-width: 0;
+    background: var(--color-surface);
+    padding: clamp(14px, 2vw, 22px);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+}
+.money-flow__filters, .money-flow__summary {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.money-flow__filters {
+    grid-template-columns: minmax(165px, 1fr) minmax(160px, .9fr) auto auto;
+    align-items: end;
+}
+.money-flow__filters:has(.money-flow__selection[open]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.money-flow__filters .field { min-width: 0; }
+.money-flow__filters .field__control { min-width: 0; width: 100%; }
+.money-flow__selection { padding-block: 12px; }
+.money-flow__selection[open] { grid-column: 1 / -1; }
+.money-flow__selection summary {
+    color: var(--color-primary-dark);
+    font-weight: 750;
+    cursor: pointer;
+}
+.money-flow__choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 8px;
+    margin-block: 14px;
+}
+.money-flow__choice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    background: var(--color-surface-muted);
+    cursor: pointer;
+}
+.money-flow__choice input { accent-color: var(--color-primary); width: 18px; height: 18px; flex-shrink: 0; }
+.money-flow__panel h3, .money-flow__panel dd { margin: 0; }
+.money-flow__panel h3 { font-size: 1.04rem; }
+.money-flow__summary .money-flow__panel { display: flex; flex-direction: column; }
+.money-flow__summary dl { display: flex; flex-direction: column; flex: 1; gap: 10px; }
+.money-flow__summary dl > div, .money-flow__heading {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+}
+.money-flow__summary dd { font-weight: 750; margin-left: auto; }
+.money-flow__result {
+    padding-top: 12px;
+    border-top: 1px solid var(--color-border);
+    margin-top: auto;
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+.money-flow__positive { color: var(--color-income); }
+.money-flow__negative { color: var(--color-danger); }
+.money-flow__detail { margin-block: 16px; }
+.money-flow__hint, .money-flow__table small {
+    color: var(--color-text-soft);
+    font-size: .88rem;
+    line-height: 1.55;
+    font-weight: 500;
+    display: block;
+}
+.money-flow__table { width: 100%; border-collapse: collapse; margin-block: 12px; }
+.money-flow__table :is(th, td) {
+    border-bottom: 1px solid var(--color-border);
+    text-align: right;
+    padding: 14px 10px;
+}
+.money-flow__table th:first-child { text-align: left; }
+.money-flow__table thead { font-size: .85rem; color: var(--color-text-soft); }
+.money-flow__table td { font-weight: 600; }
+.money-flow__table tfoot, .money-flow__selected { background: var(--color-primary-soft); }
+.money-flow__table tfoot td { font-weight: 800; }
+
+@container (max-width: 830px) {
+    .money-flow__filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 660px) {
+    .money-flow__summary { grid-template-columns: minmax(0, 1fr); }
+    .money-flow__table, .money-flow__table :is(tbody, tfoot, tr, th, td) { display: block; }
+    .money-flow__table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+    .money-flow__table tr { border-top: 1px solid var(--color-border); padding: 10px 6px; }
+    .money-flow__table :is(th, td) { border: 0; padding: 4px 0; }
+    .money-flow__table td {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 4px 10px;
+    }
+    .money-flow__table td::before { content: attr(data-label); font-size: .87rem; color: var(--color-text-soft); }
+}
+@container (max-width: 420px) {
+    .money-flow .money-flow__filters, .money-flow__filters:has(.money-flow__selection[open]) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

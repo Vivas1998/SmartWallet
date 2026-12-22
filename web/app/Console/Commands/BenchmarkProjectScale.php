@@ -13,6 +13,13 @@ use App\Actions\Movements\MovementBatchReview;
 use App\Actions\Projects\CreateProject;
 use App\Actions\Reports\BuildFinancialReport;
 use App\Actions\Reports\BuildProjectMonthSummary;
+use App\Actions\Reports\Statistics\AnalyzeSpending;
+use App\Actions\Reports\Statistics\BuildIndicatorTimeline;
+use App\Actions\Reports\Statistics\BuildMoneyFlow;
+use App\Actions\Reports\Statistics\BuildPeriodComparison;
+use App\Actions\Reports\Statistics\BuildReportDetail;
+use App\Actions\Reports\Statistics\ComparisonPeriods;
+use App\Actions\Reports\Statistics\StatisticsMonth;
 use App\Enums\CategoryType;
 use App\Enums\FinancialAccountType;
 use App\Enums\MovementType;
@@ -119,6 +126,12 @@ final class BenchmarkProjectScale extends Command
 
         if (! $this->measureBudgets($project, $month, $reports, $scenario)) {
             $this->error('Los gastos del evento, la cobertura o el consumo anual no coinciden con los datos de prueba.');
+
+            return self::FAILURE;
+        }
+
+        if (! $this->measureStatistics($project, $month->subMonth())) {
+            $this->error('Los informes de estadísticas no concuerdan con los gastos o los saldos del proyecto de prueba.');
 
             return self::FAILURE;
         }
@@ -415,6 +428,51 @@ final class BenchmarkProjectScale extends Command
 
         return $expected > 0 && $available === 0 && $spent === $expected
             && $annual['expense_cents'] === $thisYear && $annual['consumed_cents'] === 0;
+    }
+
+    /** Usa el último mes completo para que la muestra no dependa del día de ejecución. */
+    private function measureStatistics(Project $project, CarbonImmutable $month): bool
+    {
+        $viewer = $project->activeMembers()->sole();
+        $period = StatisticsMonth::through($month);
+        $query = ['mode' => 'average_6', 'month' => $month->format('Y-m'), 'day' => 28];
+        $compare = function () use ($project, $viewer, $query): array {
+            $plan = app(ComparisonPeriods::class)->resolve($query) + ['actualOnly' => true];
+
+            return $plan + app(BuildPeriodComparison::class)->handle($project, $viewer, $plan, [])
+                + ['periodQuery' => $query, 'filters' => []];
+        };
+        $analysis = $detail = $series = $flow = null;
+        $this->measure('Gasto frente a la media de 6 meses', 2500, function () use ($compare, $project, &$analysis): void {
+            $data = $compare();
+            $names = $project->categories()->whereNotNull('parent_id')->pluck('name', 'id');
+            $analysis = app(AnalyzeSpending::class)->handle($data['comparisons'][0], $data['samples'], $names);
+        });
+        $this->measure('Detalle paginado del gasto', 2500, function () use ($compare, $project, &$detail): void {
+            $detail = app(BuildReportDetail::class)->handle($project, $compare(), [
+                'source' => 'spending', 'metric' => 'expense_cents', 'item' => 0,
+            ]);
+        });
+        $this->measure('Indicadores de 12 meses', 2500, function () use ($project, $viewer, $month, &$series): void {
+            $series = app(BuildIndicatorTimeline::class)->handle($project, $viewer, $month->subMonths(11), $month)['timeline'];
+        });
+        $this->measure('Saldo, presupuesto y gastos', 1200, function () use ($project, $viewer, $period, &$flow): void {
+            $flow = app(BuildMoneyFlow::class)->handle($project, $viewer, $period, ['group' => 'expenses']);
+        });
+
+        // En este conjunto solo hay gastos ordinarios, sin devoluciones ni adelantos.
+        $expenses = $project->movements()->where('type', MovementType::Expense)
+            ->where('occurred_on', '>=', $month->toDateString());
+        $cut = (int) (clone $expenses)->where('occurred_on', '<=', $month->day(28)->toDateString())->sum('amount_cents');
+        $full = (int) $expenses->where('occurred_on', '<=', $period->end->toDateString())->sum('amount_cents');
+        $last = $series->last();
+
+        return $analysis['periods'] === 6 && $analysis['summary']['current']['net_cents'] === $cut
+            && $detail['values'][0] === $cut && $detail['entries']->isNotEmpty()
+            && $series->count() === 12 && count($last['values']) === 10 && $last['report']['expense_cents'] === $full
+            && $flow['balanced'] && $flow['entries']->isNotEmpty() && $flow['report']['expense_cents'] === $full
+            && $flow['report']['consumed_cents'] === $last['report']['consumed_cents']
+            && $flow['closing'] === $flow['opening'] + $flow['added'] + $flow['change'];
     }
 
     /** Incluye los controles y la escritura reales, tras medir el conjunto de datos original. */

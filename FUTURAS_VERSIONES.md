@@ -1,12 +1,12 @@
 # Mejoras y futuras versiones
 
-Creado el 13 de septiembre de 2026. Plan revisado el 20 de diciembre de 2026.
+Creado el 13 de septiembre de 2026. Plan revisado el 22 de diciembre de 2026.
 
 ## Plan de entregas
 
-La versión del repositorio es la [1.7.1](CHANGELOG.md#171--2026-12-20).
-La [revisión en Chrome](TRANSFERENCIAS_ENTRE_PROYECTOS.md#revisión-en-chrome)
-se realizó en un entorno de pruebas independiente del servidor.
+La versión del repositorio es la [1.8.0](CHANGELOG.md#180--2026-12-22).
+La [validación local](ACEPTACION_1_8.md) se realizó en un entorno de pruebas
+independiente del servidor.
 Se trabaja en la serie 1.x, una entrega cada vez. Antes de programar cada
 bloque se revisarán su comportamiento y sus pruebas. Las versiones indican
 el orden previsto, sin fechas de entrega.
@@ -19,7 +19,7 @@ el orden previsto, sin fechas de entrega.
 | 1.6.0 | [Movimientos avanzados](REQUISITOS_1_6.md). Favoritos, edición masiva, borradores y filtros guardados (2, 4, 5 y 18) | [Siete bloques comprobados en desarrollo local](ACEPTACION_1_6.md) |
 | 1.7.0 | [Presupuestos avanzados](REQUISITOS_1_7.md). Fondos para gastos anuales y presupuestos de eventos o viajes (9 y 10) | [Ocho bloques comprobados en desarrollo local](ACEPTACION_1_7.md) |
 | 1.7.1 | [Reembolso de varios adelantos con una transferencia entre proyectos](TRANSFERENCIAS_ENTRE_PROYECTOS.md#reembolsar-adelantos-en-la-171) | [Comprobada en Chrome y MySQL de pruebas](TRANSFERENCIAS_ENTRE_PROYECTOS.md#revisión-en-chrome) |
-| 1.8.0 | Estadísticas. Comparaciones parciales, explicación del gasto, indicadores y diferencias entre saldo y presupuesto (13, 14, 16 y 20) | Planificada |
+| 1.8.0 | [Estadísticas](REQUISITOS_1_8.md). Comparaciones parciales, explicación del gasto, indicadores y diferencias entre saldo y presupuesto (13, 14, 16 y 20) | [Ocho bloques comprobados en desarrollo local](ACEPTACION_1_8.md) |
 | 1.9.0 | Panel personalizable, evolución del patrimonio y simulación de cambios económicos (17, 12 y 11) | Planificada |
 
 Las [13 mejoras seleccionadas](#mejoras-elegidas-para-próximas-versiones)
@@ -242,7 +242,13 @@ se realizó en desarrollo local. Los ajustes 1.3.4 a 1.3.8 incluyen correcciones
 Selección del 13/12/2026. El [plan de entregas](#plan-de-entregas) distribuye
 estas 13 mejoras entre la 1.6.0 y la 1.9.0. Las mejoras 2, 4, 5 y 18 se
 comprobaron en la [1.6.0](ACEPTACION_1_6.md) y las mejoras 9 y 10 en la
-[1.7.0](ACEPTACION_1_7.md). Quedan siete por implementar.
+[1.7.0](ACEPTACION_1_7.md). La [1.8.0](ACEPTACION_1_8.md) incorpora la
+mejora 13 de [comparaciones entre periodos](REQUISITOS_1_8.md#bloque-2-comparaciones-entre-periodos).
+La mejora 14 reúne el [análisis por categorías](REQUISITOS_1_8.md#bloque-3-análisis-del-gasto)
+y las [explicaciones con acceso a operaciones](REQUISITOS_1_8.md#bloque-4-explicaciones-y-detalle-de-importes).
+La mejora 16 incorpora los [indicadores financieros y objetivos personales](REQUISITOS_1_8.md#bloque-5-indicadores-financieros).
+La mejora 20 explica las [diferencias entre saldo y presupuesto](REQUISITOS_1_8.md#bloque-6-saldo-y-presupuesto).
+Quedan tres mejoras por completar, las 11, 12 y 17.
 
 | N.º | Mejora | Comportamiento previsto |
 |---:|---|---|
@@ -258,13 +264,14 @@ comprobaron en la [1.6.0](ACEPTACION_1_6.md) y las mejoras 9 y 10 en la
 | 16 | Indicadores financieros personales | Consultar tasas de ahorro e inversión, cuotas respecto a ingresos, peso de gastos fijos, gasto diario y por compra, meses de gastos cubiertos y días sin gasto. Definir objetivos y ver su evolución. |
 | 17 | Panel principal personalizable | Permitir que cada usuario elija, oculte y ordene los bloques del resumen de cada proyecto sin modificar el panel del resto de miembros. |
 | 18 | Filtros guardados y búsquedas favoritas | Reutilizar combinaciones de filtros y periodos relativos, como los últimos 30 días o el año actual, aplicando los permisos vigentes en cada consulta. |
-| 20 | Diferencias entre saldo y presupuesto | [¿Dónde se ha ido mi dinero?](#dónde-se-ha-ido-mi-dinero) permitirá distinguir los movimientos de dinero del consumo del presupuesto y consultar los apuntes que explican cada importe. |
+| 20 | Diferencias entre saldo y presupuesto | [¿Dónde se ha ido mi dinero?](#dónde-se-ha-ido-mi-dinero) permite distinguir los movimientos de dinero del consumo del presupuesto y consultar los apuntes que explican cada importe. |
 
 ### Dónde se ha ido mi dinero
 
-La mejora 20 explicará cómo se pasa del saldo inicial al final y qué
-operaciones han consumido presupuesto. Cada fila permitirá abrir los
-movimientos correspondientes del proyecto y periodo seleccionados.
+La [mejora 20](REQUISITOS_1_8.md#bloque-6-saldo-y-presupuesto) explica cómo
+se pasa del saldo inicial al final y qué operaciones han consumido presupuesto.
+Cada fila permite abrir los movimientos o ajustes correspondientes del proyecto
+y periodo seleccionados.
 
 Ejemplo de un proyecto personal con una aportación a otro proyecto y un
 adelanto íntegramente recuperable. La columna bancaria refleja la cuenta
@@ -282,7 +289,7 @@ corriente de origen.
 De los 1.405 € que salieron de la cuenta, 955 € corresponden a la aportación
 común, la inversión y el adelanto. Los 450 € restantes consumen presupuesto.
 Si se consultan varias cuentas del mismo proyecto, las transferencias entre
-las cuentas seleccionadas se compensarán en la variación conjunta.
+las cuentas seleccionadas se compensan en la variación conjunta.
 
 ## Serie 2.x tras la 1.9.0
 
@@ -465,3 +472,11 @@ de seguridad en las versiones que corresponda.
 | 17-12-2026 | Se comprueba el [bloque 7 de la 1.7.0](REQUISITOS_1_7.md#bloque-7-integración-de-fondos-y-eventos). | Consultar gasto y consumo en todas las vistas, filtrar y exportar por fondo y evento, reservar sobrante y trasladar saldo entre ciclos. |
 | 20-12-2026 | Se completa la [aceptación de la 1.7.0](ACEPTACION_1_7.md) en desarrollo local. | Se han comprobado las mejoras 9 y 10, la actualización, la accesibilidad y el rendimiento. La siguiente entrega prevista es la 1.8.0. |
 | 20-12-2026 | Se integra la [1.7.1](TRANSFERENCIAS_ENTRE_PROYECTOS.md#reembolsar-adelantos-en-la-171) en desarrollo local. | Se pueden vincular varias comidas a un solo reembolso y cargar el presupuesto común. La 1.8.0 conserva su alcance de estadísticas. |
+| 20-12-2026 | Se aprueban las [14 decisiones de la 1.8.0](REQUISITOS_1_8.md#decisiones-confirmadas). | El bloque 1 incorpora la base de cálculo y las preferencias. El siguiente paso son las comparaciones de periodos. |
+| 21-12-2026 | Se integra la mejora 13 en el [bloque 2 de la 1.8.0](REQUISITOS_1_8.md#bloque-2-comparaciones-entre-periodos). | Comparaciones parciales, medias e intervalos personalizados. Sigue el análisis por categorías y compras. |
+| 21-12-2026 | Se comprueba el [bloque 3 de la 1.8.0](REQUISITOS_1_8.md#bloque-3-análisis-del-gasto). | El análisis separa el número de compras, el importe medio, las devoluciones y otros cargos por categoría. |
+| 21-12-2026 | Se completa la mejora 14 en el [bloque 4 de la 1.8.0](REQUISITOS_1_8.md#bloque-4-explicaciones-y-detalle-de-importes). | Explicaciones locales del cambio y detalle de importes con acceso a las operaciones de origen. |
+| 21-12-2026 | Se integra la mejora 16 en el [bloque 5 de la 1.8.0](REQUISITOS_1_8.md#bloque-5-indicadores-financieros). | Diez indicadores, objetivos privados por proyecto, evolución mensual y consulta de los datos de origen. Sigue «¿Dónde se ha ido mi dinero?». |
+| 21-12-2026 | Se integra la mejora 20 en el [bloque 6 de la 1.8.0](REQUISITOS_1_8.md#bloque-6-saldo-y-presupuesto). | El informe compara los saldos de las cuentas seleccionadas con el consumo mensual del proyecto y enlaza cada grupo con su origen. |
+| 21-12-2026 | Se comprueba el [bloque 7 de la 1.8.0](REQUISITOS_1_8.md#bloque-7-gráficas-y-navegación). | Gráficas con tablas, filtros individuales y navegación por teclado en las seis pestañas de Informes. Queda la validación final. |
+| 22-12-2026 | Se documenta la [validación local de la 1.8.0](ACEPTACION_1_8.md). | Se contrastan las seis pestañas, las tres vías de instalación y los 17 recorridos con hasta 100.000 movimientos. |

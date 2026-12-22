@@ -29,15 +29,22 @@
 - [1.7.0 · Presupuestos avanzados](ACEPTACION_1_7.md). [Fondos y ciclos](REQUISITOS_1_7.md#bloque-2-gestión-de-fondos), [cuotas y recuperación al arrancar](REQUISITOS_1_7.md#bloque-3-cuotas-y-renovación-de-fondos), [pagos y devoluciones](REQUISITOS_1_7.md#bloque-4-pagos-con-fondos-y-presupuesto-mensual), [eventos y viajes](REQUISITOS_1_7.md#bloque-5-eventos-y-viajes) con límites, etiquetas y [asignación individual y en lote](REQUISITOS_1_7.md#bloque-6-gastos-vinculados-a-eventos-y-fondos). El [cierre y los informes](REQUISITOS_1_7.md#bloque-7-integración-de-fondos-y-eventos) distinguen gasto y consumo. Se puede reservar sobrante para fondos y trasladar saldo entre ciclos. Los ocho bloques se comprobaron en desarrollo local, incluida la actualización desde 1.6.0 y la prueba con 100.000 movimientos.
 - [1.7.1 · Reembolsos entre proyectos](TRANSFERENCIAS_ENTRE_PROYECTOS.md#reembolsar-adelantos-en-la-171). Una transferencia nueva o existente compensa uno o varios adelantos. Incluye reparto manual o por antigüedad, imputación opcional al presupuesto de origen, revisión y desvinculación conjunta. [Pruebas con dos comidas](web/tests/Feature/TransferReimbursementTest.php) y [revisión en Chrome](TRANSFERENCIAS_ENTRE_PROYECTOS.md#revisión-en-chrome).
 - En Proxmox, el 17/12/2026 se comprobó que el planificador de SmartWallet 1.4.0 recuperó una operación pendiente con la fecha original del 16/12. [Registro del servidor](../../infraestructura/2026-servidor-pruebas/FUNCIONES.md#integradas).
+- [1.8.0 · Bloque 1](REQUISITOS_1_8.md#bloque-1-comprobado-en-mysql-temporal). Consultas internas hasta un día concreto, fórmulas de diez indicadores y preferencias privadas por persona y proyecto. Probado en MySQL temporal, sin cambios visibles en la web.
+- [1.8.0 · Bloque 2](REQUISITOS_1_8.md#bloque-2-comparaciones-entre-periodos). Informes permite comparar hasta el mismo día, con el año anterior, con las medias de 3 o 6 meses y con intervalos elegidos. Conserva los meses y años completos. [Pruebas del comparador](web/tests/Feature/PeriodComparisonTest.php) y revisión en navegador con datos ficticios.
+- [1.8.0 · Bloque 3](REQUISITOS_1_8.md#bloque-3-análisis-del-gasto). En Informes, «Análisis del gasto» compara el gasto neto, la frecuencia y el importe medio por categoría y subcategoría. Separa el efecto de comprar más veces, el cambio del importe medio, las devoluciones y otros cargos. [Pruebas del análisis](web/tests/Feature/SpendingAnalysisTest.php) y revisión en navegador con datos ficticios.
+- [1.8.0 · Bloque 4](REQUISITOS_1_8.md#bloque-4-explicaciones-y-detalle-de-importes). «Análisis del gasto» explica el cambio de la categoría que más varió. Las cifras de «Comparar» y «Análisis del gasto» permiten consultar pagos, devoluciones, imputaciones, límites y ajustes de fondos con sus fuentes. [Pruebas del detalle](web/tests/Feature/ReportDetailTest.php) y revisión en navegador con datos ficticios.
+- [1.8.0 · Bloque 5](REQUISITOS_1_8.md#bloque-5-indicadores-financieros). «Informes → Indicadores» muestra diez indicadores mensuales con su cálculo y evolución. Cada persona puede fijar objetivos y elegir gastos fijos y cuentas líquidas por proyecto. [Pruebas de indicadores](web/tests/Feature/IndicatorDashboardTest.php) y revisión en navegador con datos ficticios.
+- [1.8.0 · Bloque 6](REQUISITOS_1_8.md#bloque-6-saldo-y-presupuesto). «Informes → Saldo y presupuesto» explica la variación de una o varias cuentas y el consumo mensual del proyecto. Permite consultar los movimientos, las imputaciones y los ajustes de fondos que justifican las diferencias. [Pruebas de conciliación](web/tests/Feature/MoneyFlowTest.php) y revisión en navegador con datos ficticios.
+- [1.8.0 · Bloque 7](REQUISITOS_1_8.md#bloque-7-gráficas-y-navegación). Las seis pestañas de Informes incluyen gráficas con sus cifras en tablas. Anual e Indicadores permiten explorar cada mes con teclado o controles táctiles. Los filtros se pueden quitar por separado. [Pruebas de visualización](web/tests/Feature/ReportVisualTest.php) y revisión en navegador con ambos temas.
+- [1.8.0 · Bloque 8](ACEPTACION_1_8.md). Se comprobaron los importes de los seis informes, la actualización desde 1.7.1, la instalación por DDL y por migraciones y la [accesibilidad de las vistas con zoom al 200 %](ACEPTACION_1_8.md#interfaz-y-accesibilidad). El [banco de rendimiento](PRUEBAS_RENDIMIENTO.md#estadísticas-en-180) incluye los cuatro recorridos nuevos y superó los 17 objetivos con 100.000 movimientos.
 
 ## Pendientes
 
-### Versiones 1.8.0 y 1.9.0
+### Versión 1.9.0
 
-Quedan siete de las [13 mejoras elegidas](FUTURAS_VERSIONES.md#mejoras-elegidas-para-próximas-versiones),
-distribuidas entre las dos próximas entregas del [plan](FUTURAS_VERSIONES.md#plan-de-entregas).
+Quedan tres de las [13 mejoras elegidas](FUTURAS_VERSIONES.md#mejoras-elegidas-para-próximas-versiones),
+previstas para la 1.9.0.
 
-- **1.8.0 · Estadísticas.** Comparaciones hasta el mismo día, explicación del gasto, indicadores personales y [diferencias entre saldo y presupuesto](FUTURAS_VERSIONES.md#dónde-se-ha-ido-mi-dinero).
 - **1.9.0 · Personalización y simulación.** Panel por usuario y proyecto, evolución del patrimonio y simulador de cambios económicos.
 
 ### Comprobaciones del despliegue

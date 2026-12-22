@@ -859,3 +859,49 @@ Por decisión del propietario se entrega este ajuste como 1.7.1. La 1.8.0 sigue
 reservada para estadísticas. El presupuesto se imputa una sola vez en el origen.
 La ficha y las asignaciones individuales pertenecen exclusivamente al destino.
 Al desvincular se revierten los efectos del reparto y se conservan ambos apuntes.
+
+## Estadísticas de la 1.8.0
+
+El 20/12/2026 se aprobaron las [14 decisiones y el plan de ocho bloques](REQUISITOS_1_8.md).
+Las estadísticas se integrarán en Informes. Las consultas partirán del mismo
+historial que los informes mensuales. Las preferencias de cada miembro se
+guardarán por proyecto y no alterarán los movimientos ni el presupuesto.
+La [migración 29](web/database/migrations/2026_12_20_000200_create_statistics_preferences_table.php)
+solo añade una tabla vacía.
+
+El [análisis del gasto](REQUISITOS_1_8.md#bloque-3-análisis-del-gasto) cuenta
+cada compra por su parte propia. Para repartir la variación se valoran
+primero las compras actuales al importe medio de referencia. Se muestran
+aparte las devoluciones y los cargos de créditos y adelantos. Así se puede
+contrastar el resultado con el gasto neto del informe del mismo intervalo.
+
+El [detalle de importes](REQUISITOS_1_8.md#bloque-4-explicaciones-y-detalle-de-importes)
+vuelve a comprobar la pertenencia al proyecto y calcula el importe y las
+operaciones en una misma transacción de lectura. El enlace conserva los
+periodos y filtros. Las explicaciones describen la categoría con mayor
+variación absoluta para que un pago fijo de otra categoría, como el alquiler,
+no distorsione la interpretación del cambio.
+
+Los [indicadores](REQUISITOS_1_8.md#bloque-5-indicadores-financieros) usan las
+cifras del proyecto completo. Cada persona elige sus propios objetivos,
+gastos fijos y cuentas líquidas. La selección actual se aplica a todos los
+meses para que la comparación mantenga el mismo criterio. La cobertura
+reconstruye el saldo en cada fecha y descuenta una sola vez las reservas
+disponibles del proyecto. El historial y los límites presupuestarios se
+conservan al cambiar las preferencias.
+
+En [Saldo y presupuesto](REQUISITOS_1_8.md#bloque-6-saldo-y-presupuesto)
+la selección de cuentas determina la variación del saldo neto. El presupuesto
+se calcula para todo el proyecto. El consumo de las cuentas que se dejan
+fuera se muestra por separado para que el total se pueda verificar con el
+presupuesto mensual. Las inversiones externas se pueden seleccionar y las
+tarjetas de crédito se suman como deuda. Los traspasos se compensan por
+movimiento antes de sumar entradas y salidas.
+
+Las [gráficas de Informes](REQUISITOS_1_8.md#bloque-7-gráficas-y-navegación)
+usan HTML, SVG y CSS locales. Blade genera las cifras, las tablas y las
+posiciones de cada serie a partir del mismo informe. JavaScript solo
+gestiona la selección y el foco. La escala incluye el cero y conserva
+los valores negativos. Una serie se interrumpe cuando falta un dato.
+Los objetivos siguen siendo privados y las tablas se pueden consultar
+con JavaScript desactivado.

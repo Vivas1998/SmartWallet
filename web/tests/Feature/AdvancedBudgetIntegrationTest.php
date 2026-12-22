@@ -52,6 +52,26 @@ class AdvancedBudgetIntegrationTest extends TestCase
         self::assertSame(4000, $year['months'][0]['consumed_cents']);
         self::assertSame(-4000, $year['months'][1]['consumed_cents']);
         self::assertSame(1000, $year['months'][1]['funds']['replenished_cents']);
+        $range = $this->get(route('reports.compare', [$this->project, 'mode' => 'custom',
+            'from' => '2026-01-16', 'to' => '2026-02-15', 'reference_from' => '2026-01-15', 'reference_to' => '2026-01-15',
+        ] + $filters))->assertOk()->viewData('comparisons');
+        self::assertSame([-5000, 52000], $range->pluck('expense_cents')->all());
+        self::assertSame([-4000, 4000], $range->pluck('consumed_cents')->all());
+        self::assertSame(0, $range[0]['funds']['covered_cents']);
+        self::assertSame(1000, $range[0]['funds']['replenished_cents']);
+        $summary = $this->get(route('reports.spending', [$this->project, 'mode' => 'custom',
+            'from' => '2026-01-15', 'to' => '2026-02-15', 'reference_from' => '2025-12-01', 'reference_to' => '2025-12-31',
+        ] + $filters))->assertOk()->viewData('analysis')['summary']['current'];
+        self::assertSame(1, $summary['total_purchases']);
+        self::assertSame(52000, $summary['ticket_cents']);
+        self::assertSame(47000, $summary['net_cents']);
+        $detail = $this->get(route('reports.detail', [$this->project, 'mode' => 'custom', 'source' => 'compare',
+            'metric' => 'consumed_cents', 'item' => 0, 'from' => '2026-01-15', 'to' => '2026-02-15',
+            'reference_from' => '2025-12-01', 'reference_to' => '2025-12-31',
+        ] + $filters))->assertOk()->assertSee('Pago cubierto')->assertSee('Reposición');
+        self::assertSame(47000, $detail->viewData('entries')->sum('amount'));
+        self::assertSame(-47000, $detail->viewData('adjustments')->sum('amount'));
+        self::assertSame(0, $detail->viewData('values')[0]);
         $this->get(route('reports.compare', [$this->project] + $filters))->assertOk();
     }
 

@@ -79,6 +79,12 @@ class ReportManagementTest extends TestCase
         $this->actingAs($owner)->get(route('reports.monthly', ['project' => $project, 'month' => '2026-09']))
             ->assertOk()->assertSee('450,00 €')->assertSee('Operaciones separadas')->assertSee('Alimentación')
             ->assertSee('aria-current="page"', false);
+        $investmentPage = $this->get(route('reports.indicators', [$project, 'indicator' => 'investment_rate',
+            'source' => 'investment_withdrawal_cents', 'month' => '2026-09',
+        ]))->assertOk()->assertSee('Retirar inversión');
+        $this->assertSame(2000, $investmentPage->viewData('entries')->sum('amount'));
+        $this->assertSame(500, $investmentPage->viewData('current')['values']['investment_rate']);
+        $this->assertSame(155000, $investmentPage->viewData('current')['values']['monthly_savings']);
     }
 
     public function test_annual_report_keeps_future_planning_separate_from_elapsed_budget(): void

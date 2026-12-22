@@ -5,6 +5,10 @@
 @import './advance-collection.css';
 @import './advance-settlement.css';
 @import './advance-report.css';
+@import './spending-analysis.css';
+@import './indicators.css';
+@import './money-flow.css';
+@import './report-charts.css';
 @import './advance-history.css';
 @import './net-worth.css';
 @import './project-transfers.css';
@@ -2920,7 +2924,12 @@ select {
 
 .report-tabs {
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
+    max-width: 100%;
+    overflow-x: auto;
+    scroll-padding-inline: 5px;
+    white-space: nowrap;
     width: fit-content;
     margin: 22px 0;
     padding: 5px;
@@ -2930,6 +2939,7 @@ select {
 }
 
 .report-tabs__link {
+    flex-shrink: 0;
     padding: 9px 16px;
     border-radius: 10px;
     color: var(--color-text-soft);
@@ -2939,6 +2949,22 @@ select {
 
 .report-tabs__link:hover { color: var(--color-primary-dark); }
 .report-tabs__link--active { color: var(--color-primary-dark); background: var(--color-surface); box-shadow: 0 2px 8px color-mix(in srgb, var(--color-primary) 10%, transparent); }
+@media (max-width: 1140px) {
+    .report-tabs {
+        display: grid;
+        width: 100%;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        white-space: normal;
+    }
+    .report-tabs__link {
+        display: grid;
+        place-items: center;
+        min-height: 44px;
+        padding-inline: 6px;
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+}
 .report-period-switcher { margin-top: 0; }
 .report-filter { margin-bottom: 22px; }
 
@@ -2982,11 +3008,9 @@ select {
 
 .category-chart { display: grid; gap: 11px; margin-bottom: 22px; }
 .category-chart__row { display: grid; grid-template-columns: minmax(110px, 180px) minmax(140px, 1fr) minmax(90px, auto); align-items: center; gap: 12px; color: inherit; text-decoration: none; }
-a.category-chart__row:hover .category-chart__label { color: var(--color-primary-dark); text-decoration: underline; }
-.category-chart__label { min-width: 0; overflow: hidden; font-size: 0.88rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.category-chart__track { height: 12px; overflow: hidden; border-radius: 999px; background: var(--color-surface-muted); }
-.category-chart__bar { display: block; width: var(--bar-width); height: 100%; border-radius: inherit; background: var(--bar-color); }
-.category-chart__row strong { text-align: right; }
+.category-chart__label { min-width: 0; font-size: .88rem; font-weight: 700; overflow-wrap: anywhere; }
+.category-chart__dot { display: inline-block; width: .66rem; height: .66rem; border-radius: 50%; margin-right: .4rem; }
+.category-chart__row strong { text-align: right; overflow-wrap: anywhere; }
 .report-table-wrap { margin-top: 18px; }
 
 .special-operation-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -2996,35 +3020,33 @@ a.category-chart__row:hover .category-chart__label { color: var(--color-primary-
 .special-operation small { color: var(--color-text-soft); }
 .special-operation strong { overflow-wrap: anywhere; }
 
-.line-chart { padding: 18px; border: 1px solid var(--color-border); border-radius: 17px; background: var(--color-surface); }
-.line-chart svg { display: block; width: 100%; height: auto; min-height: 210px; overflow: visible; }
-.line-chart text { fill: var(--color-text-soft); font-size: 11px; }
-.line-chart__axis { stroke: var(--color-border); stroke-width: 1.5; }
-.line-chart__line { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-.line-chart__line--income { stroke: var(--color-series-income); }
-.line-chart__line--expense { stroke: var(--color-series-expense); }
-.line-chart__legend { display: flex; justify-content: center; gap: 20px; color: var(--color-text-soft); font-size: 0.85rem; }
-.line-chart__legend span { display: inline-flex; align-items: center; gap: 7px; }
-.line-chart__key { width: 18px; height: 4px; border-radius: 999px; }
-.line-chart__key--income { background: var(--color-series-income); }
-.line-chart__key--expense { background: var(--color-series-expense); }
 
 .comparison-form { display: grid; gap: 18px; }
-.comparison-form__periods { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
-.comparison-form__filters { padding-top: 16px; border-top: 1px solid var(--color-border); }
-.comparison-chart { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 22px 0; }
+.comparison-form__periods { display: flex; flex-wrap: wrap; gap: 12px; }
+.comparison-form__periods > button { align-self: flex-end; min-height: 48px; }
+.comparison-form__periods > .field { flex: 1 1 212px; min-width: 0; }
+.comparison-form__periods > .comparison-form__mode { flex-basis: 270px; }
+.comparison-form__periods > .comparison-form__day { flex: .5 1 115px; }
+.comparison-form__periods [hidden] { display: none; }
+.comparison-form__actions { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.comparison-form__filters { flex: 1 1 160px; min-width: 0; }
+.comparison-form__filters summary { padding-block: 12px; cursor: pointer; }
+.comparison-form__filters[open] { flex-basis: 100%; }
+.comparison-form__filters[open] + button { margin-left: auto; }
+.comparison-note { margin: 16px 0 0; color: var(--color-text-soft); font-size: .9rem; line-height: 1.55; }
+.comparison-note--warning { padding: 12px 16px; border-radius: 12px; color: var(--color-warning); background: var(--color-warning-soft); }
+.comparison-chart { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; margin: 22px 0; }
+.comparison-card__dates { display: block; margin-top: 5px; font-size: .84rem; color: var(--color-text-soft); }
+.comparison-card__samples summary { cursor: pointer; }
+.comparison-card__samples ul { display: grid; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; font-size: .85rem; }
+.comparison-card__samples li { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
 .comparison-card { display: flex; min-width: 0; flex-direction: column; gap: 17px; padding: 19px; border: 1px solid var(--color-border); border-radius: 17px; background: var(--color-surface); box-shadow: var(--shadow-card); }
-.comparison-card__heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.comparison-card__heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .comparison-card__heading h2 { margin: 0; font-size: 1.1rem; }
 .comparison-card__bars { display: grid; gap: 12px; }
 .comparison-card__bars > div { display: grid; grid-template-columns: 82px 1fr; gap: 5px 10px; align-items: center; }
 .comparison-card__bars span { color: var(--color-text-soft); font-size: 0.78rem; font-weight: 700; }
 .comparison-card__bars strong { grid-column: 2; font-size: 0.86rem; }
-.comparison-card__track { height: 9px; overflow: hidden; border-radius: 999px; background: var(--color-surface-muted); }
-.comparison-card__bar { display: block; width: var(--bar-width); height: 100%; border-radius: inherit; }
-.comparison-card__bar--budget { background: var(--color-series-budget); }
-.comparison-card__bar--expense { background: var(--color-series-expense); }
-.comparison-card__bar--income { background: var(--color-series-income); }
 .comparison-card__variation { display: grid; gap: 3px; margin: 0; padding-top: 13px; border-top: 1px solid var(--color-border); }
 .comparison-card__variation small { color: var(--color-text-soft); }
 .comparison-card__variation strong { font-size: 0.88rem; }
@@ -3034,21 +3056,20 @@ a.category-chart__row:hover .category-chart__label { color: var(--color-primary-
 
 @media (max-width: 1180px) {
     .report-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .comparison-form__periods { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 760px) {
     .report-metrics,
     .period-comparisons,
     .special-operation-grid { grid-template-columns: 1fr 1fr; }
-    .comparison-form__periods { grid-template-columns: 1fr 1fr; }
-    .category-chart__row { grid-template-columns: minmax(90px, 130px) 1fr; }
+    .category-chart__row { grid-template-columns: minmax(0, 40%) minmax(0, 1fr); }
     .category-chart__row strong { grid-column: 2; font-size: 0.84rem; }
 }
 
 @media (max-width: 520px) {
-    .report-tabs { width: 100%; }
-    .report-tabs__link { flex: 1; padding-inline: 8px; text-align: center; }
+    .comparison-form__periods { display: grid; }
+    .comparison-form__actions > * { width: 100%; }
+    .report-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .report-metrics,
     .period-comparisons,
     .special-operation-grid,

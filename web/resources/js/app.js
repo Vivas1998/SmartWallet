@@ -5,6 +5,7 @@ import './advance-collection.js';
 import './advance-settlement.js';
 import './transfer-reimbursement.js';
 import './navigation.js';
+import './report-trends.js';
 import './alerts.js';
 import './budget-funds.js';
 import './budget-events.js';
@@ -353,27 +354,44 @@ document.querySelectorAll('[data-recurrence-form], [data-planned-form]').forEach
 
 document.querySelectorAll('[data-comparison-form]').forEach((form) => {
     const mode = form.querySelector('[data-comparison-mode]');
-    const periods = form.querySelectorAll('[data-comparison-period]');
+    const groups = form.querySelectorAll('[data-comparison-for]');
 
     const synchronizeComparisonPeriods = () => {
-        const usesMonths = mode.value === 'months';
-        periods.forEach((period) => {
-            period.type = usesMonths ? 'month' : 'number';
-            if (usesMonths) {
-                period.removeAttribute('min');
-                period.removeAttribute('max');
-                period.removeAttribute('step');
-            } else {
-                period.min = '1900';
-                period.max = '2199';
-                period.step = '1';
-                if (/^\d{4}-\d{2}$/.test(period.value)) period.value = period.value.slice(0, 4);
-            }
+        groups.forEach((group) => {
+            const active = group.dataset.comparisonFor.split(' ').includes(mode.value);
+            group.hidden = !active;
+            group.querySelector('input').disabled = !active;
         });
     };
 
     mode.addEventListener('change', synchronizeComparisonPeriods);
+    window.addEventListener('pageshow', synchronizeComparisonPeriods);
     synchronizeComparisonPeriods();
+});
+
+document.querySelectorAll('[data-flow-count]').forEach((count) => {
+    const accounts = count.closest('details');
+    const updateCount = () => {
+        count.textContent = accounts.querySelectorAll('input[type="checkbox"]:checked').length;
+    };
+
+    accounts.addEventListener('change', updateCount);
+    window.addEventListener('pageshow', updateCount);
+    updateCount();
+});
+
+document.querySelectorAll('[data-liquid-options]').forEach((options) => {
+    const form = options.closest('form');
+    const manual = form.querySelector('input[name="liquidity"][value="manual"]');
+    const showSelectedAccounts = () => {
+        options.hidden = !manual.checked;
+    };
+
+    form.querySelectorAll('input[name="liquidity"]').forEach((choice) => {
+        choice.addEventListener('change', showSelectedAccounts);
+    });
+    window.addEventListener('pageshow', showSelectedAccounts);
+    showSelectedAccounts();
 });
 
 document.querySelectorAll('[data-closure-allocation-form]').forEach((form) => {

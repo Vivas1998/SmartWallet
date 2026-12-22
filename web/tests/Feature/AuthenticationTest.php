@@ -22,7 +22,7 @@ class AuthenticationTest extends TestCase
         $this->get('/')->assertRedirect(route('login'));
     }
 
-    public function test_public_and_signed_in_pages_share_the_web_and_shortcut_icons(): void
+    public function test_public_and_signed_in_pages_share_the_version_and_icons(): void
     {
         $pages = [
             $this->get(route('login')),
@@ -32,6 +32,7 @@ class AuthenticationTest extends TestCase
 
         foreach ($pages as $page) {
             $page->assertOk()
+                ->assertSeeText(config('app.version').' ·')
                 ->assertSee('rel="shortcut icon" href="'.asset('favicon.ico'), false)
                 ->assertSee('href="'.asset('favicon.svg').'"', false)
                 ->assertSee('src="'.asset('favicon.svg').'"', false)

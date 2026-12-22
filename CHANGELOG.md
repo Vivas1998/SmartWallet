@@ -3,6 +3,17 @@
 Este documento sigue el formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto utiliza [versionado semántico](https://semver.org/lang/es/).
 
+## [1.8.0] — 2026-12-22
+
+Mejora funcional de Informes. [Ocho bloques de Estadísticas comprobados en desarrollo local](ACEPTACION_1_8.md).
+
+- **Comparar** permite contrastar periodos hasta el mismo día, consultar el año anterior y usar medias de tres o seis meses e intervalos personalizados.
+- **Análisis del gasto** explica qué ha cambiado por categoría y subcategoría, con el número de compras, el importe medio y las operaciones de origen.
+- **Indicadores** reúne diez medidas financieras con evolución mensual y objetivos privados por persona y proyecto.
+- **Saldo y presupuesto** explica qué operaciones han cambiado el saldo de las cuentas seleccionadas y qué parte consume el presupuesto del proyecto.
+- Las seis pestañas ofrecen gráficas y tablas de datos. Se pueden quitar filtros por separado y recorrer las gráficas mensuales con el teclado.
+- La migración 29 añade las preferencias de estadísticas. Se comprobaron el [DDL y la actualización desde 1.7.1](ACEPTACION_1_8.md#instalación-y-actualización) y el [rendimiento con 100.000 movimientos](PRUEBAS_RENDIMIENTO.md#estadísticas-en-180).
+
 ## [1.7.1] — 2026-12-20
 
 Ajuste de adelantos y transferencias entre proyectos solicitado para la 1.7.1.

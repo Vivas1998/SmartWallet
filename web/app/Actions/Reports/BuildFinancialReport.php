@@ -5,15 +5,19 @@ declare(strict_types=1);
 namespace App\Actions\Reports;
 
 use App\Actions\Budgets\FundActivity;
+use App\Actions\Reports\Statistics\StatisticsMonth;
 use App\Enums\FinancialAccountType;
 use App\Enums\GoalAllocationDirection;
 use App\Enums\MovementType;
 use App\Models\Movement;
 use App\Models\Project;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use InvalidArgumentException;
 
 final class BuildFinancialReport
 {
@@ -22,30 +26,55 @@ final class BuildFinancialReport
     /** @param array<string, int|null> $filters @return array<string, mixed> */
     public function month(Project $project, CarbonImmutable $month, array $filters = [], bool $withCategories = true): array
     {
-        return DB::transaction(fn () => $this->monthly($project, $month, $filters, $withCategories));
+        return DB::transaction(fn () => $this->period($project, $month->startOfMonth(), $month->endOfMonth(), $filters, $withCategories));
     }
 
-    private function monthly(Project $project, CarbonImmutable $month, array $filters, bool $withCategories): array
+    /** El límite presupuestario sigue siendo mensual aunque el informe termine antes. */
+    public function statistics(Project $project, User $viewer, StatisticsMonth $period, array $filters = [], bool $withCategories = false): array
     {
-        $month = $month->startOfMonth();
-        $payments = $this->movements($project, $month->endOfMonth(), $filters);
-        $advances = $this->advances->handle($project, $payments, $month, $month->endOfMonth(), $filters);
-        $base = $payments->where('movements.occurred_on', '>=', $month->toDateString());
+        return $this->interval($project, $viewer, $period->start, $period->end, $filters, $withCategories);
+    }
+
+    public function interval(Project $project, User $viewer, CarbonImmutable $start, CarbonImmutable $end, array $filters = [], bool $withCategories = true): array
+    {
+        Gate::forUser($viewer)->authorize('view', $project);
+        $start = $start->setTimezone('Europe/Madrid')->startOfDay();
+        $end = $end->setTimezone('Europe/Madrid')->endOfDay();
+        if ($start->isAfter($end) || $end->isAfter(CarbonImmutable::today('Europe/Madrid')->endOfDay())) {
+            throw new InvalidArgumentException('Las fechas del intervalo no son válidas.');
+        }
+
+        return DB::transaction(fn () => $this->period($project, $start, $end, $filters, $withCategories));
+    }
+
+    private function period(Project $project, CarbonImmutable $start, CarbonImmutable $end, array $filters, bool $withCategories): array
+    {
+        $payments = $this->movements($project, $end, $filters);
+        $advances = $this->advances->handle($project, $payments, $start, $end, $filters);
+        $base = $payments->where('movements.occurred_on', '>=', $start->toDateString());
         $stats = $this->withAdvances($this->aggregate($base), $advances['summary']);
-        $funds = $this->funds->totals($this->funds->forReport($project, $month, $month->endOfMonth(), $base, $filters));
-        $budget = $this->budgetSeries($project, [$month])[$month->format('Y-m')];
+        $activity = $this->funds->forReport($project, $start, $end, $base, $filters);
+        $funds = $this->funds->totals($activity);
+        $months = [];
+        for ($date = $start->startOfMonth(); $date <= $end; $date = $date->addMonth()) {
+            $months[] = $date;
+        }
+        $limits = $this->budgetSeries($project, $months);
+        $budget = array_sum($limits);
 
         return [
-            'key' => $month->format('Y-m'),
-            'label' => ucfirst($month->locale('es')->translatedFormat('F Y')),
-            'start' => $month,
-            'end' => $month->endOfMonth(),
+            'key' => $start->format('Y-m'),
+            'label' => ucfirst($start->locale('es')->translatedFormat('F Y')),
+            'start' => $start,
+            'end' => $end,
             ...$stats,
             'budget_cents' => $budget,
             'actual_budget_cents' => $budget,
+            'monthly_limits' => $limits,
+            'fund_activity' => $activity,
             ...$this->consumption($budget, $stats, $funds),
             'categories' => $withCategories ? $this->categories($base, $advances['categories']) : collect(),
-            'planned' => $month->isAfter(CarbonImmutable::now('Europe/Madrid')->startOfMonth()),
+            'planned' => $start->startOfMonth()->isAfter(CarbonImmutable::now('Europe/Madrid')->startOfMonth()),
         ];
     }
 
@@ -94,11 +123,30 @@ final class BuildFinancialReport
             ...$stats,
             'budget_cents' => $plannedBudget,
             'actual_budget_cents' => $actualBudget,
+            'monthly_limits' => $budgets,
+            'fund_activity' => $activity,
             ...$this->consumption($actualBudget, $stats, $this->funds->totals($activity)),
             'months' => $months,
             'categories' => $withCategories ? $this->categories($base, $advances['categories']) : collect(),
             'planned' => $start->isAfter($now->endOfYear()),
         ];
+    }
+
+    /** Una consulta agrupada por origen para toda la evolución, sin repetir informes completos por cada mes. */
+    public function indicatorInputs(Project $project, CarbonImmutable $start, CarbonImmutable $end, array $months): array
+    {
+        $base = $this->movements($project, $end, [])->where('movements.occurred_on', '>=', $start->toDateString());
+        $flows = $this->aggregateByMonth($base);
+        $limits = $this->budgetSeries($project, $months);
+        $activity = $this->funds->forReport($project, $start, $end, $base, [])->groupBy('period');
+
+        return collect($limits)->map(function ($limit, $month) use ($flows, $activity) {
+            return [
+                ...$flows->get($month, $this->emptyStats()),
+                'budget_cents' => $limit,
+                'funds' => $this->funds->totals($activity->get($month, collect())),
+            ];
+        })->all();
     }
 
     private function consumption(int $budget, array $stats, array $funds): array
@@ -129,7 +177,7 @@ final class BuildFinancialReport
     }
 
     /** @param array<string, int|null> $filters */
-    private function movements(Project $project, CarbonImmutable $end, array $filters): Builder
+    public function movements(Project $project, CarbonImmutable $end, array $filters): Builder
     {
         return Movement::query()
             ->where('movements.project_id', $project->id)
@@ -234,33 +282,43 @@ final class BuildFinancialReport
     {
         $expense = MovementType::Expense->value;
         $refund = MovementType::Refund->value;
+        $own = 'COALESCE(movements.budget_amount_cents, movements.amount_cents)';
+        $purchase = "movements.type = '{$expense}' AND movements.loan_id IS NULL AND {$own} > 0";
 
         $rows = (clone $query)->whereIn('movements.type', [$expense, $refund])
             ->leftJoin('categories as report_category', 'movements.category_id', '=', 'report_category.id')
-            ->toBase()->selectRaw("movements.category_id, COALESCE(report_category.name, 'Sin categoría') as name, COALESCE(report_category.color, '#718096') as color,
-                SUM(CASE WHEN movements.type = '{$expense}' THEN COALESCE(movements.budget_amount_cents, movements.amount_cents) ELSE 0 END) as gross_cents,
+            ->toBase()->selectRaw("movements.category_id, movements.subcategory_id,
+                COALESCE(report_category.name, 'Sin categoría') as name, COALESCE(report_category.color, '#718096') as color,
+                SUM(CASE WHEN movements.type = '{$expense}' THEN {$own} ELSE 0 END) as gross_cents,
                 SUM(CASE WHEN movements.type = '{$refund}' THEN movements.amount_cents ELSE 0 END) as refund_cents,
-                SUM(CASE WHEN movements.type = '{$expense}' THEN COALESCE(movements.budget_amount_cents, movements.amount_cents) WHEN movements.type = '{$refund}' THEN -movements.amount_cents ELSE 0 END) as expense_cents")
-            ->groupBy('movements.category_id', 'report_category.name', 'report_category.color')
+                SUM(CASE WHEN {$purchase} THEN {$own} ELSE 0 END) as purchase_cents,
+                COUNT(CASE WHEN {$purchase} THEN 1 END) as purchases")
+            ->groupBy('movements.category_id', 'movements.subcategory_id', 'report_category.name', 'report_category.color')
             ->get()->map(fn (object $row): array => [
                 'category_id' => $row->category_id === null ? null : (int) $row->category_id,
+                'subcategory_id' => $row->subcategory_id === null ? null : (int) $row->subcategory_id,
                 'name' => $row->name,
                 'color' => $row->color,
                 'gross_cents' => (int) $row->gross_cents,
                 'refund_cents' => (int) $row->refund_cents,
-                'expense_cents' => (int) $row->expense_cents,
-            ])->keyBy('category_id');
-        foreach ($charges as $id => $charge) {
-            $existing = $rows->get($id);
-            if ($existing) {
-                foreach (['gross_cents', 'refund_cents', 'expense_cents'] as $field) {
-                    $charge[$field] += $existing[$field];
-                }
-            }
-            $rows->put($id, $charge);
-        }
+                'purchase_cents' => (int) $row->purchase_cents,
+                'purchases' => (int) $row->purchases,
+            ]);
 
-        return $rows->filter(fn ($row) => $row['gross_cents'] || $row['refund_cents'])->sortByDesc('expense_cents')->values();
+        // El desglose reutiliza las filas agrupadas. Los cargos imputados no crean compras.
+        return $rows->concat($charges)->filter(fn ($row) => $row['gross_cents'] || $row['refund_cents'])
+            ->groupBy('category_id')->map(function (Collection $parts): array {
+                $first = $parts->first();
+                $gross = $parts->sum('gross_cents');
+                $refunds = $parts->sum('refund_cents');
+
+                return [
+                    'category_id' => $first['category_id'], 'name' => $first['name'], 'color' => $first['color'],
+                    'gross_cents' => $gross, 'refund_cents' => $refunds, 'expense_cents' => $gross - $refunds,
+                    'purchase_cents' => $parts->sum('purchase_cents'), 'purchases' => $parts->sum('purchases'),
+                    'parts' => $parts,
+                ];
+            })->sortByDesc('expense_cents')->values();
     }
 
     /** @param list<CarbonImmutable> $months @return array<string, int> */

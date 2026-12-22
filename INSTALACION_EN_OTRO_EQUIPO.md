@@ -248,8 +248,8 @@ ahora, antes del primer `start.ps1`:
 ```
 
 El comando solo acepta una base `smartwallet` sin tablas, importa el esquema
-completo de la versión 1.7.1 y comprueba que estén registradas sus 28
-migraciones. No crea usuarios, proyectos ni movimientos. Si la base contiene
+completo y comprueba que estén registradas las 29 migraciones de la 1.8.0.
+No crea usuarios, proyectos ni movimientos. Si la base contiene
 alguna tabla, se detiene sin modificarla.
 
 Si no ejecutas este inicializador, el primer arranque construirá el mismo esquema
@@ -480,17 +480,20 @@ Antes de reemplazar código:
 6. ejecuta `.\scripts\start.ps1` para construir y aplicar migraciones.
 7. ejecuta `.\scripts\test.ps1` y revisa la aplicación.
 
-Para la **1.7.1** el valor del paso 5 es `APP_VERSION=1.7.1`. Desde la 1.5.0
+Para la **1.8.0** el valor del paso 5 es `APP_VERSION=1.8.0`. Desde la 1.5.0
 o la 1.5.1 también se aplica la migración 24 para favoritos, borradores
 y filtros guardados. Desde la 1.4.0 o la 1.4.1 se aplica primero la migración
-de adelantos. Comprueba que las 28 migraciones aparecen como `Ran`.
+de adelantos. La 1.8.0 añade la [migración 29](INSTALACION_LOCAL.md#estadísticas-de-la-180)
+para las preferencias personales de estadísticas. Desde 1.7.1 solo se añade
+esta tabla. Comprueba que las 29 migraciones figuran como `Ran` y verifica las seis pestañas de **Informes**
+y el saldo anterior de una cuenta. Consulta la [validación de la actualización](ACEPTACION_1_8.md#instalación-y-actualización).
 
-Desde la 1.6.0 se aplican cuatro migraciones. La [migración 25](REQUISITOS_1_7.md#bloque-1-comprobado-en-mysql-temporal)
+Desde la 1.6.0 se aplican cinco migraciones. La [migración 25](REQUISITOS_1_7.md#bloque-1-comprobado-en-mysql-temporal)
 añade seis tablas de presupuestos avanzados y tres índices de proyecto.
 La [migración 26](REQUISITOS_1_7.md#bloque-3-cuotas-y-renovación-de-fondos) añade dos columnas
 opcionales a los ciclos de los fondos. La [migración 27](REQUISITOS_1_7.md#bloque-7-integración-de-fondos-y-eventos)
 amplía los tipos de reserva para trasladar saldo entre ciclos.
-Desde la 1.7.0 se aplica únicamente la migración 28,
+Desde la 1.7.0 se aplican la 28 y la 29. La migración 28 se llama
 `2026_12_20_000100_add_transfer_reimbursements`. Comprueba en **Movimientos → Entre proyectos**
 que puedes iniciar un reembolso. Los envíos previos siguen como transferencias ordinarias hasta vincularlos.
 Comprueba que `2026_12_17_000100_create_advanced_budget_tables`,

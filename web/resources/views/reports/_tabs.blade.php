@@ -1,6 +1,43 @@
-@php($sharedReportFilters = array_filter($filters, fn ($value) => $value !== null))
-<nav class="report-tabs" aria-label="Tipos de informe">
-    <a class="report-tabs__link {{ request()->routeIs('reports.monthly') ? 'report-tabs__link--active' : '' }}" href="{{ route('reports.monthly', ['project' => $project, ...$sharedReportFilters]) }}" @if(request()->routeIs('reports.monthly')) aria-current="page" @endif>Mensual</a>
-    <a class="report-tabs__link {{ request()->routeIs('reports.annual') ? 'report-tabs__link--active' : '' }}" href="{{ route('reports.annual', ['project' => $project, ...$sharedReportFilters]) }}" @if(request()->routeIs('reports.annual')) aria-current="page" @endif>Anual</a>
-    <a class="report-tabs__link {{ request()->routeIs('reports.compare') ? 'report-tabs__link--active' : '' }}" href="{{ route('reports.compare', ['project' => $project, ...$sharedReportFilters]) }}" @if(request()->routeIs('reports.compare')) aria-current="page" @endif>Comparar</a>
+@php
+    $sharedReportFilters = array_filter($filters, fn ($value) => $value !== null);
+    if (request()->routeIs('reports.money-flow') && count($query['accounts'] ?? []) === 1) {
+        $sharedReportFilters['account'] = $query['accounts'][0];
+    }
+    $now = now('Europe/Madrid')->format('Y-m');
+    $tabMonth = match (true) {
+        isset($active) => $active,
+        isset($comparisons) => ($selected ?? $comparisons->firstWhere('reference', false))['start']->format('Y-m'),
+        isset($year) => $year === (int) substr($now, 0, 4) ? $now : $year.'-01',
+        default => $month->format('Y-m'),
+    };
+    $realMonth = ['month' => min($now, $tabMonth)];
+    $compareParams = $periodQuery ?? match (true) {
+        isset($year) => ['mode' => 'years', 'periods' => [$year === 1900 ? 1901 : $year - 1, $year], ...$sharedReportFilters],
+        $tabMonth > $now => ['mode' => 'months', 'periods' => [$now, $tabMonth], ...$sharedReportFilters],
+        default => [...$realMonth, ...$sharedReportFilters],
+    };
+    $reportTabs = [
+        'reports.monthly' => 'Mensual',
+        'reports.annual' => 'Anual',
+        'reports.compare' => 'Comparar',
+        'reports.spending' => 'Análisis del gasto',
+        'reports.indicators' => 'Indicadores',
+        'reports.money-flow' => 'Saldo y presupuesto',
+    ];
+@endphp
+<nav class="report-tabs" data-report-tabs aria-label="Tipos de informe">
+    @foreach($reportTabs as $route => $label)
+        @php($params = match ($route) {
+            'reports.compare' => $compareParams,
+            'reports.spending' => $compareParams + (isset($selectedIndex) ? ['focus' => $selectedIndex] : []),
+            'reports.indicators' => request()->routeIs($route) ? $query : $realMonth,
+            'reports.money-flow' => request()->routeIs($route) ? $query : $realMonth +
+                (isset($sharedReportFilters['account']) ? ['accounts' => [$sharedReportFilters['account']]] : []),
+            'reports.monthly' => ['month' => $tabMonth, ...$sharedReportFilters],
+            'reports.annual' => ['year' => substr($tabMonth, 0, 4), ...$sharedReportFilters],
+        })
+        <a class="report-tabs__link {{ request()->routeIs($route) ? 'report-tabs__link--active' : '' }}"
+            href="{{ route($route, ['project' => $project, ...$params]) }}"
+            @if(request()->routeIs($route)) aria-current="page" @endif>{{ $label }}</a>
+    @endforeach
 </nav>

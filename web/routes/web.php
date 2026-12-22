@@ -18,7 +18,9 @@ use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CustomFieldController;
 use App\Http\Controllers\FinancialAccountController;
+use App\Http\Controllers\IndicatorController;
 use App\Http\Controllers\LoanController;
+use App\Http\Controllers\MoneyFlowController;
 use App\Http\Controllers\MonthlyClosureController;
 use App\Http\Controllers\MovementBatchController;
 use App\Http\Controllers\MovementController;
@@ -139,6 +141,16 @@ Route::middleware(['auth', 'throttle:180,1,private'])->group(function (): void {
         ->middleware('throttle:20,1,financial-reports')->name('reports.annual');
     Route::get('/proyectos/{project}/informes/comparar', [ReportController::class, 'compare'])
         ->middleware('throttle:20,1,financial-reports')->name('reports.compare');
+    Route::get('/proyectos/{project}/informes/analisis-del-gasto', [ReportController::class, 'compare'])
+        ->middleware('throttle:20,1,financial-reports')->name('reports.spending');
+    Route::get('/proyectos/{project}/informes/detalle', [ReportController::class, 'detail'])
+        ->middleware('throttle:20,1,financial-reports')->name('reports.detail');
+    Route::get('/proyectos/{project}/informes/indicadores', [IndicatorController::class, 'index'])
+        ->middleware('throttle:30,1,indicators')->name('reports.indicators');
+    Route::put('/proyectos/{project}/informes/indicadores/preferencias', [IndicatorController::class, 'update'])
+        ->middleware('throttle:10,1,indicator-preferences')->name('reports.indicators.update');
+    Route::get('/proyectos/{project}/informes/donde-se-ha-ido-mi-dinero', MoneyFlowController::class)
+        ->middleware('throttle:30,1,money-flow')->name('reports.money-flow');
     Route::prefix('/proyectos/{project}/creditos')->name('loans.')->controller(LoanController::class)->group(function (): void {
         Route::get('/', 'index')->name('index');
         Route::get('/nuevo', 'create')->name('create');

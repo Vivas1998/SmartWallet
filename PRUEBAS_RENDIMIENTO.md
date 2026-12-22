@@ -1,6 +1,6 @@
 # Pruebas de rendimiento y escala
 
-Última ejecución completa el 20 de diciembre de 2026 con SmartWallet 1.7.0.
+Última ejecución completa el 21 de diciembre de 2026 con las estadísticas de SmartWallet 1.8.0.
 
 ## Objetivo
 
@@ -43,6 +43,52 @@ Después actualiza las estadísticas de MySQL. La tabla final distingue el tiemp
 total, el de base de datos, la consulta más lenta y el número de consultas. Se
 realiza una pasada de calentamiento salvo en el recorrido para CSV y la escritura
 del lote.
+
+## Estadísticas en 1.8.0
+
+El [banco de escala](web/app/Console/Commands/BenchmarkProjectScale.php)
+incorpora cuatro recorridos para los informes de estadísticas. El 21/12/2026
+los 17 recorridos cumplieron sus objetivos en los dos tamaños con PHP 8.5.13,
+Laravel 13.45.0 y MySQL 8.4.11 en memoria. Las consultas corresponden a
+la ejecución con 100.000 movimientos.
+
+| Operación | 1.000 movimientos | 100.000 movimientos | Consultas | Objetivo máximo |
+|---|---:|---:|---:|---:|
+| Panel mensual | 2,5 ms | 41,2 ms | 4 | 1.000 ms |
+| Listado mensual paginado | 8,8 ms | 125,5 ms | 13 | 1.200 ms |
+| Listado filtrado por categoría | 0,9 ms | 2,4 ms | 2 | 1.200 ms |
+| Listado filtrado por etiqueta | 1,1 ms | 5,8 ms | 2 | 1.500 ms |
+| Informe anual | 9,9 ms | 218,0 ms | 9 | 2.500 ms |
+| Comparación de cinco años | 33,5 ms | 739,0 ms | 40 | 8.000 ms |
+| Saldos de cuentas | 1,6 ms | 84,8 ms | 1 | 1.200 ms |
+| Saldo de fondo y evento | 2,9 ms | 60,6 ms | 4 | 1.200 ms |
+| Informe anual por fondo y evento | 74,1 ms | 320,3 ms | 9 | 2.500 ms |
+| Cierre mensual | 6,2 ms | 48,3 ms | 9 | 1.200 ms |
+| Gasto frente a la media de 6 meses | 49,7 ms | 352,1 ms | 69 | 2.500 ms |
+| Detalle paginado del gasto | 47,1 ms | 356,2 ms | 69 | 2.500 ms |
+| Indicadores de 12 meses | 18,4 ms | 504,0 ms | 18 | 2.500 ms |
+| Saldo, presupuesto y gastos | 14,2 ms | 323,1 ms | 15 | 1.200 ms |
+| Recorrido para CSV completo | 81,5 ms | 7.596,1 ms | 2.401 | 30.000 ms |
+| Revisar 30 gastos | 44,7 ms | 215,6 ms | 28 | 2.500 ms |
+| Confirmar 30 gastos | 170,4 ms | 343,9 ms | 343 | 2.500 ms |
+
+La muestra de estadísticas utiliza el último mes completo. El análisis y
+el detalle comparan los primeros 28 días con los mismos días de los seis
+meses anteriores. El detalle vuelve a generar la comparación y carga la
+primera página de operaciones. El importe de ambos se contrasta con la
+suma de gastos del periodo en el conjunto ficticio.
+
+La serie anual calcula diez indicadores por mes. Se contrasta el último mes
+con el informe de saldo, el gasto registrado y el consumo de presupuesto.
+El informe de saldo incluye el detalle paginado de gastos propios. Se
+comprueba que el saldo inicial, las altas y la variación explican el saldo
+final. El banco falla si alguna de estas comprobaciones falla.
+
+Los límites nuevos siguen las referencias del informe anual (2.500 ms)
+y los saldos de cuentas (1.200 ms). Se mide la lógica de la aplicación y
+el acceso a MySQL en Docker local. La generación de HTML, el navegador,
+la descarga del CSV y la latencia del servidor real quedan fuera de la
+medición. Son muestras individuales y pueden variar según el equipo.
 
 ## Presupuestos avanzados en 1.7.0
 

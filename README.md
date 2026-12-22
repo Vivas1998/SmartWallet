@@ -2,7 +2,7 @@
 
 **Nombre:** SmartWallet, definitivo
 **Año objetivo:** 2026; adelantado respecto a la planificación inicial de 2027
-**Versión:** 1.7.1
+**Versión:** 1.8.0
 **Estado:** versión del repositorio comprobada en desarrollo local. La actualización del servidor se realiza por separado.
 
 Antes de actualizar un volumen existente, consulta la [configuración privada](SEGURIDAD_LOCAL.md).
@@ -11,6 +11,16 @@ Antes de actualizar un volumen existente, consulta la [configuración privada](S
 **Inicio de la preparación:** 13 de septiembre de 2026
 **Fecha máxima de la versión 1.0:** 31 de diciembre de 2026
 **Presupuesto de desarrollo:** 0 €
+
+## Novedades de 1.8.0
+
+En **Informes** puedes comparar periodos hasta el mismo día, averiguar qué
+compras explican la variación del gasto y consultar diez indicadores con
+objetivos personales. **Saldo y presupuesto** explica por qué una salida
+de tu cuenta puede dejar intacto tu presupuesto.
+
+Consulta la [guía de estadísticas](#estadísticas-en-informes) y la
+[actualización a la 1.8.0](INSTALACION_LOCAL.md#actualizar-a-180-con-datos-existentes).
 
 ## Novedades de 1.7.1
 
@@ -36,8 +46,7 @@ en la cuenta de lo consumido en el presupuesto.
   de visibilidad que hayas elegido.
 
 Consulta los [ejemplos de cálculo](REQUISITOS_1_7.md#ejemplos-y-reglas-de-cálculo)
-y la [aceptación local](ACEPTACION_1_7.md). Si ya tienes datos, sigue la
-[actualización a la 1.7.1](INSTALACION_LOCAL.md#actualizar-a-171-con-datos-existentes).
+y la [aceptación local](ACEPTACION_1_7.md).
 
 ## Novedades de 1.6.0
 
@@ -212,10 +221,40 @@ comprueban que el entorno sea `testing` y que el nombre de la base termine en
 `_test`. Si no se cumplen ambas condiciones, cancelan la ejecución antes de
 modificar datos.
 
+## Estadísticas en Informes
+
+En **Informes → Comparar** puedes usar [comparaciones parciales, medias e
+intervalos personalizados](REQUISITOS_1_8.md#bloque-2-comparaciones-entre-periodos).
+En **[Análisis del gasto](REQUISITOS_1_8.md#bloque-3-análisis-del-gasto)** puedes comparar categorías y distinguir
+cuánto varía el gasto por el número de compras y cuánto por el importe medio.
+Pulsa una cifra subrayada de cualquiera de esas dos pestañas para consultar
+el [detalle de las operaciones](REQUISITOS_1_8.md#bloque-4-explicaciones-y-detalle-de-importes)
+que la justifican.
+
+En **[Indicadores](REQUISITOS_1_8.md#bloque-5-indicadores-financieros)** elige una de las diez tarjetas para ver
+cómo se calcula y cómo ha cambiado cada mes. En **Mis objetivos y preferencias**
+puedes definir mínimos o máximos, marcar gastos fijos y elegir las cuentas
+que se usan para calcular cuántos meses de gastos puedes cubrir.
+
+En **[Saldo y presupuesto](REQUISITOS_1_8.md#bloque-6-saldo-y-presupuesto)** selecciona las cuentas y la fecha de
+corte para comprobar por qué ha cambiado tu saldo y cuánto presupuesto
+has consumido. Pulsa una fila para consultar las operaciones correspondientes.
+
+Puedes [explorar las gráficas](REQUISITOS_1_8.md#bloque-7-gráficas-y-navegación)
+de **Anual** e **Indicadores** mes a mes. Pulsa una columna de la
+gráfica o usa las flechas y abre el nombre del mes para ver su detalle.
+«Ver tabla de datos» lleva a los importes exactos. En Mensual, Anual,
+Comparar y Análisis del gasto puedes quitar un filtro con la × de su nombre.
+
+El [informe de aceptación](ACEPTACION_1_8.md) recoge las pruebas funcionales,
+la comprobación del DDL y la [medición con 100.000 movimientos](PRUEBAS_RENDIMIENTO.md#estadísticas-en-180).
+Para actualizar desde 1.7.1, consulta las [instrucciones de migración](INSTALACION_LOCAL.md#estadísticas-de-la-180).
+
 ## Próximo hito
 
-La [1.8.0](FUTURAS_VERSIONES.md#plan-de-entregas) se centrará en estadísticas,
-comparaciones parciales, indicadores personales y diferencias entre saldo y presupuesto.
+La [1.9.0](FUTURAS_VERSIONES.md#plan-de-entregas) está prevista para personalizar
+el resumen de cada proyecto, consultar la evolución del patrimonio y simular
+cambios de ingresos y gastos sin modificar los datos reales.
 
 ## Implementado hasta ahora
 

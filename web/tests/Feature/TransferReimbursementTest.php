@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Actions\Projects\CreateProject;
+use App\Actions\Reports\Statistics\StatisticsMonth;
 use App\Enums\AdvanceOperationKind;
 use App\Models\Project;
 use App\Models\User;
@@ -78,6 +79,42 @@ class TransferReimbursementTest extends TestCase
         self::assertSame(0, $personal['advances']['closing']);
         self::assertSame(25000, $personal['advances']['collected']);
         self::assertSame(25000, $this->reports->year($this->home, 2026)['expense_cents']);
+        $before = StatisticsMonth::through(CarbonImmutable::now(), 3);
+        $after = StatisticsMonth::through(CarbonImmutable::now(), 4);
+        self::assertSame(0, $this->reports->statistics($this->home, $this->owner, $before)['consumed_cents']);
+        self::assertSame(25000, $this->reports->statistics($this->home, $this->owner, $after)['consumed_cents']);
+        $paymentDate = CarbonImmutable::parse('2026-02-04', 'Europe/Madrid');
+        self::assertSame(25000, $this->reports->interval($this->home, $this->owner, $paymentDate, $paymentDate)['consumed_cents']);
+        self::assertSame(0, $this->reports->interval($this->home, $this->owner, $paymentDate->addDay(), CarbonImmutable::today('Europe/Madrid'))['consumed_cents']);
+        self::assertSame(25000, $this->reports->statistics($this->project, $this->owner, $before)['advances']['closing']);
+        $settled = $this->reports->statistics($this->project, $this->owner, $after);
+        self::assertSame(0, $settled['advances']['closing']);
+        self::assertSame(0, $settled['income_cents']);
+        self::assertSame(0, $settled['expense_cents']);
+        $flow = $this->get(route('reports.money-flow', [$this->home, 'group' => 'reimbursed']))->assertOk()
+            ->assertViewHas('balanced', true)->assertSee('Dos comidas')->assertDontSee('Restaurante privado');
+        self::assertSame(-25000, $flow->viewData('change'));
+        self::assertSame(25000, $flow->viewData('rows')['reimbursed']['consumed']);
+        self::assertCount(1, $flow->viewData('entries'));
+        $this->get(route('reports.money-flow', [$this->project, 'group' => 'recovered']))->assertOk()
+            ->assertViewHas('balanced', true)->assertViewHas('change', 0)
+            ->assertViewHas('rows', fn ($rows) => $rows['recovered']['cash'] === 25000 && $rows['advances']['consumed'] === 0);
+        $expense = $this->get(route('reports.spending', $this->home))->assertOk()
+            ->assertDontSee('Restaurante privado')->viewData('analysis')['categories']->sole();
+        self::assertSame(25000, $expense['current']['other_cents']);
+        self::assertSame(0, $expense['current']['total_purchases']);
+        self::assertSame(25000, $expense['subcategories']->sole()['current']['net_cents']);
+        self::assertSame($child->name, $expense['subcategories']->sole()['name']);
+        $detail = $this->get(route('reports.detail', [$this->home, 'metric' => 'other_cents', 'source' => 'spending',
+            'item' => 0, 'group' => $child->parent_id, 'child' => $child->id,
+        ]))->assertOk()->assertSee('Reembolso enviado entre proyectos')->assertDontSee('Restaurante privado');
+        self::assertSame(25000, (int) $detail->viewData('entries')->sole()->amount);
+        $this->get(route('reports.detail', [$this->project, 'source' => 'spending', 'metric' => 'expense_cents',
+            'item' => 0, 'group' => $child->parent_id, 'child' => $child->id,
+        ]))->assertNotFound();
+        $repaid = $this->get(route('reports.spending', $this->project))->assertOk()->viewData('analysis')['summary']['current'];
+        self::assertSame(0, $repaid['total_purchases']);
+        self::assertSame(0, $repaid['net_cents']);
         $this->get(route('budgets.index', $this->home))->assertOk()->assertViewHas('spentCents', 25000)
             ->assertViewHas('spentBySubcategory', fn ($spent) => $spent[$child->id] === 25000);
         foreach ([$this->home, $this->project] as $project) {
@@ -132,6 +169,19 @@ class TransferReimbursementTest extends TestCase
         $this->confirm($preview->viewData('token'))->assertSessionHasNoErrors();
         $jan = CarbonImmutable::parse('2026-01-01');
         self::assertSame(12550, $this->reports->month($this->home, $jan)['expense_cents']);
+        $adjusted = $this->reports->statistics($this->home, $this->owner, StatisticsMonth::through($jan, 13));
+        self::assertSame(12550, $adjusted['consumed_cents']);
+        self::assertSame(0, $adjusted['sent_cents']);
+        self::assertSame(0, $this->reports->interval($this->home, $this->owner, $jan->addDay(), $jan->addDays(12))['consumed_cents']);
+        $bank = $this->reports->statistics($this->home, $this->owner, StatisticsMonth::through(CarbonImmutable::today(), 4));
+        self::assertSame(0, $bank['consumed_cents']);
+        self::assertSame(12550, $bank['sent_cents']);
+        $this->get(route('reports.money-flow', [$this->home, 'month' => '2026-01', 'group' => 'adjustments']))
+            ->assertOk()->assertViewHas('balanced', true)->assertViewHas('change', 0)
+            ->assertSee('Imputado a 01/2026')->assertViewHas('rows', fn ($rows) => $rows['adjustments']['consumed'] === 12550);
+        $this->get(route('reports.money-flow', [$this->home, 'month' => '2026-02', 'group' => 'reimbursed']))
+            ->assertOk()->assertViewHas('balanced', true)->assertViewHas('change', -12550)
+            ->assertSee('Imputado a 01/2026')->assertViewHas('rows', fn ($rows) => $rows['reimbursed']['consumed'] === 0);
         self::assertSame(0, $this->reports->month($this->home, CarbonImmutable::today())['expense_cents']);
         self::assertSame(12450, $this->reports->year($this->project, 2026)['advances']['closing']);
         $this->get(route('reports.monthly', [$this->home, 'month' => '2026-01']))->assertOk()->assertSee('Dos comidas');

@@ -9,6 +9,7 @@ use App\Actions\Budgets\BudgetFundLedger;
 use App\Actions\Budgets\FundAccounting;
 use App\Actions\Projects\CreateProject;
 use App\Actions\Reports\BuildNetWorth;
+use App\Actions\Reports\Statistics\StatisticsMonth;
 use App\Enums\FundEntryKind as Kind;
 use App\Models\AuditLog;
 use App\Models\BudgetEvent;
@@ -104,6 +105,15 @@ class AdvancedBudgetFoundationTest extends TestCase
         self::assertSame(152000, $this->bank->currentBalanceCents());
         self::assertSame($initial - 48000, $worth());
         self::assertDatabaseCount('account_entries', 1);
+
+        $before = $this->reports->statistics($this->project, $this->owner, StatisticsMonth::through($month, 14));
+        $after = $this->reports->statistics($this->project, $this->owner, StatisticsMonth::through($month, 15));
+        self::assertSame(0, $before['expense_cents']);
+        self::assertSame(0, $before['funds']['covered_cents']);
+        self::assertSame(48000, $after['expense_cents']);
+        self::assertSame(48000, $after['funds']['covered_cents']);
+        self::assertSame(4000, $before['consumed_cents']);
+        self::assertSame(4000, $after['consumed_cents']);
     }
 
     public function test_opening_balance_idempotent_reservations_release_and_audit(): void

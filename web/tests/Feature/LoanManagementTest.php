@@ -119,7 +119,27 @@ class LoanManagementTest extends TestCase
         $this->assertSame(6000, $report['expense_cents']);
         $this->assertSame(22182, $report['principal_cents']);
         $this->assertSame(6000, $report['categories']->first()['expense_cents']);
+        $analysis = $this->get(route('reports.spending', [$this->project, 'mode' => 'custom',
+            'from' => '2026-01-01', 'to' => '2026-01-31', 'reference_from' => '2025-12-01', 'reference_to' => '2025-12-31',
+        ]))->assertOk()->viewData('analysis')['summary']['current'];
+        $this->assertSame(6000, $analysis['other_cents']);
+        $this->assertSame(0, $analysis['total_purchases']);
+        $this->assertNull($analysis['ticket_cents']);
+        $this->get(route('reports.detail', [$this->project, 'metric' => 'other_cents', 'source' => 'spending',
+            'item' => 0, 'mode' => 'custom', 'from' => '2026-01-01', 'to' => '2026-01-31',
+            'reference_from' => '2025-12-01', 'reference_to' => '2025-12-31',
+        ]))->assertOk()->assertSee('Movimiento original de 281,82 €')
+            ->assertViewHas('entries', fn ($entries) => (int) $entries->sole()->amount === 6000);
         $this->assertSame(6000, app(BuildProjectMonthSummary::class)->handle($this->project, $month)['expense_cents']);
+        $payment = $this->get(route('reports.indicators', [$this->project, 'indicator' => 'loan_payment_rate',
+            'source' => 'loan_payments', 'month' => '2026-01',
+        ]))->assertOk()->assertSee('281,82 €');
+        $this->assertSame(28182, $payment->viewData('entries')->sum('amount'));
+        $this->assertSame(6000, $payment->viewData('current')['report']['expense_cents']);
+        $this->assertSame(28182, $payment->viewData('current')['report']['loan_payments']);
+        $this->get(route('reports.money-flow', [$this->project, 'month' => '2026-01', 'group' => 'loans']))
+            ->assertOk()->assertViewHas('balanced', true)->assertSee('281,82 €')
+            ->assertViewHas('rows', fn ($rows) => $rows['loans']['cash'] === -28182 && $rows['loans']['consumed'] === 6000);
         $events = app(BuildMonthlyCalendar::class)->handle($this->project, $month)['events'];
         $this->assertCount(1, $events);
         $this->assertSame('completed', $events[0]['status']);

@@ -14,6 +14,9 @@ use Illuminate\Support\Facades\DB;
 
 final class BuildAdvanceReport
 {
+    private const CHARGE_DATE = "CASE WHEN op.budget_month = DATE_FORMAT(op.occurred_on, '%Y-%m-01')
+        THEN op.occurred_on ELSE op.budget_month END";
+
     public function __construct(private AdvanceBalances $balances) {}
 
     /** El filtro de los pendientes sigue al pago original, incluso cuando el cobro llega a otra cuenta. */
@@ -46,20 +49,19 @@ final class BuildAdvanceReport
             ->selectRaw("CASE WHEN event_on < ? THEN 'opening' ELSE DATE_FORMAT(event_on, '%Y-%m') END as period,
                 event_kind, SUM(amount) as total", [$start->toDateString()])
             ->groupBy('period', 'event_kind')->get()->groupBy('period');
-        $charges = $this->balances->charges([$project->id], $start, $end, $filters)
-            ->join('categories as c', 'c.id', '=', 'op.category_id')
-            ->selectRaw("DATE_FORMAT(op.budget_month, '%Y-%m') as period, op.kind, c.id, c.name, c.color, SUM(op.amount_cents) as total")
-            ->groupBy('period', 'op.kind', 'c.id', 'c.name', 'c.color')->get();
+        $charges = $this->periodCharges($project, $start, $end, $filters)
+            ->selectRaw("DATE_FORMAT(op.budget_month, '%Y-%m') as period, op.subcategory_id, c.id, c.name, c.color, SUM(op.amount_cents) as total")
+            ->groupBy('period', 'op.subcategory_id', 'c.id', 'c.name', 'c.color')->get();
 
         $categories = [];
         $monthlyCharges = [];
         foreach ($charges as $row) {
-            $categories[$row->id] ??= [
+            $categories[] = [
                 'category_id' => $row->id, 'name' => $row->name, 'color' => $row->color,
-                'gross_cents' => 0, 'refund_cents' => 0, 'expense_cents' => 0,
+                'subcategory_id' => $row->subcategory_id,
+                'gross_cents' => (int) $row->total, 'refund_cents' => 0,
+                'purchase_cents' => 0, 'purchases' => 0,
             ];
-            $categories[$row->id]['gross_cents'] += (int) $row->total;
-            $categories[$row->id]['expense_cents'] += (int) $row->total;
             $monthlyCharges[$row->period] = ($monthlyCharges[$row->period] ?? 0) + (int) $row->total;
         }
 
@@ -68,7 +70,7 @@ final class BuildAdvanceReport
         $totals = ['advanced' => 0, 'collected' => 0, 'offset' => 0, 'assumed' => 0, 'charged' => 0, 'difference_paid' => 0];
         $months = [];
         $pending = $opening;
-        for ($date = $start; $date <= $end; $date = $date->addMonth()) {
+        for ($date = $start->startOfMonth(); $date <= $end; $date = $date->addMonth()) {
             $key = $date->format('Y-m');
             $rows = $events->get($key, collect())->pluck('total', 'event_kind');
             $flows = [
@@ -95,12 +97,22 @@ final class BuildAdvanceReport
         ];
     }
 
+    private function periodCharges(Project $project, CarbonImmutable $start, CarbonImmutable $end, array $filters): Query
+    {
+        // Si se eligió otro mes, solo existe una imputación mensual, sin día bancario en ese mes.
+        return $this->balances->charges([$project->id], $start, $end, $filters)
+            ->join('categories as c', 'c.id', '=', 'op.category_id')
+            ->when($start->day !== 1 || ! $end->isLastOfMonth(), fn ($q) => $q->whereRaw(
+                self::CHARGE_DATE.' BETWEEN ? AND ?',
+                [$start->toDateString(), $end->toDateString()]
+            ));
+    }
+
     public function charges(Project $project, CarbonImmutable $start, CarbonImmutable $end, array $filters): Query
     {
         // El enlace de una aportación muestra todo el reparto. Un gasto asumido apunta a su único adelanto.
-        return $this->balances->charges([$project->id], $start, $end, $filters)
-            ->join('categories as c', 'c.id', '=', 'op.category_id')
-            ->selectRaw("op.budget_month as event_on, 'charged' as event_kind, op.amount_cents as amount, op.party_id,
+        return $this->periodCharges($project, $start, $end, $filters)
+            ->selectRaw(self::CHARGE_DATE." as event_on, 'charged' as event_kind, op.amount_cents as amount, op.party_id,
                 CASE WHEN op.kind = ? THEN (SELECT MIN(advance_id) FROM advance_allocations WHERE operation_id = op.id) END as advance_id,
                 CONCAT(c.name, ' · ', op.concept) as concept, op.id as operation_id, op.occurred_on as bank_date, op.movement_id", [Kind::AssumedExpense->value]);
     }

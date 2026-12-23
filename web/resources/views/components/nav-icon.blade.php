@@ -13,6 +13,7 @@
         'switch' => 'm8 9 4-4 4 4m-8 6 4 4 4-4',
         'check' => 'm4 12 5 5L20 6',
         'plus' => 'M12 4v16M4 12h16',
+        'calculator' => 'M5 2h14v20H5zM8 6h8v3H8zm0 7h.1m3.9 0h.1m3.9 0h.1M8 17h.1m3.9 0h.1m3.9 0h.1',
         'summary' => 'M3 3h7v10H3zM14 3h7v6h-7zM3 17h7v4H3zM14 13h7v8h-7z',
         'movements' => 'M3 7h18l-4-4M21 17H3l4 4',
         'calendar' => 'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM8 3v4m8-4v4M3 10h18M8 14h.1m3.9 0h.1m3.9 0h.1M8 17h.1m3.9 0h.1',

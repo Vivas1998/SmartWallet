@@ -2,7 +2,7 @@
 
 **Nombre:** SmartWallet, definitivo
 **Año objetivo:** 2026; adelantado respecto a la planificación inicial de 2027
-**Versión:** 1.8.0
+**Versión:** 1.9.0
 **Estado:** versión del repositorio comprobada en desarrollo local. La actualización del servidor se realiza por separado.
 
 Antes de actualizar un volumen existente, consulta la [configuración privada](SEGURIDAD_LOCAL.md).
@@ -12,6 +12,15 @@ Antes de actualizar un volumen existente, consulta la [configuración privada](S
 **Fecha máxima de la versión 1.0:** 31 de diciembre de 2026
 **Presupuesto de desarrollo:** 0 €
 
+## Novedades de 1.9.0
+
+En cada proyecto puedes [personalizar el resumen](#personalización-patrimonio-y-simulación),
+consultar el patrimonio en fechas anteriores y comparar hasta tres escenarios
+privados. Las simulaciones conservan los saldos y presupuestos reales.
+
+Consulta la [actualización desde 1.8.0](INSTALACION_LOCAL.md#actualizar-a-190-con-datos-existentes)
+y las [pruebas de aceptación](ACEPTACION_1_9.md).
+
 ## Novedades de 1.8.0
 
 En **Informes** puedes comparar periodos hasta el mismo día, averiguar qué
@@ -20,7 +29,7 @@ objetivos personales. **Saldo y presupuesto** explica por qué una salida
 de tu cuenta puede dejar intacto tu presupuesto.
 
 Consulta la [guía de estadísticas](#estadísticas-en-informes) y la
-[actualización a la 1.8.0](INSTALACION_LOCAL.md#actualizar-a-180-con-datos-existentes).
+[actualización a la 1.8.0](INSTALACION_LOCAL.md#estadísticas-de-la-180).
 
 ## Novedades de 1.7.1
 
@@ -250,11 +259,27 @@ El [informe de aceptación](ACEPTACION_1_8.md) recoge las pruebas funcionales,
 la comprobación del DDL y la [medición con 100.000 movimientos](PRUEBAS_RENDIMIENTO.md#estadísticas-en-180).
 Para actualizar desde 1.7.1, consulta las [instrucciones de migración](INSTALACION_LOCAL.md#estadísticas-de-la-180).
 
-## Próximo hito
+## Personalización, patrimonio y simulación
 
-La [1.9.0](FUTURAS_VERSIONES.md#plan-de-entregas) está prevista para personalizar
-el resumen de cada proyecto, consultar la evolución del patrimonio y simular
-cambios de ingresos y gastos sin modificar los datos reales.
+La [1.9.0](REQUISITOS_1_9.md) añade la [migración 30](INSTALACION_LOCAL.md#planificación-de-la-190).
+En un proyecto activo abre **Resumen → Personalizar resumen** para
+[ordenar, ocultar o ajustar los bloques](REQUISITOS_1_9.md#bloque-2-personalización-del-resumen).
+La vista previa se actualiza al editar. Guarda los cambios para aplicarlos
+solo a tu resumen de ese proyecto. Elige entre [doce tarjetas](REQUISITOS_1_9.md#bloque-3-tarjetas-del-resumen),
+incluidos los pagos de los próximos 30 días y una selección personal de
+los indicadores de Informes.
+
+En [Patrimonio → Evolución](REQUISITOS_1_9.md#bloque-5-evolución-del-patrimonio)
+elige el intervalo y la frecuencia de los cierres. Selecciona un punto de la
+gráfica, el máximo o el mínimo para ver las cuentas, los créditos y las
+variaciones del mes y del año. La tabla permite consultar las mismas fechas.
+
+En [Finanzas → Simulador](REQUISITOS_1_9.md#bloque-7-simulador-de-escenarios)
+crea un escenario de 1 a 120 meses. Usa el historial o introduce tus importes
+mensuales, añade cambios y pulsa **Calcular vista previa**. Guarda una alternativa
+y duplícala para probar otras condiciones. Selecciona hasta tres escenarios
+para comparar el ahorro, el saldo y el disponible por mes y por año. Los
+escenarios son privados y dejan intactas las finanzas reales.
 
 ## Implementado hasta ahora
 

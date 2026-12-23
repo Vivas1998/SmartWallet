@@ -14,6 +14,7 @@
             ['Adelantos', 'advances', 'advances.index'],
             ['Patrimonio', 'wealth', 'net-worth.show'],
             ['Objetivos', 'target', 'savings-goals.index'],
+            ['Simulador', 'calculator', 'simulator.index'],
         ]],
         'organization' => ['Organización', [
             ['Recurrentes', 'repeat', 'recurrences.index'],

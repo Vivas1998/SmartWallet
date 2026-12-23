@@ -4,8 +4,8 @@ Creado el 13 de septiembre de 2026. Plan revisado el 22 de diciembre de 2026.
 
 ## Plan de entregas
 
-La versión del repositorio es la [1.8.0](CHANGELOG.md#180--2026-12-22).
-La [validación local](ACEPTACION_1_8.md) se realizó en un entorno de pruebas
+La versión local es la [1.9.0](CHANGELOG.md#190--2026-12-22).
+La [validación local](ACEPTACION_1_9.md) se realizó en un entorno de pruebas
 independiente del servidor.
 Se trabaja en la serie 1.x, una entrega cada vez. Antes de programar cada
 bloque se revisarán su comportamiento y sus pruebas. Las versiones indican
@@ -20,7 +20,7 @@ el orden previsto, sin fechas de entrega.
 | 1.7.0 | [Presupuestos avanzados](REQUISITOS_1_7.md). Fondos para gastos anuales y presupuestos de eventos o viajes (9 y 10) | [Ocho bloques comprobados en desarrollo local](ACEPTACION_1_7.md) |
 | 1.7.1 | [Reembolso de varios adelantos con una transferencia entre proyectos](TRANSFERENCIAS_ENTRE_PROYECTOS.md#reembolsar-adelantos-en-la-171) | [Comprobada en Chrome y MySQL de pruebas](TRANSFERENCIAS_ENTRE_PROYECTOS.md#revisión-en-chrome) |
 | 1.8.0 | [Estadísticas](REQUISITOS_1_8.md). Comparaciones parciales, explicación del gasto, indicadores y diferencias entre saldo y presupuesto (13, 14, 16 y 20) | [Ocho bloques comprobados en desarrollo local](ACEPTACION_1_8.md) |
-| 1.9.0 | Panel personalizable, evolución del patrimonio y simulación de cambios económicos (17, 12 y 11) | Planificada |
+| 1.9.0 | [Panel personalizable, evolución del patrimonio y simulación de cambios económicos](REQUISITOS_1_9.md) (17, 12 y 11) | [Ocho bloques comprobados en desarrollo local](ACEPTACION_1_9.md) |
 
 Las [13 mejoras seleccionadas](#mejoras-elegidas-para-próximas-versiones)
 conservan sus identificadores originales. El [gestor de inversiones](#gestor-de-inversiones)
@@ -248,7 +248,11 @@ La mejora 14 reúne el [análisis por categorías](REQUISITOS_1_8.md#bloque-3-an
 y las [explicaciones con acceso a operaciones](REQUISITOS_1_8.md#bloque-4-explicaciones-y-detalle-de-importes).
 La mejora 16 incorpora los [indicadores financieros y objetivos personales](REQUISITOS_1_8.md#bloque-5-indicadores-financieros).
 La mejora 20 explica las [diferencias entre saldo y presupuesto](REQUISITOS_1_8.md#bloque-6-saldo-y-presupuesto).
-Quedan tres mejoras por completar, las 11, 12 y 17.
+La mejora 17 ya se ha comprobado en el [resumen personalizable de la 1.9.0](REQUISITOS_1_9.md#bloque-3-tarjetas-del-resumen).
+La mejora 12 incluye el [cálculo histórico del patrimonio](REQUISITOS_1_9.md#bloque-4-patrimonio-histórico)
+y su [gráfica y desglose por cierre](REQUISITOS_1_9.md#bloque-5-evolución-del-patrimonio).
+La mejora 11 incluye el [motor de proyecciones](REQUISITOS_1_9.md#bloque-6-motor-del-simulador)
+y la [gestión y comparación de escenarios](REQUISITOS_1_9.md#bloque-7-simulador-de-escenarios).
 
 | N.º | Mejora | Comportamiento previsto |
 |---:|---|---|
@@ -480,3 +484,11 @@ de seguridad en las versiones que corresponda.
 | 21-12-2026 | Se integra la mejora 20 en el [bloque 6 de la 1.8.0](REQUISITOS_1_8.md#bloque-6-saldo-y-presupuesto). | El informe compara los saldos de las cuentas seleccionadas con el consumo mensual del proyecto y enlaza cada grupo con su origen. |
 | 21-12-2026 | Se comprueba el [bloque 7 de la 1.8.0](REQUISITOS_1_8.md#bloque-7-gráficas-y-navegación). | Gráficas con tablas, filtros individuales y navegación por teclado en las seis pestañas de Informes. Queda la validación final. |
 | 22-12-2026 | Se documenta la [validación local de la 1.8.0](ACEPTACION_1_8.md). | Se contrastan las seis pestañas, las tres vías de instalación y los 17 recorridos con hasta 100.000 movimientos. |
+| 22-12-2026 | Se aprueban las [14 decisiones de la 1.9.0](REQUISITOS_1_9.md#decisiones-confirmadas). | Se comprueban los permisos, las tablas privadas, las fechas de corte y la referencia del simulador. Sigue la personalización del panel. |
+| 22-12-2026 | Se comprueba el [bloque 2 de la 1.9.0](REQUISITOS_1_9.md#bloque-2-personalización-del-resumen). | El editor personaliza los cuatro bloques actuales del resumen. El bloque 3 incorporará las ocho tarjetas restantes. |
+| 22-12-2026 | Se comprueba el [bloque 3 de la 1.9.0](REQUISITOS_1_9.md#bloque-3-tarjetas-del-resumen). | El resumen incluye doce bloques, selección de indicadores y pagos con acceso al calendario. El bloque 4 reconstruirá el patrimonio histórico. |
+| 22-12-2026 | Se comprueba el [bloque 4 de la 1.9.0](REQUISITOS_1_9.md#bloque-4-patrimonio-histórico). | Los cierres diarios, mensuales y anuales reconstruyen el patrimonio desde los movimientos. El bloque 5 incorporará la gráfica y el desglose por fecha. |
+| 22-12-2026 | Se completa la mejora 12 en el [bloque 5 de la 1.9.0](REQUISITOS_1_9.md#bloque-5-evolución-del-patrimonio). | Patrimonio permite explorar los cierres, los extremos y los cambios mensuales y anuales. El siguiente bloque calculará las proyecciones del simulador. |
+| 22-12-2026 | Se comprueba el [bloque 6 de la 1.9.0](REQUISITOS_1_9.md#bloque-6-motor-del-simulador). | El simulador calcula proyecciones mensuales y anuales, financiación y amortizaciones. El bloque 7 permitirá gestionar y comparar los escenarios desde la web. |
+| 22-12-2026 | Se completa la mejora 11 en el [bloque 7 de la 1.9.0](REQUISITOS_1_9.md#bloque-7-simulador-de-escenarios). | Cada persona puede comparar hasta tres alternativas privadas con la referencia sin cambios. Queda la aceptación del conjunto en el bloque 8. |
+| 22-12-2026 | Se completa la [aceptación local de la 1.9.0](ACEPTACION_1_9.md). | Se comprueban las 13 mejoras de la serie 1.6.0 a 1.9.0. La primera entrega de la serie 2.x sigue reservada para la cartera de inversiones. |

@@ -6,10 +6,7 @@
     @php
         $money = fn (int $cents) => number_format($cents / 100, 2, ',', '.').' €';
         $scale = max(1, $worth['positive_cents'], $worth['negative_cents']);
-        $sides = [
-            'positive' => ['title' => 'Saldos a favor', 'empty' => 'No hay saldos a favor.', 'groups' => $worth['positiveGroups']],
-            'negative' => ['title' => 'Deudas y saldos negativos', 'empty' => 'No hay deudas ni saldos negativos.', 'groups' => $worth['negativeGroups']],
-        ];
+        $labels = ['positive' => 'Saldos a favor', 'negative' => 'Deudas y saldos negativos'];
     @endphp
     <header class="page-heading">
         <div class="page-heading__copy">
@@ -20,6 +17,7 @@
         </div>
     </header>
 
+    @include('projects.worth._tabs', ['includeArchived' => $worth['includeArchived']])
     <div class="net-worth">
         <section class="net-worth__summary" aria-labelledby="net-total">
             <div>
@@ -28,10 +26,10 @@
                 <p>{{ $money($worth['positive_cents']) }} menos {{ $money($worth['negative_cents']) }}</p>
             </div>
             <div class="net-worth__comparison">
-                @foreach($sides as $key => $side)
+                @foreach($labels as $key => $label)
                     <div class="net-worth__metric net-worth__metric--{{ $key }}">
                         <div class="net-worth__line">
-                            <span>{{ $side['title'] }}</span>
+                            <span>{{ $label }}</span>
                             <strong>{{ $money($worth[$key.'_cents']) }}</strong>
                         </div>
                         <div class="net-worth__track" aria-hidden="true">
@@ -81,41 +79,7 @@
             <p class="alert alert--info">Las cuentas con fecha de saldo inicial futura se incorporarán al patrimonio cuando llegue esa fecha.</p>
         @endif
 
-        <div class="net-worth__columns">
-            @foreach($sides as $key => $side)
-                <section class="net-worth__panel net-worth__panel--{{ $key }}">
-                    <h2>{{ $side['title'] }}</h2>
-                    @forelse($side['groups'] as $group => $label)
-                        <div class="net-worth__group">
-                            <h3 class="net-worth__line"><span>{{ $label }}</span><strong>{{ $money($worth['totals'][$group]) }}</strong></h3>
-                            <dl>
-                                @foreach($worth['groups'][$group] as $item)
-                                    <div class="net-worth__line">
-                                        <dt>
-                                            @if ($group === 'advances')
-                                                <a class="text-link" href="{{ route('advances.index', $project) }}">{{ $item['name'] }}</a>
-                                            @elseif(isset($item['loan_id']))
-                                                <a class="text-link" href="{{ route('loans.show', [$project, $item['loan_id']]) }}">{{ $item['name'] }}</a>
-                                            @else
-                                                {{ $item['name'] }}
-                                                @if($item['archived'])<span class="badge badge--muted">Archivada</span>@endif
-                                            @endif
-                                        </dt>
-                                        <dd>{{ $money($item['amount']) }}</dd>
-                                    </div>
-                                @endforeach
-                            </dl>
-                        </div>
-                    @empty
-                        <p>{{ $side['empty'] }}</p>
-                    @endforelse
-                    <div class="net-worth__line net-worth__subtotal">
-                        <span>{{ $key === 'positive' ? 'Total que suma' : 'Total que resta' }}</span>
-                        <strong>{{ $money($worth[$key.'_cents']) }}</strong>
-                    </div>
-                </section>
-            @endforeach
-        </div>
+        @include('projects.worth._breakdown')
 
         <section class="net-worth__notes">
             <h2>Cómo se calcula</h2>

@@ -20,6 +20,12 @@ class ProjectPolicy
             ->exists();
     }
 
+    /** Toda persona con acceso, incluido el lector, puede guardar sus propios datos privados. */
+    public function managePersonalPlanning(User $user, Project $project): bool
+    {
+        return ! $project->isArchived() && $this->view($user, $project);
+    }
+
     public function update(User $user, Project $project): bool
     {
         return $this->administers($user, $project) && ! $project->isArchived();

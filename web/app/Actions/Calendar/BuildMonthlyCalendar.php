@@ -84,6 +84,19 @@ final class BuildMonthlyCalendar
         ];
     }
 
+    /** Los pagos previstos usan la misma agenda, incluso cuando el intervalo cruza de mes. */
+    public function upcomingExpenses(Project $project, CarbonImmutable $today, CarbonImmutable $end): array
+    {
+        $events = [
+            ...$this->plannedMovementEvents($project, $today, $end, $today),
+            ...$this->recurrenceEvents($project, $today, $end, $today),
+            ...$this->projectedLoanEvents($project, $today, $end, $today),
+        ];
+
+        return collect($events)->where('is_estimated', true)->where('type', 'expense')
+            ->sortBy([['scheduled_on', 'asc'], ['concept', 'asc'], ['id', 'asc']])->values()->all();
+    }
+
     /** @return list<array<string, mixed>> */
     private function transferEvents(Project $project, CarbonImmutable $start, CarbonImmutable $end, CarbonImmutable $today): array
     {
@@ -127,6 +140,14 @@ final class BuildMonthlyCalendar
                 movementId: $payment->id, punctuality: $this->punctuality($date, $actual), tagIds: $payment->tags->modelKeys(),
             ) + ['budget_cents' => $payment->budget_amount_cents];
         }
+
+        return [...$events, ...$this->projectedLoanEvents($project, $start, $end, $today)];
+    }
+
+    private function projectedLoanEvents(Project $project, CarbonImmutable $start, CarbonImmutable $end, CarbonImmutable $today): array
+    {
+        $events = [];
+        $range = [$start->toDateString(), $end->toDateString()];
         foreach ($project->loans()->where('next_on', '<=', $range[1])->get() as $loan) {
             foreach (app(Amortization::class)->plan($loan)['rows'] as $row) {
                 $date = $row['date']->toDateString();

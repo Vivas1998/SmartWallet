@@ -10,8 +10,14 @@ use App\Actions\Movements\BuildMovementBalances;
 use App\Actions\Movements\BulkMovementSelection;
 use App\Actions\Movements\ConfirmMovementBatch;
 use App\Actions\Movements\MovementBatchReview;
+use App\Actions\Planning\BuildDashboardCards;
+use App\Actions\Planning\BuildScenarioProjection;
+use App\Actions\Planning\DashboardLayout;
+use App\Actions\Planning\PersonalPlanning;
 use App\Actions\Projects\CreateProject;
 use App\Actions\Reports\BuildFinancialReport;
+use App\Actions\Reports\BuildNetWorth;
+use App\Actions\Reports\BuildNetWorthEvolution;
 use App\Actions\Reports\BuildProjectMonthSummary;
 use App\Actions\Reports\Statistics\AnalyzeSpending;
 use App\Actions\Reports\Statistics\BuildIndicatorTimeline;
@@ -132,6 +138,12 @@ final class BenchmarkProjectScale extends Command
 
         if (! $this->measureStatistics($project, $month->subMonth())) {
             $this->error('Los informes de estadísticas no concuerdan con los gastos o los saldos del proyecto de prueba.');
+
+            return self::FAILURE;
+        }
+
+        if (! $this->measurePlanning($project, CarbonImmutable::today($project->timezone))) {
+            $this->error('El resumen, los cierres de patrimonio o los escenarios no coinciden con los datos de prueba.');
 
             return self::FAILURE;
         }
@@ -473,6 +485,59 @@ final class BenchmarkProjectScale extends Command
             && $flow['balanced'] && $flow['entries']->isNotEmpty() && $flow['report']['expense_cents'] === $full
             && $flow['report']['consumed_cents'] === $last['report']['consumed_cents']
             && $flow['closing'] === $flow['opening'] + $flow['added'] + $flow['change'];
+    }
+
+    private function measurePlanning(Project $project, CarbonImmutable $today): bool
+    {
+        $viewer = $project->activeMembers()->sole();
+        $indicators = DashboardLayout::defaults()['indicators'];
+        $this->measure('Tarjetas adicionales del resumen', 2500, function () use ($project, $viewer, $today, $indicators, &$cards): void {
+            $cards = app(BuildDashboardCards::class)->handle($project, $viewer, $today, array_keys(DashboardLayout::BLOCKS), $indicators);
+        });
+        if ($cards['indicators']->count() !== count($indicators) || $cards['funds']->isEmpty()) {
+            return false;
+        }
+
+        $net = app(BuildNetWorth::class)->handle($project, viewer: $viewer)['net_cents'];
+        $evolution = app(BuildNetWorthEvolution::class);
+        $from = $today->startOfMonth()->subMonths(59);
+        $this->measure('Patrimonio de 60 meses', 2500, function () use ($project, $viewer, $evolution, $from, $today, &$history): void {
+            $history = $evolution->handle($project, $viewer, $from, $today, 'monthly', false, null);
+        });
+        if ($history['timeline']->count() !== 60 || $history['detail']['net_cents'] !== $net || $history['timeline']->last()['net_cents'] !== $net) {
+            return false;
+        }
+
+        // Crear las alternativas fuera del tiempo de consulta y descartarlas antes de medir el CSV y los lotes.
+        DB::beginTransaction();
+        try {
+            $start = $today->startOfMonth()->addMonth();
+            $ids = [];
+            foreach (['income', 'investment', 'loan'] as $kind) {
+                $change = ['kind' => $kind, 'name' => $kind, 'start_on' => $start->toDateString()];
+                $change += $kind === 'loan'
+                    ? ['amount_cents' => 1200000, 'rate_milli' => 3500, 'term_months' => 60]
+                    : ['amount_cents' => 10000, 'direction' => 'increase', 'frequency' => 'monthly'];
+                $ids[] = app(PersonalPlanning::class)->saveScenario($project, $viewer, [
+                    'name' => $kind, 'start_month' => $start->format('Y-m'), 'duration_months' => 120, 'changes' => [$change],
+                ])->id;
+            }
+            $this->measure('Tres escenarios de 120 meses', 2500, function () use ($project, $viewer, $ids, &$plans): void {
+                $plans = app(BuildScenarioProjection::class)->handle($project, $viewer, $ids);
+            });
+            foreach ($plans as $plan) {
+                if (count($plan['months']) !== 120 || array_sum(array_column($plan['years'], 'months')) !== 120
+                    || array_sum(array_column(array_column($plan['months'], 'projected'), 'savings_cents')) !== $plan['total']['projected']['savings_cents']) {
+                    return false;
+                }
+            }
+
+            return $plans->keys()->all() === $ids && $plans[$ids[0]]['total']['delta']['savings_cents'] === 1200000
+                && $plans[$ids[1]]['total']['delta']['cash_change_cents'] === -1200000
+                && $plans[$ids[2]]['loans'][0]['remaining_cents'] === 0;
+        } finally {
+            DB::rollBack();
+        }
     }
 
     /** Incluye los controles y la escritura reales, tras medir el conjunto de datos original. */

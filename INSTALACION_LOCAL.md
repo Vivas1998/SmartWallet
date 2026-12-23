@@ -50,7 +50,7 @@ del primer arranque y nunca sobre una base que ya contenga tablas:
 
 El inicializador arranca únicamente MySQL, se niega a continuar si encuentra una
 base utilizada, importa `web/database/ddl/smartwallet.mysql.sql` y verifica el
-historial de las 29 migraciones de la [1.8.0](ACEPTACION_1_8.md#instalación-y-actualización).
+historial de migraciones. La [1.9.0](ACEPTACION_1_9.md#instalación-y-actualización) contiene 52 tablas y 30 migraciones.
 El DDL incluye la estructura, índices, claves foráneas e historial técnico
 de migraciones. Las tablas de usuarios y finanzas empiezan vacías.
 
@@ -82,11 +82,11 @@ SMARTWALLET_MAILPIT_PORT=8026
 El entorno comunica automáticamente el puerto elegido a Laravel y Vite, también
 cuando se utiliza uno distinto del predeterminado.
 
-## Actualizar a 1.8.0 con datos existentes
+## Actualizar a 1.9.0 con datos existentes
 
 Sigue la [guía de actualización](INSTALACION_EN_OTRO_EQUIPO.md#7-actualizar-smartwallet-en-ese-equipo)
 para guardar una copia y conservar los archivos de entorno y el volumen de MySQL.
-En `web/.env` ajusta `APP_VERSION=1.8.0`. Desde la 1.6.0 se aplican cinco
+En `web/.env` ajusta `APP_VERSION=1.9.0`. Desde la 1.6.0 se aplican seis
 migraciones nuevas. Si vienes de una versión anterior, la 1.6.0 añade a la
 1.5.0 o 1.5.1 la [migración 24](web/database/migrations/2026_12_16_000100_create_personal_movement_tables.php).
 Esta crea tres tablas vacías para favoritos, borradores y filtros guardados.
@@ -98,22 +98,24 @@ Reserva el inicializador DDL para instalaciones vacías.
 docker compose exec -T app php artisan migrate:status
 ```
 
-Comprueba que las 29 migraciones figuran como `Ran`. Desde la 1.7.0 se aplican
-la 28 y la 29. Desde la 1.7.1 solo se aplica la 29.
+Comprueba que las 30 migraciones figuran como `Ran`. Desde la 1.7.0 se aplican
+las migraciones 28 a 30. Desde la 1.7.1 se aplican la 29 y la 30. Desde la 1.8.0
+solo se aplica la 30.
 
 - La [25](REQUISITOS_1_7.md#bloque-1-comprobado-en-mysql-temporal), `2026_12_17_000100_create_advanced_budget_tables`, prepara los fondos y los eventos.
 - La [26](REQUISITOS_1_7.md#bloque-3-cuotas-y-renovación-de-fondos), `2026_12_17_000200_add_budget_fund_schedule`, añade el mes procesado y el día de vencimiento de referencia a cada ciclo.
 - La [27](REQUISITOS_1_7.md#bloque-7-integración-de-fondos-y-eventos), `2026_12_17_000300_add_budget_fund_carryovers`, permite registrar los traspasos entre ciclos consecutivos de un fondo.
 - La [28](web/database/migrations/2026_12_20_000100_add_transfer_reimbursements.php), `2026_12_20_000100_add_transfer_reimbursements`, admite reembolsos enviados y recibidos en el historial sin reclasificar movimientos anteriores.
 - La [29](web/database/migrations/2026_12_20_000200_create_statistics_preferences_table.php) crea una tabla para las preferencias personales de estadísticas.
+- La [30](#planificación-de-la-190) añade las preferencias del resumen y los escenarios privados.
 
 El arranque local recupera las cuotas pendientes tras migrar. Comprueba con
 `docker compose exec -T app php artisan schedule:list` que aparece
 `smartwallet:generate-funds` cada minuto y con `docker compose ps scheduler`
 que el servicio está en ejecución. Abre **Presupuesto** y comprueba que ves
-las cuatro pestañas y la versión 1.8.0 en el pie de página del entorno local.
+las cuatro pestañas y la versión 1.9.0 en el pie de página del entorno local.
 En **Movimientos → Entre proyectos** comprueba que aparece la finalidad del envío.
-Consulta el [resultado de la actualización de prueba](ACEPTACION_1_8.md#instalación-y-actualización).
+Consulta el [resultado de la actualización de prueba](ACEPTACION_1_9.md#instalación-y-actualización).
 
 Verifica el saldo de una cuenta conocida y abre **Movimientos**. Al guardar
 un borrador debe subir el contador sin modificar el saldo de la cuenta.
@@ -130,13 +132,36 @@ La única migración adicional es
 aplicarán también las migraciones que les falten.
 
 Comprueba que `docker compose exec -T app php artisan migrate:status`
-muestre las 29 migraciones como aplicadas. Abre **Informes**, verifica
+muestre 29 migraciones para 1.8.0 o 30 para 1.9.0. Abre **Informes**, verifica
 las seis pestañas y contrasta el saldo de una cuenta conocida. Para probar
 las preferencias, guarda un objetivo en **Indicadores**, vuelve a entrar
 y comprueba que se conserva. Puedes quitarlo dejando el valor en blanco.
 
 El DDL sirve solo para bases vacías. La [prueba de actualización](ACEPTACION_1_8.md#instalación-y-actualización)
 compara la estructura y los datos antes y después de migrar.
+
+### Planificación de la 1.9.0
+
+Para actualizar desde 1.8.0 conserva los archivos de entorno y el volumen de
+MySQL. Sigue la [guía de actualización](#actualizar-a-190-con-datos-existentes).
+El arranque normal aplica solo la
+[migración 30](web/database/migrations/2026_12_22_000100_create_personal_planning_tables.php).
+Esta crea `dashboard_preferences` y `financial_scenarios` vacías. La consulta del
+patrimonio y el simulador no requieren servicios ni importaciones adicionales.
+Reserva el DDL para una base vacía.
+
+Después de compilar los recursos, comprueba los tres recorridos.
+
+1. Abre **Personalizar resumen** en un proyecto activo. Debes poder elegir
+   entre doce bloques y guardar el orden. Recarga para comprobar que se mantiene.
+2. En **Patrimonio → Evolución** selecciona el último cierre. Contrasta el
+   desglose y el importe de la gráfica con el patrimonio actual usando el mismo
+   filtro de cuentas archivadas.
+3. En **Finanzas → Simulador → Nuevo escenario** introduce una referencia
+   manual de 2.000 € de ingresos y 1.200 € de gastos mensuales durante doce
+   meses. **Calcular vista previa** debe mostrar 9.600 € de ahorro sin guardar.
+
+La [aceptación local](ACEPTACION_1_9.md) documenta la prueba con datos ficticios.
 
 ## Arrancar, detener y consultar el estado
 

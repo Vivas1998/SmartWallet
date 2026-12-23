@@ -905,3 +905,64 @@ gestiona la selección y el foco. La escala incluye el cero y conserva
 los valores negativos. Una serie se interrumpe cuando falta un dato.
 Los objetivos siguen siendo privados y las tablas se pueden consultar
 con JavaScript desactivado.
+
+## Personalización, patrimonio y simulación de la 1.9.0
+
+El 22 de diciembre de 2026 se aprobaron las [14 decisiones](REQUISITOS_1_9.md#decisiones-confirmadas)
+y la organización en ocho bloques. La [distribución del panel y los escenarios](REQUISITOS_1_9.md#bloque-1-datos-privados-y-permisos)
+pertenecen a cada persona dentro del proyecto. Los cuatro roles tienen
+acceso a sus propios datos. Al archivar se conserva la consulta y al
+perder la pertenencia se pierde el acceso.
+
+Los cierres del patrimonio seguirán las fechas del proyecto. La
+[referencia del simulador](REQUISITOS_1_9.md#referencia-del-simulador)
+separa el ahorro generado de la variación de liquidez. Guarda el intervalo
+para poder incorporar correcciones del historial al recalcular. Los escenarios
+no modifican las operaciones reales.
+
+El [editor del resumen](REQUISITOS_1_9.md#bloque-2-personalización-del-resumen)
+mantiene visibles los avisos operativos según los permisos.
+Si otra pestaña guardó una distribución diferente, se conserva esa
+distribución y se avisa al usuario.
+
+El [bloque 3](REQUISITOS_1_9.md#bloque-3-tarjetas-del-resumen) amplía el
+catálogo de cuatro a doce bloques sin activar los nuevos automáticamente.
+Restablecer recupera la distribución inicial y sus dos indicadores.
+Los objetivos de Informes permanecen independientes. La tarjeta de pagos
+abarca 30 días naturales desde hoy y muestra el importe de cada cuota
+que se pagará, incluso si se excluyó del presupuesto.
+
+El [bloque 4](REQUISITOS_1_9.md#bloque-4-patrimonio-histórico) recalcula
+el patrimonio a partir de los movimientos vigentes. La selección de cuentas
+archivadas y la preferencia personal de adelantos se aplican a toda la
+serie. Si faltan recibos para reconstruir una deuda, el neto de los
+cierres afectados queda sin valor hasta que haya datos suficientes.
+
+En [Evolución](REQUISITOS_1_9.md#bloque-5-evolución-del-patrimonio), la
+variación mensual se mide desde el último día del mes anterior y la anual
+desde el 31 de diciembre anterior. Las dos usan la fecha del cierre elegido
+y muestran la referencia exacta. Los extremos solo usan los cierres completos
+del intervalo mostrado. En caso de empate se enlaza la primera fecha.
+
+El [motor del simulador](REQUISITOS_1_9.md#bloque-6-motor-del-simulador)
+separa el ahorro generado, la liquidez y el disponible tras las aportaciones
+adicionales a ahorro. Para un inicio futuro toma el último saldo conocido.
+Una compra financiada se introduce por separado del préstamo. El principal
+afecta a la liquidez y los intereses se suman al gasto. En una amortización
+se mantiene la cuota y se calcula la diferencia respecto al calendario
+original, que se presupone incluido en la referencia. Los resúmenes anuales
+suman los flujos y conservan el último saldo de cada año.
+
+En [Finanzas → Simulador](REQUISITOS_1_9.md#bloque-7-simulador-de-escenarios)
+la vista previa conserva el formulario y caduca al editarlo. Guardar fija
+los meses de la referencia histórica. Duplicar crea una copia independiente
+y abre su editor. Eliminar requiere confirmación y afecta solo a ese escenario.
+Cada alternativa conserva sus fechas. Si las referencias o los periodos
+difieren, se avisa antes de los totales y solo se muestran los meses cubiertos.
+Los proyectos archivados admiten consulta y comparación de escenarios propios.
+
+El 22/12/2026 se completó el [bloque 8](ACEPTACION_1_9.md). La entrega local
+queda numerada como 1.9.0. El banco de escala incluye la carga de las tarjetas
+adicionales, 60 meses de patrimonio y tres proyecciones de 120 meses.
+Se comprobó la actualización desde 1.8.0 en MySQL temporal. Se mantiene
+separado el despliegue en el servidor.

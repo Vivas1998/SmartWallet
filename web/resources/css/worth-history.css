@@ -1,0 +1,145 @@
+.report-tabs.worth-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.worth-history { grid-template-columns: minmax(0, 1fr); }
+.worth-history__panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding: clamp(16px, 2.5vw, 28px);
+    border-radius: var(--radius-medium);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-soft);
+    scroll-margin-top: 16px;
+    container-type: inline-size;
+}
+.worth-history__panel .net-worth__panel { background: var(--color-surface-subtle); box-shadow: none; }
+.worth-history__heading,
+.worth-history__pick,
+.worth-history__presets,
+.worth-history__filters,
+.worth-history__check {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.worth-history__heading { justify-content: space-between; }
+.worth-history__filters { align-items: end; }
+.worth-history__filters > label:not(.worth-history__check) { flex: 1 1 155px; min-width: 0; }
+.worth-history__filters .button, .worth-history__pick .button { min-height: 48px; }
+.worth-history__check { gap: 8px; min-height: 48px; cursor: pointer; font-size: .9rem; font-weight: 650; }
+.worth-history__check input { margin: 0; width: 18px; height: 18px; accent-color: var(--color-primary); }
+.worth-history__pick select { width: auto; min-width: 0; }
+.worth-history__presets { gap: 4px; }
+.worth-history__presets a {
+    padding: 10px 12px;
+    border-radius: var(--radius-small);
+    font-size: .88rem;
+    color: var(--color-text-soft);
+    font-weight: 700;
+    text-decoration: none;
+}
+.worth-history__presets a:hover { background: var(--color-surface-muted); }
+.worth-history__presets a[aria-current] { color: var(--color-primary-dark); background: var(--color-primary-soft); }
+.worth-history__note { font-size: .88rem; line-height: 1.5; color: var(--color-text-soft); }
+.worth-history__stats {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr;
+    gap: 18px;
+    padding: 18px 20px;
+    background: linear-gradient(110deg, var(--color-primary-soft), var(--color-surface-subtle) 65%);
+    border-radius: var(--radius-small);
+}
+.worth-history__stats > * { display: grid; align-content: center; gap: 4px; color: inherit; text-decoration: none; }
+.worth-history__stats > * + * { padding-left: 18px; border-left: 1px solid var(--color-border); }
+.worth-history__stats span { color: var(--color-text-soft); font-size: .85rem; font-weight: 600; }
+.worth-history__stats strong { font-size: clamp(1.05rem, 2.2vw, 1.36rem); letter-spacing: -.025em; }
+.worth-history__stats > :first-child strong { font-size: clamp(1.32rem, 2.8vw, 1.75rem); }
+.worth-history__stats a:hover strong { text-decoration: underline; text-underline-offset: .18em; }
+.worth-history__gain { color: var(--color-income); }
+.worth-history__table { border-top: 1px solid var(--color-border); }
+.worth-history__table summary { padding-top: 16px; font-weight: 700; color: var(--color-primary-dark); cursor: pointer; }
+.worth-history__table table { border-collapse: collapse; width: 100%; margin-top: 12px; }
+.worth-history__table :is(td, th) { padding: 12px 6px; border-bottom: 1px solid var(--color-border); text-align: right; }
+.worth-history__table th:first-child { text-align: left; }
+.worth-history__table tr:hover { background: var(--color-surface-subtle); }
+
+.worth-plot {
+    display: grid;
+    grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+    gap: 18px 14px;
+    padding: 14px 8px 0 0;
+    font-size: .8rem;
+    color: var(--color-text-soft);
+}
+.worth-plot__axis { display: grid; width: max-content; max-width: 22cqi; text-align: right; }
+.worth-plot__axis span { position: relative; height: 0; line-height: 1.1; margin-top: -.55em; grid-area: 1/1; }
+.worth-plot__canvas {
+    display: block;
+    position: relative;
+    height: clamp(190px, 28cqi, 300px);
+    color: var(--color-primary);
+    cursor: crosshair;
+}
+.worth-plot__canvas svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.worth-plot__canvas > * { pointer-events: none; }
+.worth-plot__grid { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--color-border); }
+.worth-plot__grid--zero { border-top: 1px solid var(--color-text-soft); }
+.worth-plot__dot {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 9px;
+    height: 9px;
+    background: var(--color-surface);
+    border-radius: 50%;
+    border: 2px solid currentColor;
+}
+.worth-plot__dot--selected {
+    width: 14px;
+    height: 14px;
+    background: currentColor;
+    border: 2px solid var(--color-surface);
+    box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 20%, transparent);
+}
+.worth-plot__guide { position: absolute; inset-block: 0; border-left: 1px dashed currentColor; }
+.worth-plot__tip {
+    position: absolute;
+    max-width: 100%;
+    padding: 8px 12px;
+    background: var(--color-text);
+    color: var(--color-surface);
+    box-shadow: var(--shadow-soft);
+    border-radius: var(--radius-small);
+    width: max-content;
+    font-weight: 700;
+}
+.worth-plot__dates { position: relative; grid-column: 2; display: flex; justify-content: space-between; gap: 6px; }
+.worth-plot__middle { position: absolute; transform: translateX(-50%); }
+.worth-plot__dates span:only-child { margin: auto; }
+
+@container (max-width: 680px) {
+    .worth-history__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 14px; gap: 12px; }
+    .worth-history__stats > :first-child { grid-column: 1 / -1; }
+    .worth-history__stats > * + * { border-left: none; padding: 10px 0 0; border-top: 1px solid var(--color-border); }
+    .worth-history__stats span { font-size: .8rem; }
+    .worth-history__panel .net-worth__columns { grid-template-columns: minmax(0, 1fr); }
+    .worth-history__table thead { position: absolute; clip-path: inset(50%); height: 1px; width: 1px; overflow: hidden; }
+    .worth-history__table :is(table, tbody, tr, th, td) { display: block; }
+    .worth-history__table tr { border-top: 1px solid var(--color-border); padding: 8px 0; }
+    .worth-history__table :is(td, th) { padding: 5px 0; border-bottom: none; }
+    .worth-history__table td { display: flex; gap: 10px; justify-content: space-between; }
+    .worth-history__table td::before { content: attr(data-label); text-align: left; color: var(--color-text-soft); }
+}
+@container (max-width: 440px) {
+    .worth-history__filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .worth-history__filters input { min-width: 0; }
+    .worth-history__presets { width: 100%; justify-content: space-between; }
+    .worth-history__presets a { padding-inline: 6px; font-size: .82rem; }
+    .worth-history__pick, .worth-history__pick :is(select, button) { width: 100%; }
+    .worth-plot { font-size: .72rem; gap: 14px 9px; }
+    .worth-plot__axis { max-width: 26cqi; }
+    .worth-plot__middle { display: none; }
+}
+@container (max-width: 310px) {
+    .worth-history__stats { grid-template-columns: minmax(0, 1fr); }
+}

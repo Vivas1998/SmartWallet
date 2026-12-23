@@ -1,6 +1,6 @@
 -- SmartWallet: estructura limpia de base de datos
 -- Motor objetivo: MySQL 8.4 LTS
--- SmartWallet 1.8.0. 29 migraciones.
+-- SmartWallet 1.9.0. 52 tablas y 30 migraciones.
 -- Solo para instalaciones vacías.
 -- Para actualizar instalaciones anteriores se utilizan las migraciones de Laravel.
 -- No contiene seeders, usuarios de ejemplo ni datos de negocio.
@@ -1045,6 +1045,36 @@ CREATE TABLE `statistics_preferences` (
   CONSTRAINT `statistics_membership_fk` FOREIGN KEY (`project_id`, `user_id`) REFERENCES `project_members` (`project_id`, `user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE `dashboard_preferences` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `project_id` bigint unsigned NOT NULL,
+  `user_id` bigint unsigned NOT NULL,
+  `blocks` json NOT NULL,
+  `indicators` json NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `dashboard_preferences_project_id_user_id_unique` (`project_id`,`user_id`),
+  CONSTRAINT `dashboard_membership_fk` FOREIGN KEY (`project_id`, `user_id`) REFERENCES `project_members` (`project_id`, `user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `financial_scenarios` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `project_id` bigint unsigned NOT NULL,
+  `user_id` bigint unsigned NOT NULL,
+  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `start_month` date NOT NULL,
+  `duration_months` tinyint unsigned NOT NULL,
+  `reference` json NOT NULL,
+  `changes` json NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `scenario_owner_updated` (`project_id`,`user_id`,`updated_at`),
+  CONSTRAINT `scenario_membership_fk` FOREIGN KEY (`project_id`, `user_id`) REFERENCES `project_members` (`project_id`, `user_id`),
+  CONSTRAINT `scenario_duration` CHECK ((`duration_months` between 1 and 120)),
+  CONSTRAINT `scenario_month` CHECK ((dayofmonth(`start_month`) = 1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO `migrations` (`migration`, `batch`) VALUES
   ('0001_01_01_000000_create_users_table', 1),
   ('0001_01_01_000001_create_cache_table', 1),
@@ -1074,6 +1104,7 @@ INSERT INTO `migrations` (`migration`, `batch`) VALUES
   ('2026_12_17_000200_add_budget_fund_schedule', 1),
   ('2026_12_17_000300_add_budget_fund_carryovers', 1),
   ('2026_12_20_000100_add_transfer_reimbursements', 1),
-  ('2026_12_20_000200_create_statistics_preferences_table', 1);
+  ('2026_12_20_000200_create_statistics_preferences_table', 1),
+  ('2026_12_22_000100_create_personal_planning_tables', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

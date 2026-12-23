@@ -38,6 +38,7 @@ use App\Http\Controllers\RecurrenceController;
 use App\Http\Controllers\RecurrenceRecoveryNoticeController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SavingsGoalController;
+use App\Http\Controllers\SimulatorController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\TransferReimbursementController;
 use Illuminate\Support\Facades\Route;
@@ -73,6 +74,7 @@ Route::middleware(['auth', 'throttle:180,1,private'])->group(function (): void {
     Route::get('/proyectos/nuevo', [ProjectController::class, 'create'])->name('projects.create');
     Route::post('/proyectos', [ProjectController::class, 'store'])->name('projects.store');
     Route::get('/proyectos/{project}', [ProjectController::class, 'show'])->name('projects.show');
+    Route::put('/proyectos/{project}/resumen', [ProjectController::class, 'updateDashboard'])->name('projects.dashboard.update');
     Route::get('/proyectos/{project}/configuracion', [ProjectController::class, 'settings'])->name('projects.settings');
     Route::patch('/proyectos/{project}/configuracion', [ProjectController::class, 'update'])->name('projects.update');
     Route::post('/proyectos/{project}/archivar', [ProjectController::class, 'archive'])->name('projects.archive');
@@ -184,6 +186,19 @@ Route::middleware(['auth', 'throttle:180,1,private'])->group(function (): void {
         Route::post('/aportaciones/{contribution}/pagar', [AdvanceSettlementController::class, 'pay'])->whereNumber('contribution')->name('payment.store');
     });
     Route::get('/proyectos/{project}/patrimonio', NetWorthController::class)->name('net-worth.show');
+    Route::prefix('proyectos/{project}/simulador')->name('simulator.')->controller(SimulatorController::class)
+        ->where(['scenario' => '[0-9]{1,18}'])->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/nuevo', 'create')->name('create');
+            Route::post('/nuevo', 'save')->name('store');
+            Route::get('/comparar', 'compare')->name('compare');
+            Route::get('/{scenario}', 'show')->name('show');
+            Route::get('/{scenario}/editar', 'edit')->name('edit');
+            Route::put('/{scenario}/editar', 'save')->name('update');
+            Route::post('/{scenario}/duplicar', 'duplicate')->name('duplicate');
+            Route::delete('/{scenario}', 'destroy')->name('destroy');
+        });
+    Route::get('/proyectos/{project}/patrimonio/evolucion', [NetWorthController::class, 'history'])->name('net-worth.history');
     Route::patch('/proyectos/{project}/patrimonio/adelantos', [NetWorthController::class, 'advances'])->name('net-worth.advances');
     Route::get('/proyectos/{project}/cuentas', [FinancialAccountController::class, 'index'])
         ->name('financial-accounts.index');

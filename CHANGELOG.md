@@ -3,6 +3,16 @@
 Este documento sigue el formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto utiliza [versionado semántico](https://semver.org/lang/es/).
 
+## [1.9.0] — 2026-12-22
+
+Mejora funcional de Resumen, Patrimonio y Finanzas. [Pruebas de aceptación local](ACEPTACION_1_9.md).
+
+- **Personalizar resumen** permite elegir entre doce bloques, reordenarlos por arrastre o teclado y ajustar su anchura. Cada persona guarda su propio panel en cada proyecto.
+- **Patrimonio → Evolución** reconstruye los cierres diarios, mensuales y anuales. Incluye una gráfica, máximos y mínimos, variación mensual y anual y detalle del cierre elegido.
+- **Finanzas → Simulador** permite probar ingresos, gastos, ahorro, inversión, financiación o amortizaciones durante 1 a 120 meses. Se pueden comparar hasta tres alternativas privadas con la referencia sin cambios.
+- Las preferencias y los escenarios están disponibles para los cuatro roles. Al archivar el proyecto se conserva la consulta y la comparación.
+- La [migración 30](web/database/migrations/2026_12_22_000100_create_personal_planning_tables.php) añade dos tablas vacías. El [DDL](web/database/ddl/smartwallet.mysql.sql) de instalaciones nuevas incluye las 52 tablas y las 30 migraciones.
+
 ## [1.8.0] — 2026-12-22
 
 Mejora funcional de Informes. [Ocho bloques de Estadísticas comprobados en desarrollo local](ACEPTACION_1_8.md).

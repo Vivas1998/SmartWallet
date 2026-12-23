@@ -232,3 +232,17 @@ Antes de crear las migraciones se confirma:
 Las seis decisiones fueron aprobadas el 14 de septiembre de 2026. La
 reincorporación exige una acción expresa de un propietario y recupera el acceso
 con rol de miembro, aunque la persona hubiera sido propietaria anteriormente.
+
+## 13. Planificación personal de la 1.9.0
+
+La [migración 30](web/database/migrations/2026_12_22_000100_create_personal_planning_tables.php)
+vincula las dos tablas a la pareja de proyecto y usuario de `project_members`.
+La tabla `dashboard_preferences` conserva la distribución y los indicadores
+del resumen. Solo se crea una fila si la distribución se personaliza.
+`financial_scenarios` guarda cada definición, su mes de inicio y la duración
+de 1 a 120 meses. Las proyecciones y el patrimonio histórico se calculan al
+consultar. Una corrección en el historial afecta al siguiente cálculo.
+
+El [esquema de instalación](web/database/ddl/smartwallet.mysql.sql) comprende
+52 tablas y 30 migraciones. La [aceptación de la actualización](ACEPTACION_1_9.md#instalación-y-actualización)
+compara las definiciones y la conservación de los datos anteriores.

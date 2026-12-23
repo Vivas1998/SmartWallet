@@ -37,15 +37,20 @@
 - [1.8.0 · Bloque 6](REQUISITOS_1_8.md#bloque-6-saldo-y-presupuesto). «Informes → Saldo y presupuesto» explica la variación de una o varias cuentas y el consumo mensual del proyecto. Permite consultar los movimientos, las imputaciones y los ajustes de fondos que justifican las diferencias. [Pruebas de conciliación](web/tests/Feature/MoneyFlowTest.php) y revisión en navegador con datos ficticios.
 - [1.8.0 · Bloque 7](REQUISITOS_1_8.md#bloque-7-gráficas-y-navegación). Las seis pestañas de Informes incluyen gráficas con sus cifras en tablas. Anual e Indicadores permiten explorar cada mes con teclado o controles táctiles. Los filtros se pueden quitar por separado. [Pruebas de visualización](web/tests/Feature/ReportVisualTest.php) y revisión en navegador con ambos temas.
 - [1.8.0 · Bloque 8](ACEPTACION_1_8.md). Se comprobaron los importes de los seis informes, la actualización desde 1.7.1, la instalación por DDL y por migraciones y la [accesibilidad de las vistas con zoom al 200 %](ACEPTACION_1_8.md#interfaz-y-accesibilidad). El [banco de rendimiento](PRUEBAS_RENDIMIENTO.md#estadísticas-en-180) incluye los cuatro recorridos nuevos y superó los 17 objetivos con 100.000 movimientos.
+- [1.9.0 · Bloque 1](REQUISITOS_1_9.md#comprobaciones-del-bloque-1). Se comprobaron en MySQL temporal la distribución privada del panel, el almacenamiento de escenarios de los cuatro roles, los cortes del patrimonio y el cálculo de la referencia mensual.
+- [1.9.0 · Bloque 2](REQUISITOS_1_9.md#bloque-2-personalización-del-resumen). Cada persona puede ordenar, ocultar y ajustar el ancho de los bloques del resumen de cada proyecto. Incluye vista previa, guardado conjunto, cancelación y restablecimiento. Comprobado en navegador y MySQL temporal.
+- [1.9.0 · Bloque 3](REQUISITOS_1_9.md#bloque-3-tarjetas-del-resumen). El resumen ofrece doce bloques. Añadidas las tarjetas de presupuesto, próximos pagos, categorías, indicadores, créditos, ahorro, adelantos y fondos. Se comprobó la selección privada de indicadores, los importes, el teclado y el editor a 360 px en ambos temas.
+- [1.9.0 · Bloque 4](REQUISITOS_1_9.md#bloque-4-patrimonio-histórico). Se reconstruyen activos, deudas y adelantos al cierre de cada día, mes o año. Se identifican los periodos sin datos o con créditos incompletos. [Comprobado en MySQL temporal con 100.000 movimientos ficticios](REQUISITOS_1_9.md#comprobaciones-del-bloque-4).
+- [1.9.0 · Bloque 5](REQUISITOS_1_9.md#bloque-5-evolución-del-patrimonio). En **Patrimonio → Evolución** se consultan la gráfica, los extremos y el detalle de cada cierre con las variaciones del mes y del año. Comprobado en escritorio, a 360 px y con [pruebas en MySQL temporal](web/tests/Feature/NetWorthEvolutionTest.php).
+- [1.9.0 · Bloque 6](REQUISITOS_1_9.md#bloque-6-motor-del-simulador). El motor proyecta de 1 a 120 meses y resume cada año natural. Incluye cambios de ingresos, gastos, ahorro, inversión, financiación y amortizaciones, con avisos de saldo negativo. [Comprobado en MySQL temporal](REQUISITOS_1_9.md#comprobaciones-del-bloque-6).
+- [1.9.0 · Bloque 7](REQUISITOS_1_9.md#bloque-7-simulador-de-escenarios). En **Finanzas → Simulador** cada persona puede previsualizar, guardar, editar, duplicar y eliminar sus escenarios. Permite comparar hasta tres con su referencia sin cambios, explorar el gráfico y consultar el detalle mensual y anual. [Comprobado en navegador y MySQL temporal](REQUISITOS_1_9.md#comprobaciones-del-bloque-7).
+- [1.9.0 · Bloque 8](ACEPTACION_1_9.md). Se comprobó la actualización desde 1.8.0 sin pérdida de datos de prueba, el DDL de 52 tablas, el uso del teclado y los 20 objetivos de rendimiento con 100.000 movimientos. La [prueba de aceptación](web/tests/Feature/PlanningAcceptanceTest.php) contrasta los importes de Resumen, Patrimonio y Simulador al corregir un gasto.
 
 ## Pendientes
 
-### Versión 1.9.0
+### Comprobaciones de accesibilidad en otros entornos
 
-Quedan tres de las [13 mejoras elegidas](FUTURAS_VERSIONES.md#mejoras-elegidas-para-próximas-versiones),
-previstas para la 1.9.0.
-
-- **1.9.0 · Personalización y simulación.** Panel por usuario y proyecto, evolución del patrimonio y simulador de cambios económicos.
+- [1.9.0 · Interfaz y accesibilidad](ACEPTACION_1_9.md#interfaz-y-accesibilidad). Comprobar el zoom nativo al 200 %, el contraste de los elementos que requieren revisión manual, el uso de lector de pantalla y el comportamiento en un móvil físico. La prueba automatizada cubrió 56 combinaciones de tamaño y tema.
 
 ### Comprobaciones del despliegue
 

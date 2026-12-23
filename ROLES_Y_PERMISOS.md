@@ -166,6 +166,19 @@ recuperación de un fondo](REQUISITOS_1_7.md#bloque-3-cuotas-y-renovación-de-fo
 propietarios, administradores y miembros. Solo propietarios y administradores
 de un proyecto activo pueden marcarlo como revisado para todo el proyecto.
 
+## Planificación personal desde la 1.9.0
+
+Los cuatro roles pueden personalizar su resumen, consultar la evolución
+del patrimonio del proyecto y gestionar sus propios escenarios. El lector
+puede simular cambios sin obtener permisos de escritura sobre las finanzas.
+Ni siquiera el propietario puede abrir escenarios de otra persona.
+
+En proyectos archivados se puede consultar el panel, el historial y las
+comparaciones propias. No se pueden guardar preferencias ni crear, editar,
+duplicar o eliminar escenarios. Al perder la pertenencia se pierde el acceso.
+Véanse las [reglas de privacidad](REQUISITOS_1_9.md#bloque-1-datos-privados-y-permisos)
+y las [pruebas del simulador](web/tests/Feature/SimulatorTest.php).
+
 ## Referencias del código
 
 - [Política del proyecto](web/app/Policies/ProjectPolicy.php) y [roles actuales](web/app/Enums/ProjectRole.php).

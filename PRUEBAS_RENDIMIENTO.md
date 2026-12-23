@@ -1,6 +1,6 @@
 # Pruebas de rendimiento y escala
 
-Última ejecución completa el 21 de diciembre de 2026 con las estadísticas de SmartWallet 1.8.0.
+Última ejecución completa el 22 de diciembre de 2026 con SmartWallet 1.9.0.
 
 ## Objetivo
 
@@ -43,6 +43,35 @@ Después actualiza las estadísticas de MySQL. La tabla final distingue el tiemp
 total, el de base de datos, la consulta más lenta y el número de consultas. Se
 realiza una pasada de calentamiento salvo en el recorrido para CSV y la escritura
 del lote.
+
+## Planificación en 1.9.0
+
+El 22/12/2026 se ejecutaron los **20 recorridos** con 1.000 y con 100.000
+movimientos ficticios en MySQL 8.4.11 temporal, PHP 8.5.13 y Laravel 13.45.0.
+Los dos tamaños cumplieron todos los objetivos. Se adoptó el límite local
+de 2.500 ms de los informes agregados para los tres recorridos nuevos.
+
+| Operación | 1.000 movimientos | 100.000 movimientos | Consultas con 100.000 | Objetivo |
+|---|---:|---:|---:|---:|
+| Panel mensual | 6,5 ms | 44,1 ms | 4 | 1.000 ms |
+| Tarjetas adicionales del resumen | 74,7 ms | 532,4 ms | 37 | 2.500 ms |
+| Patrimonio de 60 meses | 14,2 ms | 301,6 ms | 6 | 2.500 ms |
+| Tres escenarios de 120 meses | 31,1 ms | 522,4 ms | 18 | 2.500 ms |
+| Recorrido de exportación CSV | 102,0 ms | 9.827,6 ms | 2.401 | 30.000 ms |
+
+El [banco de escala](web/app/Console/Commands/BenchmarkProjectScale.php)
+mide la carga de las tarjetas opcionales por separado del resumen mensual.
+Comprueba que se recuperan los indicadores elegidos y el fondo de prueba.
+El historial debe devolver 60 cierres y su último valor debe coincidir con
+el patrimonio actual.
+
+La comparación usa tres alternativas con idéntica referencia histórica.
+La primera aumenta los ingresos 100 € al mes, la segunda aumenta la inversión
+100 € al mes y la tercera simula 12.000 € de financiación al 3,5 % durante
+60 meses. Se comprueban los importes, el periodo y el capital pendiente.
+Las definiciones se crean fuera del tiempo medido y se revierten al finalizar.
+Los resultados son tiempos de servidor local. Excluyen el renderizado del
+navegador y la red del HomeLab.
 
 ## Estadísticas en 1.8.0
 

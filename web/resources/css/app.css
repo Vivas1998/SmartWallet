@@ -11,9 +11,12 @@
 @import './report-charts.css';
 @import './advance-history.css';
 @import './net-worth.css';
+@import './worth-history.css';
+@import './simulator.css';
 @import './project-transfers.css';
 @import './navigation.css';
 @import './category-order.css';
+@import './dashboard-editor.css';
 @import './movement-favorites.css';
 @import './movement-drafts.css';
 @import './movement-filters.css';

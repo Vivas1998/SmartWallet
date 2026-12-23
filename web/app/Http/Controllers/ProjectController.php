@@ -7,6 +7,9 @@ namespace App\Http\Controllers;
 use App\Actions\Audit\RecordProjectAudit;
 use App\Actions\Budgets\ManageBudgetFund;
 use App\Actions\Budgets\ResolveMonthlyBudget;
+use App\Actions\Planning\BuildDashboardCards;
+use App\Actions\Planning\DashboardLayout;
+use App\Actions\Planning\PersonalPlanning;
 use App\Actions\Projects\BuildProjectCardBudgetSummaries;
 use App\Actions\Projects\CreateProject;
 use App\Actions\Reports\BuildNetWorth;
@@ -93,42 +96,74 @@ class ProjectController extends Controller
             ->with('status', 'Proyecto y cuenta principal creados correctamente.');
     }
 
-    public function show(Request $request, Project $project, ResolveMonthlyBudget $resolveBudget, BuildProjectMonthSummary $monthlySummary, BuildNetWorth $netWorth): View
-    {
-        $this->authorize('view', $project);
+    public function show(
+        Request $request,
+        Project $project,
+        ResolveMonthlyBudget $resolveBudget,
+        BuildProjectMonthSummary $monthlySummary,
+        BuildNetWorth $netWorth,
+        PersonalPlanning $planning,
+        BuildDashboardCards $cards,
+    ): View {
+        $layout = $planning->layout($project, $request->user());
+        $blocks = array_values(array_filter($layout['blocks'], fn ($block) => isset(DashboardLayout::BLOCKS[$block['key']])));
+        $visible = array_filter($blocks, fn ($block) => $block['visible']);
+        $keys = array_column($visible, 'key');
+        $showMonth = in_array('month', $keys, true);
 
-        $month = CarbonImmutable::now('Europe/Madrid')->startOfMonth();
+        $today = CarbonImmutable::today($project->timezone);
+        $month = $today->startOfMonth();
         $budget = ! $request->user()->can('recordMovements', $project)
             ? $resolveBudget->preview($project, $month)
             : $resolveBudget->handle($project, $month);
-        $summary = $monthlySummary->handle($project, $month);
+        $summary = ($showMonth || in_array('budget', $keys, true)) ? $monthlySummary->handle($project, $month) : null;
 
         $project->load('activeMembers');
-        $worth = $netWorth->handle($project, viewer: $request->user());
+        $worth = array_intersect(['accounts', 'net_worth'], $keys)
+            ? $netWorth->handle($project, viewer: $request->user())
+            : null;
 
-        $recentMovements = $project->movements()
+        $recentMovements = in_array('movements', $keys, true) ? $project->movements()
             ->with(['category', 'subcategory', 'account', 'budgetLink.event', 'budgetLink.cycle.fund', 'originalMovement.budgetLink.event', 'originalMovement.budgetLink.cycle.fund'])
             ->whereNull('trashed_at')
             ->latest('occurred_on')
             ->latest('id')
             ->limit(6)
-            ->get();
+            ->get() : collect();
 
         return view('projects.show', [
             'project' => $project,
+            'dashboardBlocks' => $blocks,
+            'selectedIndicators' => $layout['indicators'],
+            'cards' => $cards->handle($project, $request->user(), $today, $keys, $layout['indicators']),
+            'today' => $today,
+            'visibleBlocks' => $visible,
+            'showMonth' => $showMonth,
+            'layoutRevision' => DashboardLayout::revision($layout),
             'worth' => $worth,
             'month' => $month,
             'budget' => $budget,
-            'expenseCents' => $summary['expense_cents'],
-            'refundCents' => $summary['refund_cents'],
-            'incomeCents' => $summary['income_cents'],
-            'consumedCents' => $summary['consumed_cents'],
-            'remainingCents' => (int) $budget->total_limit_cents - $summary['consumed_cents'],
+            ...($summary !== null ? [
+                'expenseCents' => $summary['expense_cents'],
+                'refundCents' => $summary['refund_cents'],
+                'incomeCents' => $summary['income_cents'],
+                'consumedCents' => $summary['consumed_cents'],
+                'remainingCents' => (int) $budget->total_limit_cents - $summary['consumed_cents'],
+            ] : []),
             'recentMovements' => $recentMovements,
             'loansNeedingAttention' => $project->loans()->whereNotNull('attention')->get(['id', 'name', 'attention']),
             'recoveryNotices' => $request->user()->can('viewPrivateDetails', $project)
                 ? $project->recoveryNotices()->whereNull('dismissed_at')->latest('created_at')->get() : [],
         ]);
+    }
+
+    public function updateDashboard(Request $request, Project $project, PersonalPlanning $planning): RedirectResponse
+    {
+        $this->authorize('managePersonalPlanning', $project);
+        $layout = DashboardLayout::fromForm($request->except('_token', '_method'));
+        $planning->saveLayout($project, $request->user(), $layout, $request->input('revision'));
+
+        return redirect()->route('projects.show', $project)->with('status', 'Tu resumen se ha actualizado.');
     }
 
     public function settings(Request $request, Project $project): View

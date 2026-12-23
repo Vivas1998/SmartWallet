@@ -248,7 +248,8 @@ ahora, antes del primer `start.ps1`:
 ```
 
 El comando solo acepta una base `smartwallet` sin tablas, importa el esquema
-completo y comprueba que estén registradas las 29 migraciones de la 1.8.0.
+completo y comprueba el historial de migraciones de la copia instalada
+(52 tablas y 30 migraciones en la [1.9.0](ACEPTACION_1_9.md#instalación-y-actualización)).
 No crea usuarios, proyectos ni movimientos. Si la base contiene
 alguna tabla, se detiene sin modificarla.
 
@@ -480,20 +481,27 @@ Antes de reemplazar código:
 6. ejecuta `.\scripts\start.ps1` para construir y aplicar migraciones.
 7. ejecuta `.\scripts\test.ps1` y revisa la aplicación.
 
-Para la **1.8.0** el valor del paso 5 es `APP_VERSION=1.8.0`. Desde la 1.5.0
-o la 1.5.1 también se aplica la migración 24 para favoritos, borradores
-y filtros guardados. Desde la 1.4.0 o la 1.4.1 se aplica primero la migración
-de adelantos. La 1.8.0 añade la [migración 29](INSTALACION_LOCAL.md#estadísticas-de-la-180)
-para las preferencias personales de estadísticas. Desde 1.7.1 solo se añade
-esta tabla. Comprueba que las 29 migraciones figuran como `Ran` y verifica las seis pestañas de **Informes**
-y el saldo anterior de una cuenta. Consulta la [validación de la actualización](ACEPTACION_1_8.md#instalación-y-actualización).
+Para la **1.9.0** el valor del paso 5 es `APP_VERSION=1.9.0`. Comprueba
+que las 30 migraciones figuran como `Ran` y contrasta el saldo anterior
+de una cuenta. Desde 1.8.0 solo se aplica la [migración 30](INSTALACION_LOCAL.md#planificación-de-la-190).
+Crea dos tablas vacías para el panel y el simulador privados. Verifica
+**Personalizar resumen**, **Patrimonio → Evolución** y la vista previa de
+**Finanzas → Simulador** siguiendo la [guía de comprobación](INSTALACION_LOCAL.md#planificación-de-la-190).
+El [informe de aceptación](ACEPTACION_1_9.md#instalación-y-actualización)
+recoge las pruebas de actualización.
 
-Desde la 1.6.0 se aplican cinco migraciones. La [migración 25](REQUISITOS_1_7.md#bloque-1-comprobado-en-mysql-temporal)
+Si vienes de 1.7.1 también se aplica la [migración 29](INSTALACION_LOCAL.md#estadísticas-de-la-180)
+de preferencias de estadísticas. Comprueba las seis pestañas de **Informes**.
+Desde la 1.5.0 o la 1.5.1 se incluye la migración 24 para favoritos,
+borradores y filtros guardados. Desde la 1.4.0 o la 1.4.1 se aplica antes
+la migración de adelantos.
+
+Desde la 1.6.0 se aplican seis migraciones. La [migración 25](REQUISITOS_1_7.md#bloque-1-comprobado-en-mysql-temporal)
 añade seis tablas de presupuestos avanzados y tres índices de proyecto.
 La [migración 26](REQUISITOS_1_7.md#bloque-3-cuotas-y-renovación-de-fondos) añade dos columnas
 opcionales a los ciclos de los fondos. La [migración 27](REQUISITOS_1_7.md#bloque-7-integración-de-fondos-y-eventos)
 amplía los tipos de reserva para trasladar saldo entre ciclos.
-Desde la 1.7.0 se aplican la 28 y la 29. La migración 28 se llama
+Desde la 1.7.0 se aplican las migraciones 28 a 30. La migración 28 se llama
 `2026_12_20_000100_add_transfer_reimbursements`. Comprueba en **Movimientos → Entre proyectos**
 que puedes iniciar un reembolso. Los envíos previos siguen como transferencias ordinarias hasta vincularlos.
 Comprueba que `2026_12_17_000100_create_advanced_budget_tables`,
